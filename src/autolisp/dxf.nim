@@ -1,0 +1,76 @@
+## DXF group codes by name, and the value/pair types entities are made of.
+## Only `Radians` converts to a `DxfValue`; a `Degrees` is a compile error.
+
+import ./[errors, sexp, geom]
+
+const
+  gcText* = 1            ## the string of TEXT / MTEXT
+  gcName* = 2            ## block name (INSERT), layer name (LAYER)
+  gcLinetype* = 6
+  gcStyle* = 7
+  gcLayer* = 8
+  gcType* = 0            ## entity type; always the first pair
+  gcPoint* = 10          ## primary point: start, center, insertion, vertex
+  gcPoint2* = 11         ## secondary point: LINE end
+  gcRadius* = 40
+  gcTextHeight* = 40
+  gcScaleX* = 41
+  gcTextWidth* = 41      ## MTEXT reference rectangle width
+  gcScaleY* = 42
+  gcScaleZ* = 43
+  gcRotation* = 50       ## radians in entmake
+  gcStartAngle* = 50     ## radians in entmake
+  gcEndAngle* = 51       ## radians in entmake
+  gcColor* = 62
+  gcFlags* = 70          ## LWPOLYLINE closed flag, LAYER flags
+  gcAttachment* = 71     ## MTEXT attachment point
+  gcVertexCount* = 90
+  gcSubclass* = 100      ## subclass marker
+  gcLineweight* = 370
+
+type
+  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3
+  DxfValue* = object
+    case kind*: DxfValueKind
+    of dvInt:    intVal*: int
+    of dvReal:   realVal*: float
+    of dvStr:    strVal*: string
+    of dvPoint2: p2*: Point2d
+    of dvPoint3: p3*: Point3d
+  DxfPair* = object
+    code*: int
+    value*: DxfValue
+
+proc finite(f: float): float =
+  if f != f or f == Inf or f == -Inf:
+    raiseAutoLisp("a DXF value cannot be the non-finite real " & $f)
+  f
+
+proc dxfValue*(i: int): DxfValue = DxfValue(kind: dvInt, intVal: i)
+proc dxfValue*(f: float): DxfValue = DxfValue(kind: dvReal, realVal: finite(f))
+proc dxfValue*(r: Radians): DxfValue = dxfValue(float(r))
+proc dxfValue*(s: string): DxfValue = DxfValue(kind: dvStr, strVal: s)
+proc dxfValue*(p: Point2d): DxfValue =
+  DxfValue(kind: dvPoint2, p2: pt(finite(p.x), finite(p.y)))
+proc dxfValue*(p: Point3d): DxfValue =
+  DxfValue(kind: dvPoint3, p3: pt(finite(p.x), finite(p.y), finite(p.z)))
+
+template pair*(groupCode: int, v: untyped): DxfPair =
+  ## `pair(gcLayer, "WALLS")`. The value goes through `dxfValue`, so a
+  ## `Degrees` is rejected at compile time.
+  DxfPair(code: groupCode, value: dxfValue(v))
+
+proc toLisp*(p: DxfPair): LispNode =
+  ## Scalars are dotted pairs `(40 . 5.0)`; points are flat lists `(10 1.0 2.0 0.0)`.
+  let code = num(p.code)
+  case p.value.kind
+  of dvInt: dotted(code, num(p.value.intVal))
+  of dvReal: dotted(code, real(p.value.realVal))
+  of dvStr: dotted(code, str(p.value.strVal))
+  of dvPoint2: lst(code, real(p.value.p2.x), real(p.value.p2.y))
+  of dvPoint3: lst(code, real(p.value.p3.x), real(p.value.p3.y), real(p.value.p3.z))
+
+proc toLisp*(pairs: openArray[DxfPair]): LispNode =
+  ## The association list `((0 . "LINE") ...)`, unquoted.
+  result = lst()
+  for p in pairs: result.items.add toLisp(p)
