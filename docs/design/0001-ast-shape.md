@@ -196,6 +196,46 @@ Public API stays smaller for it: the checker is a test helper, not an export.
 - `vla-*` / ActiveX wrappers. `call()` and `raw()` cover them.
 - Dimensions, hatches, blocks defined from Nim.
 
+## Accepted deviations from this sketch
+
+Each was proposed during implementation or review and accepted by the owner of
+this document. The sketch above is updated to match; these notes say why.
+
+1. **`sym()` accepts `1+` and `1-`.** The "a leading digit raises" rule would
+   otherwise block two real AutoLISP builtins, and `call("1+", x)` is the
+   obvious way to reach them. Every other leading digit still raises.
+2. **`ensureLayer(LayerDef)` was added to `entities.nim`.** It wraps the layer
+   `entmake` in `(if (not (tblsearch "LAYER" name)) ...)`, because `entmake`
+   on a layer that already exists fails quietly and the unguarded form would
+   look like it worked. `entmake(LayerDef)` is still there for callers that
+   want the bare form.
+3. **`Point2d` joined `Point3d` in `geom.nim`.** LWPOLYLINE vertices are 2D in
+   DXF, and a 2D vertex handed a `z` would be a silently dropped coordinate.
+4. **`lstFrom` and `defunBody` sit beside `lst` and `defun`.** Nim's `varargs`
+   will not take a `seq`, so building a form from a computed list needs the
+   `openArray` form. The pairs are three lines each.
+5. **The s-expression checker is a public module, not a test helper.** The
+   sketch originally kept it in `tests/` to hold the public surface down. That
+   was wrong about who asks the question: a user generating a `.lsp` wants to
+   know AutoCAD can read it *before* loading it, which the test suite cannot
+   answer for them. It is `src/autolisp/sexpcheck.nim`, with
+   `tools/lspcheck.nim` and `./dev check FILE...` over it.
+   `tests/tsexpcheck.nim` stays as the unittest wrapper holding `golden`.
+
+## Known risks carried into 0.1.0
+
+- **File encoding.** The emitter writes UTF-8 with no BOM. AutoCAD releases
+  that read `.lsp` in the system ANSI codepage will garble Japanese text.
+  Nobody here can test against a real AutoCAD, so this stays a risk rather
+  than a fix. If it bites, the fix is a BOM or Shift-JIS output, and it is a
+  decision for whoever has the AutoCAD install.
+- **Pretty-printer width.** `prettyWidth` counts runes, not display cells, so
+  a line of wide Japanese glyphs can overrun 78 columns. Cosmetic.
+- **`ifx(test, then, otherwise = nil)`.** A Nim-`nil` `LispNode` means "no
+  else branch" in that one signature and is an error everywhere else. The
+  renderer raises on any nil reference it meets, so the failure is loud, but
+  the overloading of `nil` against `lkNil` is a wart.
+
 ## Sources
 
 - https://techshelps.github.io/AutoLispTutorial/autolispexp_enti.html — group
