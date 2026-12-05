@@ -8,6 +8,7 @@
 #   ./dev build            compile the library and the examples
 #   ./dev example <name>   run examples/<name>.nim, writing to out/
 #   ./dev examples         run every example in examples/
+#   ./dev check FILE...    check that AutoCAD can read each .lsp (no files: stdin)
 #   ./dev shell            interactive shell in the container
 #   ./dev exec <cmd...>    run an arbitrary command in the container
 set -euo pipefail
@@ -27,6 +28,8 @@ in_container() {
   have_image || build_image
   local tty=()
   [[ -t 0 && -t 1 ]] && tty=(--tty --interactive)
+  # A command that reads piped stdin (./dev check) sets DEV_STDIN so podman forwards it.
+  [[ -n "${DEV_STDIN:-}" && ${#tty[@]} -eq 0 ]] && tty=(--interactive)
   podman run --rm "${tty[@]}" \
     --userns=keep-id \
     --volume "$REPO:/work" \
@@ -55,8 +58,18 @@ case "$cmd" in
         nim c --hints:off --path:src --out:"bin/$n" "$f"
         "./bin/$n"
       done' ;;
+  check)
+    # Host paths must reach the container as repo-relative paths (it sees the
+    # repo at /work), so rebase each one onto $REPO.
+    args=()
+    for f in "$@"; do
+      abs="$(realpath -m -- "$f")"
+      [[ "$abs" == "$REPO"/* ]] || die "$f is outside the repo"
+      args+=("${abs#"$REPO"/}")
+    done
+    DEV_STDIN=1 in_container sh -c 'set -e; mkdir -p bin; nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim; exec ./bin/lspcheck "$@"' sh "${args[@]}" ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
-  help|-h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)       die "unknown command: $cmd (try ./dev help)" ;;
 esac
