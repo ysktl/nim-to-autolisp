@@ -26,10 +26,10 @@ build_image() {
 
 in_container() {
   have_image || build_image
-  local tty=()
+  # --interactive always, so a pipe into ./dev check reaches the container.
+  # --tty only when there is a terminal on both ends, or podman refuses.
+  local tty=(--interactive)
   [[ -t 0 && -t 1 ]] && tty=(--tty --interactive)
-  # A command that reads piped stdin (./dev check) sets DEV_STDIN so podman forwards it.
-  [[ -n "${DEV_STDIN:-}" && ${#tty[@]} -eq 0 ]] && tty=(--interactive)
   podman run --rm "${tty[@]}" \
     --userns=keep-id \
     --volume "$REPO:/work" \
@@ -67,7 +67,11 @@ case "$cmd" in
       [[ "$abs" == "$REPO"/* ]] || die "$f is outside the repo"
       args+=("${abs#"$REPO"/}")
     done
-    DEV_STDIN=1 in_container sh -c 'set -e; mkdir -p bin; nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim; exec ./bin/lspcheck "$@"' sh "${args[@]}" ;;
+    # Exit 2 when lspcheck itself will not build, so it never reads as "this
+    # .lsp is malformed", which is exit 1.
+    in_container sh -c 'mkdir -p bin
+      nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim || exit 2
+      exec ./bin/lspcheck "$@"' sh "${args[@]}" ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
   help|-h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
