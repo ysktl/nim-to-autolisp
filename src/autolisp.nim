@@ -2,7 +2,7 @@
 ##
 ## See `docs/design/0001-ast-shape.md` for the module map.
 
-import autolisp/[errors, sexp, render, forms, geom, dxf]
-export errors, sexp, render, forms, geom, dxf
+import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program]
+export errors, sexp, render, forms, geom, dxf, entities, program
 
 const autolispVersion* = "0.1.0"
