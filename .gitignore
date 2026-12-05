@@ -15,3 +15,7 @@ tests/test_*
 
 # delegate worktrees
 .worktrees/
+
+# compiled test binaries (nimble test leaves them next to the sources)
+tests/*
+!tests/*.nim
