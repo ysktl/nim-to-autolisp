@@ -8,7 +8,7 @@ import ./[errors, sexp, forms, geom, dxf]
 type
   CommonProps* = object
     layer*: string                 ## "" means: leave it on the current layer
-    color*: Option[int]            ## ACI 1..255, or 256 = ByLayer
+    color*: Option[int]            ## aciByBlock, 1 .. 255, or aciByLayer
     linetype*: Option[string]
     lineweight*: Option[int]
 
@@ -68,21 +68,19 @@ type
                     ekPoint, ekInsert, ekLayer
   EntitySpec = object
     dxfName: string
-    entityMarker: bool             ## emit (100 . "AcDbEntity") right after code 0
-    subclass: string               ## marker emitted after the common props, or ""
+    entityMarker: bool
+    subclass: Option[string]
 
 const specs: array[EntityKind, EntitySpec] = [
   ekLine:     EntitySpec(dxfName: "LINE"),
   ekCircle:   EntitySpec(dxfName: "CIRCLE"),
   ekArc:      EntitySpec(dxfName: "ARC"),
-  ekPolyline: EntitySpec(dxfName: "LWPOLYLINE", entityMarker: true, subclass: "AcDbPolyline"),
+  ekPolyline: EntitySpec(dxfName: "LWPOLYLINE", entityMarker: true, subclass: some("AcDbPolyline")),
   ekText:     EntitySpec(dxfName: "TEXT"),
-  ekMText:    EntitySpec(dxfName: "MTEXT", entityMarker: true, subclass: "AcDbMText"),
+  ekMText:    EntitySpec(dxfName: "MTEXT", entityMarker: true, subclass: some("AcDbMText")),
   ekPoint:    EntitySpec(dxfName: "POINT"),
   ekInsert:   EntitySpec(dxfName: "INSERT"),
   ekLayer:    EntitySpec(dxfName: "LAYER")]
-
-# --- validation ------------------------------------------------------------
 
 const nameForbidden = {'<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', ',', '`'}
 
@@ -94,8 +92,9 @@ proc checkName(what, name: string) =
 
 proc checkProps(p: CommonProps) =
   if p.layer.len > 0: checkName("layer", p.layer)
-  if p.color.isSome and p.color.get notin 0 .. 256:
-    raiseAutoLisp("color " & $p.color.get & " is outside ACI 0..256")
+  if p.color.isSome and p.color.get notin aciByBlock .. aciByLayer:
+    raiseAutoLisp("color " & $p.color.get & " is outside ACI " &
+                  $aciByBlock & ".." & $aciByLayer)
   if p.lineweight.isSome and p.lineweight.get notin -3 .. 211:
     raiseAutoLisp("lineweight " & $p.lineweight.get & " is outside -3..211")
 
@@ -103,8 +102,6 @@ proc positive(what: string, v: float) =
   if not (v > 0.0): raiseAutoLisp(what & " must be positive, got " & $v)
 
 proc onLayer*(name: string): CommonProps = CommonProps(layer: name)
-
-# --- constructors ----------------------------------------------------------
 
 proc newLine*(a, b: Point3d, props = CommonProps()): Line =
   checkProps props
@@ -161,10 +158,7 @@ proc newLayer*(name: string, color = 7, linetype = "Continuous", flags = 0): Lay
   if color notin 1 .. 255: raiseAutoLisp("layer color " & $color & " is outside ACI 1..255")
   LayerDef(name: name, color: color, linetype: linetype, flags: flags)
 
-# --- DXF pairs -------------------------------------------------------------
-
 proc header(kind: EntityKind, props: CommonProps): seq[DxfPair] =
-  ## Code 0, the AcDbEntity marker where the spec wants it, then the common props.
   let spec = specs[kind]
   result.add pair(gcType, spec.dxfName)
   if spec.entityMarker: result.add pair(gcSubclass, "AcDbEntity")
@@ -172,7 +166,7 @@ proc header(kind: EntityKind, props: CommonProps): seq[DxfPair] =
   if props.linetype.isSome: result.add pair(gcLinetype, props.linetype.get)
   if props.color.isSome: result.add pair(gcColor, props.color.get)
   if props.lineweight.isSome: result.add pair(gcLineweight, props.lineweight.get)
-  if spec.subclass.len > 0: result.add pair(gcSubclass, spec.subclass)
+  if spec.subclass.isSome: result.add pair(gcSubclass, spec.subclass.get)
 
 proc toDxf*(e: Line): seq[DxfPair] =
   result = header(ekLine, e.props)
@@ -235,8 +229,6 @@ proc toDxf*(e: LayerDef): seq[DxfPair] =
   result.add pair(gcFlags, e.flags)
   result.add pair(gcColor, e.color)
   result.add pair(gcLinetype, e.linetype)
-
-# --- entmake ---------------------------------------------------------------
 
 proc entmake*(e: Entity): LispNode =
   ## `(entmake '((0 . "LINE") ...))`

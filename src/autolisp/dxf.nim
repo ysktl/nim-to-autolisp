@@ -9,7 +9,7 @@ const
   gcLinetype* = 6
   gcStyle* = 7
   gcLayer* = 8
-  gcType* = 0            ## entity type; always the first pair
+  gcType* = 0            ## entity type
   gcPoint* = 10          ## primary point: start, center, insertion, vertex
   gcPoint2* = 11         ## secondary point: LINE end
   gcRadius* = 40
@@ -25,8 +25,12 @@ const
   gcFlags* = 70          ## LWPOLYLINE closed flag, LAYER flags
   gcAttachment* = 71     ## MTEXT attachment point
   gcVertexCount* = 90
-  gcSubclass* = 100      ## subclass marker
+  gcSubclass* = 100
   gcLineweight* = 370
+
+const
+  aciByBlock* = 0        ## colour 0: take the colour of the containing block
+  aciByLayer* = 256      ## colour 256: take the colour of the layer
 
 type
   DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3

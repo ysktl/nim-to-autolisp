@@ -7,8 +7,7 @@ type Program* = object
   ## A list of top-level forms, nothing more. Build the body of a command in
   ## one `Program`, turn it into a single `defun` form with `asCommand`, and
   ## add that to the `Program` you write to a file. `render` and
-  ## `writeLspFile` emit the forms as they stand, so the wrapping is yours to
-  ## choose and is visible at the call site.
+  ## `writeLspFile` emit the forms as they stand.
   stmts*: seq[LispNode]
 
 proc add*(p: var Program, n: LispNode) =
@@ -21,8 +20,7 @@ proc draw*(p: var Program, e: Entity) =
 
 proc asCommand*(p: Program, name: string,
                 locals: openArray[string] = []): LispNode =
-  ## `(defun c:NAME (/ locals) stmts... (princ))`. The trailing `(princ)` makes
-  ## the command return quietly instead of echoing the last value.
+  ## `(defun c:NAME (/ locals) stmts... (princ))`.
   defunBody("c:" & name, [], locals, p.stmts & princ())
 
 proc render*(p: Program, style = rsPretty): string =

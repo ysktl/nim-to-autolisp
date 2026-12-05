@@ -3,26 +3,27 @@
 ## and a room label, on four named layers. Change a constant and the drawing
 ## changes. Run with `./dev example floor_plan`; the result is out/floor_plan.lsp.
 ##
-## Units are millimetres. The room's outer south-west corner is the origin.
+## Units are millimetres. The outer south-west corner of the room is the origin.
 
 import std/[strutils, unicode]
 import autolisp
 
 const
-  roomWidth = 6000.0       ## outer X extent
-  roomDepth = 4500.0       ## outer Y extent
+  outerWidth = 6000.0
+  outerDepth = 4500.0
   wallThickness = 200.0
-  doorOffset = 1200.0      ## outer west corner to the door's west jamb
+  doorFromWest = 1200.0
   doorWidth = 900.0
-  dimOffset = 600.0        ## distance of the dimension lines from the walls
+  dimLineOffset = 600.0
   textHeight = 180.0
   labelHeight = 250.0
+  glyphWidthRatio = 0.6
   commandName = "FLOORPLAN"
 
 static:
-  doAssert doorOffset > wallThickness, "the door must clear the west wall"
-  doAssert doorOffset + doorWidth < roomWidth - wallThickness, "the door must clear the east wall"
-  doAssert roomWidth > 2 * wallThickness and roomDepth > 2 * wallThickness
+  doAssert doorFromWest > wallThickness, "the door must clear the west wall"
+  doAssert doorFromWest + doorWidth < outerWidth - wallThickness, "the door must clear the east wall"
+  doAssert outerWidth > 2 * wallThickness and outerDepth > 2 * wallThickness
 
 const
   layerWall = "A-WALL"
@@ -33,28 +34,31 @@ const
 proc whole(v: float): string = $int(v)
 
 proc centeredAt(text: string, middle, height: float): float =
-  ## Left edge that centres `text` on `middle`, estimating a glyph at 0.6 of the
-  ## height. Counts runes, not bytes, so a Japanese label is not pushed off left.
-  middle - float(text.runeLen) * height * 0.6 / 2.0
+  middle - float(text.runeLen) * height * glyphWidthRatio / 2.0
 
 let
-  doorWest = doorOffset
-  doorEast = doorOffset + doorWidth
-  innerArea = (roomWidth - 2 * wallThickness) * (roomDepth - 2 * wallThickness) / 1.0e6
+  doorEast = doorFromWest + doorWidth
+  innerArea = (outerWidth - 2 * wallThickness) * (outerDepth - 2 * wallThickness) / 1.0e6
 
-# One closed outline of the whole wall ring, with the door opening as a notch
-# in the south wall: out along the south face, jamb up through the wall,
-# around the inner face, jamb down, and back round the outside.
+  outerSW = pt(0.0, 0.0)
+  outerSE = pt(outerWidth, 0.0)
+  outerNE = pt(outerWidth, outerDepth)
+  outerNW = pt(0.0, outerDepth)
+  innerSW = pt(wallThickness, wallThickness)
+  innerSE = pt(outerWidth - wallThickness, wallThickness)
+  innerNE = pt(outerWidth - wallThickness, outerDepth - wallThickness)
+  innerNW = pt(wallThickness, outerDepth - wallThickness)
+  doorOuterWest = pt(doorFromWest, 0.0)
+  doorInnerWest = pt(doorFromWest, wallThickness)
+  doorInnerEast = pt(doorEast, wallThickness)
+  doorOuterEast = pt(doorEast, 0.0)
+
 let walls = newPolyline([
-  pt(0.0, 0.0), pt(doorWest, 0.0), pt(doorWest, wallThickness),
-  pt(wallThickness, wallThickness), pt(wallThickness, roomDepth - wallThickness),
-  pt(roomWidth - wallThickness, roomDepth - wallThickness),
-  pt(roomWidth - wallThickness, wallThickness), pt(doorEast, wallThickness),
-  pt(doorEast, 0.0), pt(roomWidth, 0.0), pt(roomWidth, roomDepth), pt(0.0, roomDepth)],
+  outerSW, doorOuterWest, doorInnerWest,
+  innerSW, innerNW, innerNE, innerSE, doorInnerEast,
+  doorOuterEast, outerSE, outerNE, outerNW],
   closed = true, props = onLayer(layerWall))
 
-# Every entmake below carries its own layer in group code 8, so this program
-# never touches CLAYER and has nothing to save or restore.
 var body: Program
 
 for layer in [newLayer(layerWall, color = 7), newLayer(layerDoor, color = 3),
@@ -64,30 +68,29 @@ for layer in [newLayer(layerWall, color = 7), newLayer(layerDoor, color = 3),
 body.draw walls
 
 # Door leaf, open 90 degrees against the west jamb, and its swing arc.
-let hinge = pt(doorWest, wallThickness, 0.0)
-body.draw newLine(hinge, pt(doorWest, wallThickness + doorWidth, 0.0), onLayer(layerDoor))
+let hinge = doorInnerWest.to3d
+body.draw newLine(hinge, pt(doorFromWest, wallThickness + doorWidth, 0.0), onLayer(layerDoor))
 body.draw newArc(hinge, doorWidth, rad(0.0), toRadians(deg(90.0)), onLayer(layerDoor))
 
 # Overall width, below the south wall.
-let widthText = whole(roomWidth)
-body.draw newLine(pt(0.0, -dimOffset, 0.0), pt(roomWidth, -dimOffset, 0.0), onLayer(layerDim))
+let widthText = whole(outerWidth)
+body.draw newLine(pt(0.0, -dimLineOffset, 0.0), pt(outerWidth, -dimLineOffset, 0.0), onLayer(layerDim))
 body.draw newText(widthText,
-                  pt(centeredAt(widthText, roomWidth / 2, textHeight), -dimOffset + 80.0, 0.0),
+                  pt(centeredAt(widthText, outerWidth / 2, textHeight), -dimLineOffset + 80.0, 0.0),
                   textHeight, props = onLayer(layerDim))
 
 # Overall depth, east of the east wall, text reading upward.
-let depthText = whole(roomDepth)
-body.draw newLine(pt(roomWidth + dimOffset, 0.0, 0.0), pt(roomWidth + dimOffset, roomDepth, 0.0),
-                  onLayer(layerDim))
+let depthText = whole(outerDepth)
+body.draw newLine(pt(outerWidth + dimLineOffset, 0.0, 0.0),
+                  pt(outerWidth + dimLineOffset, outerDepth, 0.0), onLayer(layerDim))
 body.draw newText(depthText,
-                  pt(roomWidth + dimOffset - 80.0,
-                     centeredAt(depthText, roomDepth / 2, textHeight), 0.0),
+                  pt(outerWidth + dimLineOffset - 80.0,
+                     centeredAt(depthText, outerDepth / 2, textHeight), 0.0),
                   textHeight, toRadians(deg(90.0)), onLayer(layerDim))
 
-# Room label with the clear floor area.
 let label = "居室 " & formatFloat(innerArea, ffDecimal, 1) & "㎡"
 body.draw newText(label,
-                  pt(centeredAt(label, roomWidth / 2, labelHeight), roomDepth / 2, 0.0),
+                  pt(centeredAt(label, outerWidth / 2, labelHeight), outerDepth / 2, 0.0),
                   labelHeight, props = onLayer(layerRoom))
 
 var file: Program

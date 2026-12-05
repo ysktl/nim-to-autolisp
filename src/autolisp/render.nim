@@ -76,6 +76,26 @@ proc currentColumn(s: string): int =
   let nl = s.rfind('\n')
   s[nl + 1 .. ^1].runeLen
 
+proc addPretty(s: var string, n: LispNode, col: int)
+
+proc addOnePerLine(s: var string, n: LispNode, col: int) =
+  let headIsSym = n.items[0].kind == lkSym
+  let onHeadLine = if not headIsSym: 0 elif isSym(n.items[0], "defun"): 2 else: 1
+  let childCol = col + (if headIsSym: 2 else: 1)
+  s.add '('
+  addPretty(s, n.items[0], col + 1)
+  for i in 1 ..< n.items.len:
+    let child = n.items[i]
+    if i <= onHeadLine and child.kind != lkComment and not hasComment(child):
+      s.add ' '
+      addPretty(s, child, currentColumn(s))
+    else:
+      s.add '\n'; s.add ' '.repeat(childCol)
+      addPretty(s, child, childCol)
+  if n.items[^1].kind == lkComment:
+    s.add '\n'; s.add ' '.repeat(col)
+  s.add ')'
+
 proc addPretty(s: var string, n: LispNode, col: int) =
   discard checked(n)
   if n.kind == lkComment:
@@ -94,23 +114,7 @@ proc addPretty(s: var string, n: LispNode, col: int) =
     if n.kind != lkList or n.items.len == 0 or col + flat.runeLen <= prettyWidth:
       s.add flat
       return
-  # A list that is too wide, or holds a comment: break it, one child per line.
-  let headIsSym = n.items[0].kind == lkSym
-  let onHeadLine = if not headIsSym: 0 elif isSym(n.items[0], "defun"): 2 else: 1
-  let childCol = col + (if headIsSym: 2 else: 1)
-  s.add '('
-  addPretty(s, n.items[0], col + 1)
-  for i in 1 ..< n.items.len:
-    let child = n.items[i]
-    if i <= onHeadLine and child.kind != lkComment and not hasComment(child):
-      s.add ' '
-      addPretty(s, child, currentColumn(s))
-    else:
-      s.add '\n'; s.add ' '.repeat(childCol)
-      addPretty(s, child, childCol)
-  if n.items[^1].kind == lkComment:
-    s.add '\n'; s.add ' '.repeat(col)
-  s.add ')'
+  addOnePerLine(s, n, col)
 
 proc render*(n: LispNode, style = rsPretty): string =
   case style

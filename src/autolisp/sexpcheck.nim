@@ -63,7 +63,7 @@ proc readSexps*(text: string): seq[SNode] =
   var i = 0
   var forms: seq[SNode]
   var stack: seq[tuple[node: SNode, open: int]]
-  var quoteDepth: seq[int]           # pending quote marks per open list level
+  var quotesBeforeOpen: seq[int]
   var pendingQuotes = 0
 
   proc emit(n: SNode) =
@@ -85,7 +85,7 @@ proc readSexps*(text: string): seq[SNode] =
       else:
         while i < text.len and text[i] != '\n': inc i
     of '(':
-      quoteDepth.add pendingQuotes
+      quotesBeforeOpen.add pendingQuotes
       pendingQuotes = 0
       stack.add (SNode(kind: skList), i)
       inc i
@@ -93,8 +93,7 @@ proc readSexps*(text: string): seq[SNode] =
       if stack.len == 0: fail(seUnexpectedClose, i, "unexpected ')' with no open '('")
       if pendingQuotes > 0: fail(seDanglingQuote, i, "quote mark before ')'")
       let (node, _) = stack.pop
-      pendingQuotes = quoteDepth.pop
-      # a dot may only appear as the second-to-last item of a list
+      pendingQuotes = quotesBeforeOpen.pop
       for k, it in node.items:
         if it.kind == skSym and it.text == "." and (k == 0 or k != node.items.high - 1):
           fail(seBadDot, i, "misplaced '.' in a list")
