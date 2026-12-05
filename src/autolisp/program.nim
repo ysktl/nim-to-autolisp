@@ -4,6 +4,11 @@ import std/os
 import ./[errors, sexp, render, forms, entities]
 
 type Program* = object
+  ## A list of top-level forms, nothing more. Build the body of a command in
+  ## one `Program`, turn it into a single `defun` form with `asCommand`, and
+  ## add that to the `Program` you write to a file. `render` and
+  ## `writeLspFile` emit the forms as they stand, so the wrapping is yours to
+  ## choose and is visible at the call site.
   stmts*: seq[LispNode]
 
 proc add*(p: var Program, n: LispNode) =
