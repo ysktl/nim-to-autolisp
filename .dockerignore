@@ -1,0 +1,6 @@
+.git
+.cache
+.nimbledeps
+out
+bin
+.audit

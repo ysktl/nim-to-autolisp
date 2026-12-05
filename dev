@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Single entry point for everything that needs the Nim toolchain.
+# The toolchain only ever exists inside the podman image built from ./Dockerfile,
+# so nothing has to be installed on the host.
+#
+#   ./dev image            build (or rebuild) the toolchain image
+#   ./dev test             run the test suite
+#   ./dev build            compile the library and the examples
+#   ./dev example <name>   run examples/<name>.nim, writing to out/
+#   ./dev examples         run every example in examples/
+#   ./dev shell            interactive shell in the container
+#   ./dev exec <cmd...>    run an arbitrary command in the container
+set -euo pipefail
+
+IMAGE="${NIM_AUTOLISP_IMAGE:-localhost/nim-to-autolisp:dev}"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+die() { printf 'dev: %s\n' "$*" >&2; exit 1; }
+
+have_image() { podman image exists "$IMAGE"; }
+
+build_image() {
+  podman build --tag "$IMAGE" "$REPO"
+}
+
+in_container() {
+  have_image || build_image
+  local tty=()
+  [[ -t 0 && -t 1 ]] && tty=(--tty --interactive)
+  podman run --rm "${tty[@]}" \
+    --userns=keep-id \
+    --volume "$REPO:/work" \
+    --workdir /work \
+    "$IMAGE" "$@"
+}
+
+cmd="${1:-help}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+  image)   build_image ;;
+  test)    in_container nimble --accept test "$@" ;;
+  build)   in_container nimble --accept build "$@" ;;
+  example)
+    [[ $# -ge 1 ]] || die 'usage: ./dev example <name>   (name of a file in examples/, without .nim)'
+    name="$1"; shift
+    [[ -f "$REPO/examples/$name.nim" ]] || die "examples/$name.nim does not exist"
+    in_container sh -c 'set -e; mkdir -p out bin; nim c --hints:off --path:src --out:bin/'"$name"' examples/'"$name"'.nim; exec ./bin/'"$name" "$@"
+    ;;
+  examples)
+    in_container sh -c 'set -e; mkdir -p out bin
+      for f in examples/*.nim; do
+        n=$(basename "$f" .nim)
+        echo "=== $n"
+        nim c --hints:off --path:src --out:"bin/$n" "$f"
+        "./bin/$n"
+      done' ;;
+  shell)   in_container bash "$@" ;;
+  exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
+  help|-h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  *)       die "unknown command: $cmd (try ./dev help)" ;;
+esac

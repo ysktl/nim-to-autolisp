@@ -1,0 +1,14 @@
+# toolchain scratch (see Dockerfile)
+.cache/
+.nimbledeps/
+nimcache/
+
+# build output
+bin/
+out/
+*.exe
+tests/test_*
+!tests/test_*.nim
+
+# agent decision trail
+.audit/
