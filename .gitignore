@@ -12,3 +12,6 @@ tests/test_*
 
 # agent decision trail
 .audit/
+
+# delegate worktrees
+.worktrees/
