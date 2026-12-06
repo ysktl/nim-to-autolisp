@@ -179,6 +179,7 @@ tools/lspcheck.nim         ./dev check の実体
 tests/*.nim                各段の振る舞いのテスト
 examples/*.nim             hello_line と floor_plan
 docs/design/0001-*.md      AST の形を決めた記録と、受け入れた設計変更
+.github/workflows/         CI: 同じイメージでテストと examples、それと lockfile の検証
 out/                       生成された .lsp（gitignore）
 ```
 

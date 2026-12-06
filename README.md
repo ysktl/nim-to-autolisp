@@ -190,6 +190,7 @@ tools/lspcheck.nim         the engine behind ./dev check
 tests/*.nim                behavior tests per stage
 examples/*.nim             hello_line and floor_plan
 docs/design/0001-*.md      the record of the AST shape decision and accepted changes
+.github/workflows/         CI: tests and examples in the same image, plus the lockfile check
 out/                       generated .lsp (gitignored)
 ```
 

@@ -1,0 +1,61 @@
+# Tests and examples, run in the same toolchain the repo uses locally.
+#
+# ./dev builds that toolchain from Dockerfile and runs everything inside it, so
+# CI runs the jobs in that same image instead of installing Nim on the runner.
+# Keep the image here and the FROM in Dockerfile on the same version.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: nimble test
+    runs-on: ubuntu-latest
+    container:
+      image: nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # ./dev test
+      - run: nimble --accept test
+
+  examples:
+    name: examples and .lsp check
+    runs-on: ubuntu-latest
+    container:
+      image: nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # ./dev examples
+      - name: Run every example
+        run: |
+          set -e
+          mkdir -p out bin
+          for f in examples/*.nim; do
+            n=$(basename "$f" .nim)
+            echo "=== $n"
+            nim c --hints:off --path:src --out:"bin/$n" "$f"
+            "./bin/$n"
+          done
+
+      # ./dev check out/*.lsp — exit 2 when lspcheck itself will not build, so a
+      # broken tool never reads as "this .lsp is malformed", which is exit 1.
+      - name: Check that AutoCAD can read the generated .lsp
+        run: |
+          nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim || exit 2
+          ./bin/lspcheck out/*.lsp
