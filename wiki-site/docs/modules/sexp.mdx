@@ -1,0 +1,70 @@
+# `src/autolisp/sexp.nim` — S 式 AST とスマートコンストラクタ
+
+`src/autolisp/sexp.nim` は、AutoLISP プログラム全体を構成する唯一の AST ノード型 `LispNode` と、アリティ・字句妥当性を構築時に検証するスマートコンストラクタ群を定義します。
+
+依存モジュール: `std/strutils`, [`errors.nim`](/modules/errors)
+
+## 中核データ型
+
+```nim
+type
+  LispKind* = enum
+    lkNil, lkT, lkInt, lkReal, lkStr, lkSym, lkList, lkDotted, lkQuote,
+    lkComment, lkRaw
+
+  LispNode* = ref LispNodeObj
+  LispNodeObj* = object
+    case kind*: LispKind
+    of lkInt:      intVal*: int32
+    of lkReal:     realVal*: float
+    of lkStr:      strVal*: string
+    of lkSym:      symName*: string
+    of lkList:     items*: seq[LispNode]
+    of lkDotted:   car*, cdr*: LispNode
+    of lkQuote:    quoted*: LispNode
+    of lkComment:  text*: string
+    of lkRaw:      raw*: string
+    of lkNil, lkT: discard
+```
+
+### なぜ `lkNil` と `lkList`（空リスト）を分けているのか
+
+AutoLISP では空リスト `()` と真偽値の偽 `nil` が実行時に同等に扱われる場面がある一方、ソースコード上の構文（たとえば引数ゼロの `(defun f () ...)` における仮引数リスト）では `()` と `nil` が混同されてはなりません。そのため `lkNil` を独立したバリアントとして定義し、`nilNode()` は `nil`、`lst()` は `()` を確実に出力します。
+
+## リテラル・シンボル用コンストラクタ
+
+| API | 戻り値種別 | 検証ルールと特徴 |
+|---|---|---|
+| `nilNode*(): LispNode` | `lkNil` | AutoLISP の `nil` を生成 |
+| `tNode*(): LispNode` | `lkT` | AutoLISP の `t` を生成 |
+| `num*(i: int): LispNode` | `lkInt` | `int32.low .. int32.high`（`-2147483648 .. 2147483647`）の範囲外なら `AutoLispError`（AutoLISP が範囲外の整数を暗黙に実数読みするのを防ぐ） |
+| `real*(f: float): LispNode` | `lkReal` | `NaN`, `Inf`, `-Inf` を渡すと `AutoLispError`（`-0.0` を含む有限値のみ許可） |
+| `str*(s: string): LispNode` | `lkStr` | 文字列リテラルを生成（エスケープは [`render.nim`](/modules/render) で実施） |
+| `sym*(name: string): LispNode` | `lkSym` | `isValidSymbol(name)` が `false` なら `AutoLispError` |
+| `comment*(text: string): LispNode` | `lkComment` | コメントノードを生成（複数行テキストも可） |
+| `raw*(s: string): LispNode` | `lkRaw` | 検査なしで生テキストをそのまま出力するエスケープハッチ |
+
+## シンボル検証・比較ヘルパ
+
+### `isValidSymbol*(name: string): bool`
+
+AutoLISP がシンボルとして読み取れる文字列かどうかを判定します。次のいずれかに該当する場合は `false` を返します。
+
+- 空文字列（`""`）
+- 先頭文字が数字（`0`〜`9`）。ただし AutoLISP 組み込み関数 **`"1+"`** と **`"1-"`** は正当な例外として許可される
+- ASCII `0x20`（スペース）以下の制御文字・空白、または `'\x7f'`（DEL）を含む
+- 禁止文字 `symbolForbidden = {'(', ')', '\'', '"', ';', '.'}` のいずれかを含む
+
+### `symEq*(a, b: string): bool` / `isSym*(n: LispNode, name: string): bool`
+
+AutoLISP はリーダーがシンボル名を大文字へ正規化するため、シンボル比較は ASCII の大文字・小文字を区別せずに行います（`cmpIgnoreCase(a, b) == 0`）。`isSym` は `n` が非 `nil` かつ `lkSym` であり、`symEq(n.symName, name)` が真のとき `true` を返します。
+
+## 複合ノード用コンストラクタ
+
+内部ヘルパ `requireNode` により、**Nim の `nil` 参照を要素や部分式に紛れ込ませると即座に `AutoLispError` を送出**します（後続のレンダリング時クラッシュを防止）。
+
+- `lstFrom*(items: openArray[LispNode]): LispNode`: `openArray` / `seq` からリスト `(a b ...)` を構築します。要素数 0 なら空リスト `()` になります。
+- `lst*(items: varargs[LispNode]): LispNode`: 可変長引数版（内部で `lstFrom` を呼び出します）。
+- `dotted*(car, cdr: LispNode): LispNode`: ドット対 `(car . cdr)` を構築します。`car` または `cdr` が `nil` 参照または `lkComment` の場合は `AutoLispError`。
+- `quote*(n: LispNode): LispNode`: クォート式 `'n` を構築します。`n` が `nil` 参照または `lkComment` の場合は `AutoLispError`。
+- `call*(fn: string, args: varargs[LispNode]): LispNode`: `(fn arg ...)` 形式の関数呼び出しリストを構築します。`fn` は `sym(fn)` で検証され、各引数も `nil` チェックされます。

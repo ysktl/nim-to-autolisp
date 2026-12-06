@@ -1,0 +1,36 @@
+# `tools/lspcheck.nim` — `.lsp` 構文検査 CLI
+
+`tools/lspcheck.nim` は、`./dev check` の実体となるコマンドラインツールです。[`autolisp/sexpcheck`](/modules/sexpcheck) の `checkSexps` を使い、指定された `.lsp` ファイル（または標準入力）が AutoLISP リーダーで読み込める形式かを検査します。
+
+## 動作仕様
+
+```text
+lspcheck [FILE...]
+```
+
+- **引数を渡した場合**: 各ファイルを順番に読み込み、`checkSexps` で検証します。
+- **引数を省略した場合**: 標準入力（`stdin.readAll()`）を `"<stdin>"` として検証します。
+
+### 出力フォーマット
+
+問題がない場合は標準出力へ次のように表示します。
+
+```text
+out/hello_line.lsp: well formed
+```
+
+エラーを検出した場合は、バイトオフセット `p.offset` から行番号（`lineNo`）・列番号（`col + 1`）および該当行の文字列を算出し、標準エラー出力にキャレット（`^`）付きで位置を強調表示します。
+
+```text
+sample.lsp:3:12: seBadAtom: unreadable number "10." (at offset 34)
+  (setq x 10.)
+             ^
+```
+
+### 終了コード
+
+| 終了コード | 意味 |
+|---|---|
+| `0` | すべての入力が整形式（well formed） |
+| `1` | 1 つ以上の入力に構文エラーがある、またはファイル読み込み失敗（`IOError`） |
+| `2` | `./dev check` 実行時に `tools/lspcheck.nim` 自体のコンパイルに失敗した場合（`dev` スクリプト側で制御） |

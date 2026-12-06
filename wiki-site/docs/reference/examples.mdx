@@ -1,0 +1,35 @@
+# サンプルプログラム (`examples/*.nim`)
+
+`examples/` ディレクトリには、実用的な `.lsp` ファイル生成を示す 2 つのサンプルプログラムが含まれています。`./dev examples` を実行すると両方が出力先 `out/` に生成されます。
+
+## `examples/hello_line.nim`
+
+`examples/hello_line.nim`（18 行）は、最も小さい実用サンプルです。`./dev example hello_line` で `out/hello_line.lsp` を生成します。
+
+### 行っている処理
+
+1. 画層名 `HELLO`（ACI 色 `3` = 緑）を `ensureLayer(newLayer(...))` で安全に作成する文を追加
+2. `newLine` で `(0, 0, 0)` から `(100, 50, 0)` への線分を描画
+3. `newCircle` で中心 `(100, 50, 0)`・半径 `25.0` の円を描画
+4. `newText` で `"こんにちは AutoCAD"`（UTF-8 日本語文字列）を高さ `8.0` で配置
+5. `body.asCommand("HELLO")` でコマンド化し、先頭にコメントを添えて `out/hello_line.lsp` に書き出し
+
+## `examples/floor_plan.nim`
+
+`examples/floor_plan.nim`（100 行）は、実寸法（ミリメートル単位）に基づくパラメトリックな矩形居室の平面図コマンド `FLOORPLAN` を生成する本格サンプルです。`./dev example floor_plan` で `out/floor_plan.lsp` を生成します。
+
+### 設計上のポイント
+
+- **パラメトリック定数と `static:` コンパイル時チェック**:
+  先頭で `outerWidth = 6000.0`・`outerDepth = 4500.0`・`wallThickness = 200.0`・`doorFromWest = 1200.0`・`doorWidth = 900.0` などの寸法を定数定義し、`static:` ブロック内の `doAssert` によってドア開口が壁厚と干渉しないことを**コンパイル時**に保証しています。
+- **4 つの画層構成**:
+  - `A-WALL`（色 `7`）: 12 頂点の閉じた `LWPOLYLINE`（`closed = true`）として、南壁にドア開口を切り欠いた外周・内周壁を一筆描き
+  - `A-DOOR`（色 `3`）: 西側戸当たりに 90 度開いた建具線分（`newLine`）と、扉の軌跡円弧（`newArc(..., rad(0.0), toRadians(deg(90.0)))`）
+  - `A-DIM`（色 `2`）: 南側（幅 `6000`）と東側（奥行 `4500`、縦書き方向に `toRadians(deg(90.0))` 回転）の寸法線と寸法テキスト
+  - `A-ROOM`（色 `4`）: 内法面積（`(outerWidth - 2*wallThickness) * (outerDepth - 2*wallThickness) / 1.0e6` = `23.0㎡`）を計算し、`"居室 23.0㎡"` の中央寄せラベルを配置
+- **Unicode 文字幅の扱い**:
+  文字の中央寄せ計算 `centeredAt` では `text.runeLen` を使い、マルチバイト日本語文字でもバイト数ではなく文字数ベースで位置を計算しています。
+
+:::tip 生成された `.lsp` の構造
+`out/floor_plan.lsp`（89 行）では、4 つの `ensureLayer` に続いて `LWPOLYLINE`（コード `100` が 2 回、`90` が `12`、`70` が `1`、2D 頂点 `10` が 12 個）が出力され、最後に `(princ)` でコマンド `c:FLOORPLAN` が完結します。
+:::

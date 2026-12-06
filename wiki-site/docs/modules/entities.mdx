@@ -1,0 +1,79 @@
+# `src/autolisp/entities.nim` — 型付き図形と `entmake`
+
+`src/autolisp/entities.nim` は、作図可能な図形エンティティと画層定義の型、構築時のバリデーション、DXF 必須グループコードの付与、および AutoLISP の `(entmake ...)` / `ensureLayer` 生成を担当します。
+
+依存モジュール: `std/options`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`forms.nim`](/modules/forms), [`geom.nim`](/modules/geom), [`dxf.nim`](/modules/dxf)
+
+## 共通属性：`CommonProps*` と `onLayer*`
+
+```nim
+type
+  CommonProps* = object
+    layer*: string                 ## "" なら現在の画層に作図（コード 8 を省略）
+    color*: Option[int]            ## aciByBlock (0), 1..255, または aciByLayer (256)
+    linetype*: Option[string]
+    lineweight*: Option[int]       ## -3 .. 211
+
+proc onLayer*(name: string): CommonProps
+```
+
+- `onLayer(name)` は `CommonProps(layer: name)` を返すショートカットです。
+- コンストラクタ内部で `checkProps` が実行され、以下を検証します。
+  - `layer` が非空なら AutoCAD シンボル名禁止文字（`< > / \ " : ; ? * | = , \`` および `< ' '` の制御文字）を含まないこと
+  - `color` が指定されていれば `0 .. 256`（`aciByBlock .. aciByLayer`）の範囲内であること
+  - `lineweight` が指定されていれば `-3 .. 211` の範囲内であること
+
+## エンティティ型とコンストラクタ一覧
+
+`Entity*` 型クラスは次の 9 種類のレコード型の直和です。
+
+```nim
+Entity* = Line | Circle | Arc | Polyline | TextEnt | MTextEnt | PointEnt |
+          Insert | LayerDef
+```
+
+| 型名 | コンストラクタ | 既定値とバリデーション |
+|---|---|---|
+| `Line*` | `newLine*(a, b: Point3d, props = CommonProps()): Line` | `a == b`（始点と終点が同じ）は `AutoLispError` |
+| `Circle*` | `newCircle*(center: Point3d, radius: float, props = CommonProps()): Circle` | `not (radius > 0.0)`（`0`, 負値, `NaN`）は `AutoLispError` |
+| `Arc*` | `newArc*(center: Point3d, radius: float, startAngle, endAngle: Radians, props = CommonProps()): Arc` | `radius <= 0.0` は `AutoLispError`。角度は `Radians` 必須 |
+| `Polyline*` | `newPolyline*(vertices: openArray[Point2d], closed = false, props = CommonProps()): Polyline` | `vertices.len < 2` は `AutoLispError`。2D 頂点のみ |
+| `TextEnt*` | `newText*(text: string, at: Point3d, height: float, rotation = rad(0.0), props = CommonProps()): TextEnt` | `height <= 0.0` は `AutoLispError`。`rotation` は `Radians` |
+| `MTextEnt*` | `newMText*(text: string, at: Point3d, height: float, width = 0.0, rotation = rad(0.0), attachment = matTopLeft, props = CommonProps()): MTextEnt` | `height <= 0.0` または `not (width >= 0.0)` は `AutoLispError`。`width = 0.0` のときはグループコード `41` を省略（折り返しなし） |
+| `PointEnt*` | `newPoint*(at: Point3d, props = CommonProps()): PointEnt` | `props` の検証のみ |
+| `Insert*` | `newInsert*(blockName: string, at: Point3d, scale = 1.0, rotation = rad(0.0), props = CommonProps()): Insert` | `blockName` の禁止文字/空チェック、`scale <= 0.0` は `AutoLispError`。`toDxf` では X/Y/Z（`41`/`42`/`43`）すべてに `scale` を設定 |
+| `LayerDef*` | `newLayer*(name: string, color = 7, linetype = "Continuous", flags = 0): LayerDef` | `name` と `linetype` の名前チェック、`color` が `1 .. 255` 外なら `AutoLispError` |
+
+### `MTextAttachment*` 列挙値
+
+`MTextEnt.attachment`（グループコード `71`）に対応する値です（数値は `1`〜`9`）。
+
+- `matTopLeft = 1`, `matTopCenter = 2`, `matTopRight = 3`
+- `matMiddleLeft = 4`, `matMiddleCenter = 5`, `matMiddleRight = 6`
+- `matBottomLeft = 7`, `matBottomCenter = 8`, `matBottomRight = 9`
+
+## 必須グループコードのテーブル管理（`specs`）
+
+AutoCAD の `entmake` で忘れがちなグループコード `0`・サブクラスマーカ `100`・頂点数 `90` などは、呼び出し側ではなく `entities.nim` 内の `specs` テーブルと `header` / `toDxf` が保証します。
+
+- すべてのエンティティで最初に **`(0 . "<DXF名>")`** が出力されます。
+- **`LWPOLYLINE`**: `(100 . "AcDbEntity")`, 共通属性, `(100 . "AcDbPolyline")`, `(90 . 頂点数)`, `(70 . 1 または 0)`, 各頂点の `(10 x y)` の順に出力。
+- **`MTEXT`**: `(100 . "AcDbEntity")`, 共通属性, `(100 . "AcDbMText")` を出力。
+- **`LAYER`**: エンティティではなくシンボルテーブルレコードのため `CommonProps` は持たず、`(0 . "LAYER")`, `(100 . "AcDbSymbolTableRecord")`, `(100 . "AcDbLayerTableRecord")`, `(2 . name)`, `(70 . flags)`, `(62 . color)`, `(6 . linetype)` を出力。
+
+## `toDxf*`・`entmake*`・`ensureLayer*`
+
+```nim
+proc toDxf*(e: <各エンティティ型>): seq[DxfPair]
+proc entmake*(e: Entity): LispNode
+proc ensureLayer*(l: LayerDef): LispNode
+```
+
+- `toDxf`: 各エンティティを `seq[DxfPair]` に変換します。
+- `entmake`: `(entmake '<DxfPairの連想リスト>)` を構築します。
+- `ensureLayer`: 既存画層に対する `entmake` の無言失敗を避けるため、次のフォームを生成します。
+
+```lisp
+(if (not (tblsearch "LAYER" "NAME"))
+  (entmake '((0 . "LAYER") ...)))
+```

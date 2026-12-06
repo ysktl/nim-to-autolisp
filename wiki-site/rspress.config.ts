@@ -3,20 +3,17 @@ import { defineConfig } from '@rspress/core';
 
 export default defineConfig({
   root: path.join(__dirname, 'docs'),
-  lang: 'en',
-  title: 'My Site',
+  lang: 'ja',
+  title: 'nim-to-autolisp',
+  description:
+    'Nim の型付き AST から AutoLISP (.lsp) ソースを生成し、図面作成を自動化するためのライブラリ',
   icon: '/rspress-icon.png',
   logo: {
     light: '/rspress-light-logo.png',
     dark: '/rspress-dark-logo.png',
   },
   themeConfig: {
-    socialLinks: [
-      {
-        icon: 'github',
-        mode: 'link',
-        content: 'https://github.com/web-infra-dev/rspress',
-      },
-    ],
+    lastUpdated: false,
+    searchPlaceholderText: 'ドキュメントを検索',
   },
 });

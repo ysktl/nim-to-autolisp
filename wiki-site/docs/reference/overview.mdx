@@ -1,0 +1,18 @@
+# ツール・サンプル・テスト一覧
+
+このセクションでは、`src/` 以外のディレクトリにあるすべての `.nim` ファイル（CLI ツール・サンプルプログラム・単体テストスイート）をファイル単位で解説します。
+
+## ファイル一覧
+
+| カテゴリ | ファイル | 概要 |
+|---|---|---|
+| ツール | [`tools/lspcheck.nim`](/reference/tools-lspcheck) | `./dev check` の実体。`.lsp` ファイルや標準入力を検査し行・列付きで報告 |
+| サンプル | [`examples/hello_line.nim`](/reference/examples#hello_linenim) | レイヤ・線分・円・日本語テキストを描く最小限コマンド `HELLO` を生成 |
+| サンプル | [`examples/floor_plan.nim`](/reference/examples#floor_plannim) | 4 レイヤ・閉じたポリライン壁・建具・寸法・室名を含むパラメトリック間取り図 `FLOORPLAN` を生成 |
+| テスト | [`tests/tsexp.nim`](/reference/tests#tsexpnim) | `sexp.nim` / `forms.nim` のスマートコンストラクタ・境界・アリティ検証 |
+| テスト | [`tests/trender.nim`](/reference/tests#trendernim) | `render.nim` の 6 つの不変条件と整形レイアウト検証 |
+| テスト | [`tests/tgeom.nim`](/reference/tests#tgeomnim) | `geom.nim` の角度型制約・変換・座標計算・`polar` 検証 |
+| テスト | [`tests/tdxf.nim`](/reference/tests#tdxfnim) | `dxf.nim` のグループコード定数・ドット対/フラットリスト・`Radians` 制約検証 |
+| テスト | [`tests/tentities.nim`](/reference/tests#tentitiesnim) | `entities.nim` の全 9 種エンティティ・必須コード順・バリデーション検証 |
+| テスト | [`tests/tprogram.nim`](/reference/tests#tprogramnim) | `program.nim` の文追加・`asCommand`・UTF-8 ファイル書き出し検証 |
+| テスト | [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim) | `golden` / `assertWellFormed` テストヘルパと `sexpcheck.nim` 自体の検証 |

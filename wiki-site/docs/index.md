@@ -2,42 +2,42 @@
 pageType: home
 
 hero:
-  name: My Site
-  text: A cool website!
-  tagline: This is the tagline
+  name: nim-to-autolisp
+  text: 型付き Nim AST で AutoLISP を生成
+  tagline: 括弧を手で数える代わりに、Nim コンパイラとスマートコンストラクタで安全な .lsp ソースを出力するライブラリ
   actions:
     - theme: brand
-      text: Quick Start
-      link: /guide/start/introduction
+      text: はじめかた
+      link: /guide/getting-started
     - theme: alt
-      text: GitHub
-      link: https://github.com/web-infra-dev/rspress
+      text: モジュール一覧
+      link: /modules/overview
   image:
     src: /rspress-icon.png
-    alt: Logo
+    alt: nim-to-autolisp Logo
 features:
-  - title: Blazing fast build speed
-    details: The core compilation module is based on the Rust front-end toolchain, providing a more ultimate development experience.
-    icon: 🏃🏻‍♀️
-    link: /guide/start/introduction
-  - title: Support for MDX content writing
-    details: MDX is a powerful way to write content, allowing you to use React components in Markdown.
+  - title: AutoLISP 固有の罠を型と検査で遮断
+    details: 32 ビット整数範囲、実数の小数点表記と指数表記、文字列エスケープ、シンボル文字種を Nim 側で保証します。
+    icon: 🛡️
+    link: /modules/sexp
+  - title: 角度単位をコンパイル時に強制
+    details: Degrees と Radians を distinct 型で分離。entmake が要求するラジアンへの変換漏れをコンパイルエラーで防ぎます。
+    icon: 📐
+    link: /modules/geom
+  - title: DXF 必須コードを備えた図形モデル
+    details: LINE、CIRCLE、ARC、LWPOLYLINE、TEXT、MTEXT、POINT、INSERT、LAYER の必須グループコードやサブクラスマーカを内部テーブルで自動付与します。
+    icon: 🏗️
+    link: /modules/entities
+  - title: 出力 .lsp の再読込チェッカー
+    details: sexpcheck と ./dev check (tools/lspcheck.nim) により、生成された .lsp を AutoCAD 互換の字句・構文ルールで事前検証できます。
+    icon: 🔍
+    link: /modules/sexpcheck
+  - title: Podman ベースの再現可能な環境
+    details: ホストに Nim を導入せず、./dev スクリプト経由で Nim 2.4.0 コンテナ上のテスト・サンプル実行・チェックを完結できます。
     icon: 📦
-    link: /guide/use-mdx/components
-  - title: Built-in full-text search
-    details: Automatically generates a full-text search index for you during construction, providing out-of-the-box full-text search capabilities.
-    icon: 🎨
-    link: https://rspress.rs/guide/advanced/custom-search
-  - title: AI-friendly
-    details: Generate llms.txt and Markdown files compliant with the llms.txt specification through SSG-MD, making it easier for large language models to understand and use your documentation.
-    icon: 🤖
-    link: https://rspress.rs/guide/basic/ssg-md
-  - title: Static site generation
-    details: In production, it automatically builds into static HTML files, which can be easily deployed anywhere.
-    icon: 🌈
-    link: https://rspress.rs/guide/basic/ssg
-  - title: Providing multiple custom capabilities
-    details: Through its extension mechanism, you can easily extend theme UI and build process.
-    icon: 🔥
-    link: https://rspress.rs/guide/basic/custom-theme
+    link: /guide/getting-started
+  - title: 柔軟なエスケープハッチ
+    details: モデル化していない数百の AutoLISP 組み込み関数へも call() と raw() でシームレスにアクセスできます。
+    icon: 🔌
+    link: /guide/usage
 ---

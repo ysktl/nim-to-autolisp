@@ -1,0 +1,80 @@
+# `src/autolisp/forms.nim` — 特殊形式・制御構造フォーム
+
+`src/autolisp/forms.nim` は、AutoLISP の関数定義や制御構造など、コード生成で頻繁に使う特殊形式と基本フォームのビルダーを提供します。すべて戻り値は [`LispNode`](/modules/sexp) です。
+
+依存モジュール: [`sexp.nim`](/modules/sexp)
+
+## 提供されるプロシージャ一覧
+
+### 関数定義：`defunBody*` / `defun*`
+
+```nim
+proc defunBody*(name: string, params, locals: openArray[string],
+                body: openArray[LispNode]): LispNode
+proc defun*(name: string, params, locals: openArray[string],
+            body: varargs[LispNode]): LispNode
+```
+
+`(defun name (params / locals) body...)` を生成します。
+
+- `params` と `locals` の各文字列は `sym(...)` を通して検証されます。
+- `locals` が 1 つ以上ある場合のみ `/` セパレータを挿入します。
+- `params` と `locals` がともに空のときは、`nil` ではなく **`()`**（空リスト）をシグネチャとして生成します。
+- `body` を動的に組み立てた `seq[LispNode]` として渡したい場合は `defunBody` を、直接並べて書きたい場合は `defun` を使用します。
+
+```nim
+# 出力: (defun c:go (a / x y) (setq x 1) (princ))
+defun("c:go", ["a"], ["x", "y"], setq("x", num(1)), princ())
+```
+
+### 変数束縛：`setq*`
+
+```nim
+proc setq*(name: string, value: LispNode): LispNode
+```
+
+`(setq name value)` を生成します。`name` は `sym(name)` で検証され、`value` は `call` 内で非 `nil` チェックされます。
+
+### 条件分岐：`ifx*`
+
+```nim
+proc ifx*(test, then: LispNode, otherwise: LispNode = nil): LispNode
+```
+
+- `otherwise` が `nil`（既定値）のとき: `(if test then)`
+- `otherwise` が非 `nil` のとき: `(if test then otherwise)`
+
+Nim の予約語 `if` との衝突を避けるため `ifx` という名前になっています。シグネチャによって「3 引数（then のみ）」または「4 引数（then + else）」以外が渡せないよう型レベルで制限されます。
+
+### 逐次実行：`progn*`
+
+```nim
+proc progn*(body: varargs[LispNode]): LispNode
+```
+
+`(progn body...)` を生成します。`ifx` の `then` 節や `otherwise` 節に複数の文をまとめたいときに便利です。
+
+### ループ構文：`whileLoop*` / `repeatLoop*` / `foreachLoop*`
+
+```nim
+proc whileLoop*(test: LispNode, body: varargs[LispNode]): LispNode
+proc repeatLoop*(count: LispNode, body: varargs[LispNode]): LispNode
+proc foreachLoop*(variable: string, over: LispNode, body: varargs[LispNode]): LispNode
+```
+
+| Nim 呼び出し | 生成される AutoLISP |
+|---|---|
+| `whileLoop(test, b1, b2)` | `(while test b1 b2)` |
+| `repeatLoop(count, b1)` | `(repeat count b1)` |
+| `foreachLoop("p", sym("pts"), b1)` | `(foreach p pts b1)` |
+
+`foreachLoop` の `variable` は `sym(variable)` で検証されます。
+
+### 終了・出力：`princ*`
+
+```nim
+proc princ*(arg: LispNode = nil): LispNode
+```
+
+- `arg` を省略（`nil`）すると `(princ)` を生成します。AutoCAD のカスタムコマンド定義（`c:...`）の末尾に置いてコマンドを静かに終了させるイディオムで使われます（[`program.nim`](/modules/program) の `asCommand` でも自動付与されます）。
+- `arg` を渡すと `(princ arg)` を生成します。

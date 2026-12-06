@@ -1,0 +1,73 @@
+# `src/autolisp/render.nim` — S 式レンダラ
+
+`src/autolisp/render.nim` は、`LispNode` AST を AutoLISP ソーステキストに変換します。1 行のコンパクト出力（`rsCompact`）とインデント付き整形出力（`rsPretty`）の 2 つのスタイルをサポートします。
+
+依存モジュール: `std/strutils`, `std/unicode`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp)
+
+## 公開型・定数・プロシージャ
+
+```nim
+type RenderStyle* = enum rsCompact, rsPretty
+
+const prettyWidth* = 78
+
+proc formatReal*(f: float): string
+proc escapeString*(s: string): string
+proc render*(n: LispNode, style = rsPretty): string
+proc `$`*(n: LispNode): string
+proc renderForms*(stmts: openArray[LispNode], style = rsPretty): string
+```
+
+## 数値と文字列の安全なフォーマット
+
+### `formatReal*(f: float): string`
+
+浮動小数点数 `f` を元の値に完全復元（round-trip）できる最短文字列表記に変換しつつ、AutoLISP 固有の制約を満たします。
+
+1. 指数部（`e` / `E`）を含まない場合:
+   - 小数点 `.` を含んでいればそのまま返し、含まなければ末尾に `.0` を付けます（例: `10` ではなく `"10.0"`）。
+2. 指数部を含む場合:
+   - 仮数部に小数点がなければ `.0` を補います（例: `1e21` → `"1.0e21"`）。
+   - 指数部先頭の `+` や先行する `0` を除去し、負号 `-` の有無だけを残します（例: `2.5e-010` → `"2.5e-10"`、`1e-07` 形式は出さない）。
+   - なお、Nim の `$1e-7` は `"0.0000001"` となるため、そのまま小数点表記になります。
+
+### `escapeString*(s: string): string`
+
+AutoLISP が文字列内で特別扱いする文字のみをエスケープします。
+
+| 入力文字 | 出力 |
+|---|---|
+| `\` | `\\` |
+| `"` | `\"` |
+| `\n` (LF) | `\n` |
+| `\r` (CR) | `\r` |
+| `\t` (TAB) | `\t` |
+| `\e` (ESC) | `\e` |
+| その他（UTF-8 マルチバイト含む） | そのまま通過 |
+
+日本語文字列はバイト列が変換されずにそのまま出力されるため、`str("こんにちは")` は `"こんにちは"` となります。
+
+## コンパクト出力と整形出力
+
+### `render*(n: LispNode, style = rsPretty): string` と `$`
+
+- `$n` は `render(n, rsCompact)` のエイリアスです。
+- どちらのスタイルでも、`n` が `nil` 参照の場合は `checked(n)` により `AutoLispError` を送出します。
+
+#### `rsCompact`（1 行出力）
+- リスト要素をスペース 1 つで連結し、最小限の形式で出力します。
+- `lkComment` が式中に現れた場合は、閉じ括弧をコメントアウトしてしまわないよう AutoLISP のインラインブロックコメント `;| ... |;` を使用します（テキスト中の `|;` は `| ;` に、改行は空白に置換されます）。
+
+#### `rsPretty`（インデント整形出力）
+- コメントを含まず、かつ現在列 `col + flat.runeLen <= prettyWidth`（`78` 文字以内）に収まるノードは 1 行にフラット出力します（空リスト `()` やアトムも常に 1 行）。
+- 78 文字を超えるリストや内部にコメントを含むリストは `addOnePerLine` で改行・インデントします。
+  - 先頭要素がシンボルの場合、インデント幅は `+2`（`defun` の場合はコマンド名と仮引数リストの 2 要素までを先頭行に並べ、一般フォームは第 1 引数までを先頭行に並べる）。
+  - 先頭要素がシンボルでないデータリスト（例: `'((0 . "LINE") ...)`）はインデント幅 `+1` で要素を整列します。
+  - 末尾要素が `lkComment` の場合は、行コメント `; ...` が閉じ括弧 `)` を飲み込まないよう、`)` の直前で改行します。
+
+### `renderForms*(stmts: openArray[LispNode], style = rsPretty): string`
+
+複数のトップレベルフォームを結合してファイル全体の文字列を作ります。
+
+- `rsPretty` の場合: フォーム間に空行（`\n\n`）を挿入しますが、直前が `lkComment` のときはコメントが次のフォームに密着するよう改行 1 つ（`\n`）だけを入れます。最終行の末尾は `\n` で終わります。
+- `rsCompact` の場合: 各フォームを `\n` 区切りで 1 行ずつ並べます。

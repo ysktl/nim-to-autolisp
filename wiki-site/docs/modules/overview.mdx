@@ -1,0 +1,31 @@
+# `src/autolisp.nim` — パッケージエントリーポイント
+
+`src/autolisp.nim` は、`nim-to-autolisp` ライブラリの公開ファサード（エントリーポイント）です。利用者は `import autolisp` を書くだけで、内部の 9 つのサブモジュールが公開するすべての型・プロシージャ・テンプレート・定数を利用できます。
+
+## ソースコード全文（8 行）
+
+```nim
+import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck]
+export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck
+
+const autolispVersion* = "0.1.0"
+```
+
+## 公開シンボル
+
+- `autolispVersion* = "0.1.0"`: ライブラリのバージョン文字列定数。
+- 以下の 9 モジュールをすべて再エクスポート（`export`）します。
+
+## モジュール一覧
+
+| ファイル | 役割 |
+|---|---|
+| [`errors.nim`](/modules/errors) | `AutoLispError` 例外型と `raiseAutoLisp` ヘルパ |
+| [`sexp.nim`](/modules/sexp) | `LispNode` AST 型とスマートコンストラクタ群 |
+| [`render.nim`](/modules/render) | `LispNode` から `.lsp` テキストへのシリアライザ（コンパクト / 整形） |
+| [`forms.nim`](/modules/forms) | `defun`・`setq`・`ifx`・ループ・`princ` などのフォーム構築 |
+| [`geom.nim`](/modules/geom) | `Point2d` / `Point3d` と `Radians` / `Degrees` 型、極座標計算 |
+| [`dxf.nim`](/modules/dxf) | DXF グループコード定数と `DxfValue` / `DxfPair` |
+| [`entities.nim`](/modules/entities) | 型付きエンティティ・`CommonProps`・`toDxf`・`entmake`・`ensureLayer` |
+| [`program.nim`](/modules/program) | `Program` 型の文収集、`asCommand`、`writeLspFile` |
+| [`sexpcheck.nim`](/modules/sexpcheck) | AutoLISP 準拠の S 式再読込チェッカー |
