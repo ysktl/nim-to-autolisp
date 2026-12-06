@@ -1,0 +1,17 @@
+[
+  {
+    "text": "ガイド",
+    "link": "/guide/introduction",
+    "activeMatch": "/guide/"
+  },
+  {
+    "text": "モジュール解説",
+    "link": "/modules/overview",
+    "activeMatch": "/modules/"
+  },
+  {
+    "text": "ツール・例・テスト",
+    "link": "/reference/overview",
+    "activeMatch": "/reference/"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "name": "rspress-doc-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rspress build",
+    "dev": "rspress dev",
+    "lint": "rslint",
+    "preview": "rspress preview"
+  },
+  "dependencies": {
+    "@rspress/core": "^2.1.5"
+  },
+  "devDependencies": {
+    "@rslint/core": "^0.9.5",
+    "@types/node": "^22.8.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}

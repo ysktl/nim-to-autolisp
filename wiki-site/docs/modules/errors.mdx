@@ -1,0 +1,31 @@
+# `src/autolisp/errors.nim` — 例外定義
+
+`src/autolisp/errors.nim` は、ライブラリ全体で共通して使用する例外型を定義する最下層モジュールです。他の `autolisp/*` モジュールに依存しません。
+
+## 公開シンボル
+
+```nim
+type AutoLispError* = object of CatchableError
+
+proc raiseAutoLisp*(msg: string) {.raises: [AutoLispError].}
+```
+
+### `AutoLispError*`
+
+`CatchableError` を継承した例外型です。スマートコンストラクタやレンダラ、DXF 値変換において、**AutoLISP で表現不可能な引数や不正な状態**が渡されたときに送出されます。
+
+主な発生ケースは以下の通りです。
+
+- [`sexp.nim`](/modules/sexp): 32 ビット範囲外の整数、非有限実数（`NaN`, `Inf`, `-Inf`）、不正なシンボル名、`nil` 参照、`lkComment` のクォートまたはドット対への混入
+- [`render.nim`](/modules/render): `nil` 参照のレンダリング
+- [`dxf.nim`](/modules/dxf): 非有限実数（単体または座標成分）、32 ビット範囲外の整数グループ値
+- [`entities.nim`](/modules/entities): 同一点の `Line`、0 以下の半径/文字高さ/倍率、負の MTEXT 幅、頂点 1 つ以下の `Polyline`、禁止文字や空文字列を含むレイヤ/ブロック/線種名、範囲外の ACI 色や線の太さ
+- [`program.nim`](/modules/program): `Program.add` への `nil` 渡し、不正なコマンド名での `asCommand`
+
+### `raiseAutoLisp*`
+
+`newException(AutoLispError, msg)` を送出するヘルパプロシージャです。`{.raises: [AutoLispError].}` プラグマが付与されており、例外追跡に配慮した実装になっています。
+
+:::info `SexpError` との違い
+入力テキストを再読込して検証する [`sexpcheck.nim`](/modules/sexpcheck) は、`AutoLispError` ではなくエラー位置（`offset`）と種類（`SexpErrorKind`）を持つ専用の `SexpError` を使用します。
+:::

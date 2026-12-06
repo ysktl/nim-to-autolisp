@@ -1,0 +1,84 @@
+import { Tabs, Tab } from '@rspress/core/theme';
+
+# はじめかた（環境構築と実行）
+
+## 必要なもの
+
+ホスト側に必要なのは **Podman** だけです。ホスト環境に Nim コンパイラや Nimble を直接インストールする必要はありません。ツールチェインはリポジトリ直下の `Dockerfile`（`docker.io/nimlang/nim:2.4.0` ベース）から構築されるコンテナイメージの内部に完全に閉じ込められています。
+
+:::info コンテナの設計について
+`Dockerfile` では書き込み先パスがバインドマウント内（`/work/.nimbledeps`, `/work/.cache`）または `/tmp` に設定されており、`./dev` が `--userns=keep-id` でホストユーザーをマップします。そのため、コンテナが生成したファイルが root 所有になることはありません。
+:::
+
+## `./dev` コマンド一覧
+
+リポジトリ直下の `dev` スクリプトが、Nim ツールチェインを利用するための単一エントリーポイントです。初回実行時はコンテナイメージ（`localhost/nim-to-autolisp:dev`）が自動的にビルドされます（数分かかります）。
+
+| コマンド | 説明 |
+|---|---|
+| `./dev image` | ツールチェイン用コンテナイメージをビルド（または再ビルド）する |
+| `./dev test` | `nimble --accept test` を実行し、`tests/*.nim` の全テストを走らせる |
+| `./dev build` | `nimble --accept build` を実行し、ライブラリとサンプルをコンパイルする |
+| `./dev example <name>` | `examples/<name>.nim` をコンパイル・実行し、`out/<name>.lsp` を生成する |
+| `./dev examples` | `examples/*.nim` をすべてコンパイル・実行し、`out/` に `.lsp` を書き出す |
+| `./dev check FILE...` | `tools/lspcheck.nim` をビルドし、指定した `.lsp` ファイルが AutoCAD で読める形式か検証する（引数なしなら標準入力を読む） |
+| `./dev shell` | コンテナ内で対話型 bash シェルを開く |
+| `./dev exec <cmd...>` | コンテナ内で任意のコマンドを実行する |
+| `./dev help` | ヘルプメッセージを表示する |
+
+## 最初の実行手順
+
+<Tabs>
+<Tab label="1. テストを実行する">
+
+```sh
+./dev test
+```
+
+`tests/tsexp.nim`・`trender.nim`・`tgeom.nim`・`tdxf.nim`・`tentities.nim`・`tprogram.nim`・`tsexpcheck.nim` が順にコンパイル・実行されます。
+
+</Tab>
+<Tab label="2. サンプルから .lsp を生成する">
+
+```sh
+./dev examples
+```
+
+`bin/hello_line` と `bin/floor_plan` がビルド・実行され、以下のファイルが出力されます。
+
+- `out/hello_line.lsp`
+- `out/floor_plan.lsp`
+
+個別に実行したい場合は `./dev example hello_line` のように指定します。
+
+</Tab>
+<Tab label="3. 生成された .lsp を検証する">
+
+```sh
+./dev check out/*.lsp
+```
+
+すべて問題なければ次のように出力され、終了コード `0` で終了します。
+
+```text
+out/floor_plan.lsp: well formed
+out/hello_line.lsp: well formed
+```
+
+</Tab>
+</Tabs>
+
+:::tip `./dev check` の終了コード
+`./dev check` は、入力の `.lsp` に構文エラーがある場合は **終了コード `1`**、`tools/lspcheck.nim` 自体のビルドに失敗した場合は **終了コード `2`** を返します。また、渡すファイルパスはリポジトリ配下にある必要があります（コンテナ内の `/work` へ相対パスとして渡すため）。リポジトリ外のファイルをチェックしたい場合は標準入力パイプを使用できます。
+
+```sh
+cat /path/to/external.lsp | ./dev check
+```
+:::
+
+## AutoCAD へのロード方法
+
+生成された `out/*.lsp` を AutoCAD で読み込む手順は以下の通りです。
+
+1. AutoCAD 上で `APPLOAD` コマンドを実行して `.lsp` ファイルを選択するか、コマンドラインに `(load "floor_plan.lsp")`（またはフルパス）と入力します。
+2. ロード完了後、コマンドプロンプトに定義したコマンド名（`HELLO` や `FLOORPLAN` など）を入力して Enter を押すと、定義した画層・図形が作図されます。

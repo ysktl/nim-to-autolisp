@@ -1,0 +1,60 @@
+# `src/autolisp/sexpcheck.nim` — S 式再読込チェッカー
+
+`src/autolisp/sexpcheck.nim` は、生成された `.lsp` テキストを AutoLISP リーダーの規則に従って再読込し、AutoCAD が読み込めない構文・字句上の最初のエラーを報告する独立モジュールです。
+
+依存モジュール: `std/options`, `std/strutils`（他の `autolisp/*` モジュールに依存しません）
+
+## 公開型と API
+
+```nim
+type
+  SexpErrorKind* = enum
+    seUnexpectedClose, seUnclosedParen, seUnterminatedString, seBadEscape,
+    seUnterminatedComment, seBadAtom, seBadDot, seDanglingQuote
+  SexpError* = object of CatchableError
+    kind*: SexpErrorKind
+    offset*: int
+
+  SKind* = enum skInt, skReal, skStr, skSym, skList, skQuote
+  SNode* = ref object
+    case kind*: SKind
+    of skInt, skReal, skSym: text*: string
+    of skStr: value*: string
+    of skList: items*: seq[SNode]
+    of skQuote: quoted*: SNode
+
+  SexpProblem* = object
+    kind*: SexpErrorKind
+    offset*: int
+    message*: string
+
+proc readSexps*(text: string): seq[SNode]
+proc checkSexps*(text: string): Option[SexpProblem]
+```
+
+### `readSexps*(text: string): seq[SNode]`
+
+`text` 内のすべてのトップレベル S 式をパースして `seq[SNode]` として返します。問題があれば、該当箇所のバイト位置 `offset` と種別 `kind` を持つ `SexpError` を送出します。
+
+### `checkSexps*(text: string): Option[SexpProblem]`
+
+例外を投げずに同じ検証を行います。テキストが整形式であれば `none(SexpProblem)`、問題が見つかれば `some(SexpProblem)` を返します。[`tools/lspcheck.nim`](/reference/tools-lspcheck) はこの関数を使用しています。
+
+## 検出するエラー種別（`SexpErrorKind*`）
+
+| エラー種別 | 検出条件 |
+|---|---|
+| `seUnexpectedClose` | 対応する `(` がない `)` |
+| `seUnclosedParen` | ファイル終端まで閉じられていない `(`（最も内側の開き括弧の位置と未閉鎖数を報告） |
+| `seUnterminatedString` | 閉じ引用符 `"` のない文字列リテラル（末尾の単独 `\` を含む） |
+| `seBadEscape` | `\\`, `\"`, `\n`, `\r`, `\t`, `\e` 以外の不正なバックスラッシュエスケープ |
+| `seUnterminatedComment` | `|;` で閉じられていない `;| ...` ブロックコメント |
+| `seBadAtom` | AutoLISP が読めない数値トークン（`int32` 範囲外の整数、`10.` のような小数点後に数字がない実数、`1e-07` や `1.0e` のような不正な指数表記。なお `"1+"` と `"1-"` はシンボルとして許可） |
+| `seBadDot` | リスト内の誤った位置にあるドット `.`（先頭要素にある `(. 1)`、または末尾から 2 番目以外の位置にある `(1 . 2 3)` など） |
+| `seDanglingQuote` | 直後に `)` または入力終端が来たクォート記号 `'` |
+
+## 字句・構文仕様のポイント
+
+- **文字列内やコメント内の括弧を無視**: `"(a \")\" ; )\n b)"` のような文字列・行コメント (`;...`)・ブロックコメント (`;|...|;`) 中の `(` や `)` は構造として解釈しません。
+- **文字列エスケープのデコード**: `skStr` の `value` フィールドには、エスケープシーケンスをデコードした後の文字列が格納されます。
+- **ネストしたクォートの保持**: 括弧の直前にある複数のクォート（`quotesBeforeOpen`）とアトム前の `pendingQuotes` をスタックで管理し、`'(1 2)` や `''a` を正しく `skQuote` に包みます。

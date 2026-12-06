@@ -1,0 +1,35 @@
+version: "3"
+vars:
+  REPO_DIR: "{{.ROOT_DIR}}/repos/target-app"
+  SITE_DIR: "{{.ROOT_DIR}}/wiki-site"
+  STATE_DIR: "{{.ROOT_DIR}}/wiki-site/.wiki-state"
+  MAX_REPAIR_RETRIES: "3"
+tasks:
+  default:
+    desc: "差分検知からMDX生成、ビルド検証・自動修復までを実行"
+    cmds:
+      - task: plan
+      - task: generate
+      - task: build-verify
+      - task: save-state
+  full:
+    desc: "前回状態をリセットして全ページを再生成・ビルド検証"
+    cmds:
+      - rm -f "{{.STATE_DIR}}/plan.json" "{{.STATE_DIR}}/last-commit.txt"
+      - task: default
+  plan:
+    desc: "フェーズ1: リポジトリ構造を解析し、plan.json と _meta.json を生成・更新"
+    cmds:
+      - bash "{{.SITE_DIR}}/scripts/generate-plan.sh" "{{.REPO_DIR}}" "{{.SITE_DIR}}" "{{.STATE_DIR}}"
+  generate:
+    desc: "フェーズ2＆4: 対象ページ（初回は全件、以降は差分該当ページ）のMDXを生成"
+    cmds:
+      - bash "{{.SITE_DIR}}/scripts/generate-pages.sh" "{{.REPO_DIR}}" "{{.SITE_DIR}}" "{{.STATE_DIR}}"
+  build-verify:
+    desc: "フェーズ3: rspress build を実行し、失敗時はエラーログを渡して自動修復"
+    cmds:
+      - bash "{{.SITE_DIR}}/scripts/verify-build.sh" "{{.REPO_DIR}}" "{{.SITE_DIR}}" "{{.MAX_REPAIR_RETRIES}}"
+  save-state:
+    desc: "現在の対象リポジトリのHEADコミットハッシュを記録"
+    cmds:
+      - git -C "{{.REPO_DIR}}" rev-parse HEAD > "{{.STATE_DIR}}/last-commit.txt"

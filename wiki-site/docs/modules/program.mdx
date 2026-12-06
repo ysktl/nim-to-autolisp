@@ -1,0 +1,57 @@
+# `src/autolisp/program.nim` — プログラム構築とファイル出力
+
+`src/autolisp/program.nim` は、トップレベルの S 式や図形描画文を集約する `Program` 型と、コマンド定義（`defun c:...`）への変換、および `.lsp` ファイルへの書き出しを提供します。
+
+依存モジュール: `std/os`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`render.nim`](/modules/render), [`forms.nim`](/modules/forms), [`entities.nim`](/modules/entities)
+
+## `Program*` 型
+
+```nim
+type Program* = object
+  stmts*: seq[LispNode]
+```
+
+実体はトップレベルフォームのシーケンス `stmts` のみを保持するシンプルなオブジェクトです。典型的なパターンでは次のように 2 つの `Program` を使い分けます。
+
+1. コマンド本体用の `var body: Program` に `add` / `draw` で処理や図形を溜める
+2. ファイル出力用の `var file: Program` に `comment(...)` や `body.asCommand("MYCMD")` を追加し、`writeLspFile` で書き出す
+
+## プロシージャ一覧
+
+| プロシージャ | 説明 |
+|---|---|
+| `add*(p: var Program, n: LispNode)` | 任意の `LispNode` を末尾に追加する。`n.isNil` の場合は `AutoLispError` |
+| `draw*(p: var Program, e: Entity)` | `entmake(e)` を生成して `p.add` する（任意の図形 `Entity` を受け取る） |
+| `asCommand*(p: Program, name: string, locals: openArray[string] = []): LispNode` | `(defun c:<name> (/ <locals...>) <p.stmts...> (princ))` 形式のコマンド定義フォームを返す。`name` は `"c:" & name` として `sym()` で検証されるため、空白や禁止文字を含むコマンド名は `AutoLispError` になる。末尾に自動で `(princ)` が挿入され、コマンド終了時に静かに返る |
+| `render*(p: Program, style = rsPretty): string` | `renderForms(p.stmts, style)` を呼び出して `.lsp` テキストを生成する |
+| `writeLspFile*(p: Program, path: string)` | `render(p)`（`rsPretty`）の結果を UTF-8（BOM なし）で `path` に書き込む。親ディレクトリが存在しない場合は `createDir` で自動作成する |
+
+## 使用例
+
+```nim
+var body: Program
+body.add ensureLayer(newLayer("A-WALL", color = 7))
+body.draw newPoint(pt(0.0, 0.0, 0.0), onLayer("A-WALL"))
+
+var file: Program
+file.add comment("Generated script")
+file.add body.asCommand("MARK", locals = ["pt1"])
+file.writeLspFile("out/mark.lsp")
+```
+
+出力結果:
+
+```lisp
+; Generated script
+(defun c:MARK (/ pt1)
+  (if (not (tblsearch "LAYER" "A-WALL"))
+    (entmake '((0 . "LAYER")
+               (100 . "AcDbSymbolTableRecord")
+               (100 . "AcDbLayerTableRecord")
+               (2 . "A-WALL")
+               (70 . 0)
+               (62 . 7)
+               (6 . "Continuous"))))
+  (entmake '((0 . "POINT") (8 . "A-WALL") (10 0.0 0.0 0.0)))
+  (princ))
+```

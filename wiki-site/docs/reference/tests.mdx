@@ -1,0 +1,70 @@
+# テストスイート (`tests/*.nim`)
+
+`tests/` ディレクトリには、各モジュールに対応する 7 つのテストファイルがあり、`./dev test`（内部では `nimble --accept test`）で一括実行されます。すべての出力検証テストは [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim) の `golden` / `assertWellFormed` を通じて、期待値・実測値ともに AutoLISP として有効な構文であることを二重に検証しています。
+
+## `tsexp.nim`
+
+`tests/tsexp.nim`（47 行）は、[`sexp.nim`](/modules/sexp) と [`forms.nim`](/modules/forms) のスマートコンストラクタをテストします。
+
+- `num` が 32 ビット境界（`2147483647`, `-2147483648`）を受け入れ、その外側（`2147483648`, `-2147483649`, `high(int)`）で `AutoLispError` を送出すること
+- `real` が `Inf`, `-Inf`, `NaN` を拒否すること
+- `sym` が空白・制御文字・禁止記号 `( ) ' " ; .`・先頭数字を拒否し、演算子記号や `"1+"`, `"1-"` を許可すること
+- `symEq` / `isSym` が大文字小文字を区別せず、文字列 `str` は区別すること
+- `nilNode()`（`lkNil`）と `lst()`（`lkList` 要素 0）が別ノードであること
+- `not compiles(...)` を使って、`ifx` や `defun` の誤ったアリティ・引数型がコンパイルエラーになること
+- `nil` 参照の混入や `comment` のクォート・ドット対への混入で `AutoLispError` が送出されること
+
+## `trender.nim`
+
+`tests/trender.nim`（149 行）は、[`render.nim`](/modules/render) と [`forms.nim`](/modules/forms) を対象に、設計書の **6 つの不変条件** と整形出力を検証します。
+
+- **不変条件 1（小数点保持と round-trip）**: 整数値の浮動小数も `10.0` になり、乱数生成した 2,000 個 + エッジケースの `float` を `render` → `parseFloat` してビット単位で一致すること
+- **不変条件 2（指数表記）**: `1e-7` は `0.0000001`、極大・極小値は `1.0e21` / `2.5e-10` / `5.0e-324` となり、`e+` や `e-0` が出ないこと
+- **不変条件 3（32 ビット整数）**: `2147483647` が `skInt` として読み戻せること
+- **不変条件 4（文字列エスケープと UTF-8）**: `\\`, `\"`, `\n`, `\r`, `\t`, `\e` がデコード復元でき、日本語テキスト `"平面図 寸法：６０００㎜"` の UTF-8 バイト列が無傷で出力されること
+- **不変条件 5（シンボル大小文字保持）**: `"Foo-Bar"` がそのまま出力されること
+- **不変条件 6（`nil` と `()` の区別）**: `(defun f () 1)` や `(nil ())` が期待通りに出力されること
+- **フォームと整形**: `defun`, `ifx`, ループ 3 種, `quote`, `dotted`, `raw`, 78 桁折り返し（`prettyWidth`）、データリスト整列、コメントによる閉じ括弧の保護（`rsPretty` での改行と `rsCompact` での `;| ... |;`）、`renderForms` の空行制御、`nil` 参照レンダリング時のエラー
+
+## `tgeom.nim`
+
+`tests/tgeom.nim`（29 行）は、[`geom.nim`](/modules/geom) をテストします。
+
+- `toRadians` と `toDegrees` の相互変換精度
+- `not compiles(...)` により、`toDegrees(deg(1.0))`・`toRadians(rad(1.0))`・`rad(1.0) == deg(1.0)`・`float(1.0) + rad(1.0)` がコンパイルエラーになること
+- `Point3d` の加減算、`distance`、`to3d` / `to2d` 変換、`polar`（XY 平面反時計回り、Z 座標維持）
+
+## `tdxf.nim`
+
+`tests/tdxf.nim`（41 行）は、[`dxf.nim`](/modules/dxf) をテストします。
+
+- すべてのグループコード定数 `gc*` が正しい DXF 数値を持つこと
+- スカラー値がドット対 `(code . val)` に、2D/3D 点がフラットリスト `(10 x y)` / `(10 x y z)` にレンダリングされること
+- `Degrees` を `pair` / `dxfValue` に渡すとコンパイルエラーになること（`not compiles(...)`）
+- `Inf` や `NaN` を含む座標が `AutoLispError` で拒否され、32 ビット範囲外の整数が `toLisp` 時に拒否されること
+
+## `tentities.nim`
+
+`tests/tentities.nim`（120 行）は、[`entities.nim`](/modules/entities) をテストします。
+
+- 全 9 種（`LINE`, `CIRCLE`, `ARC`, `LWPOLYLINE`, `TEXT`, `MTEXT`, `POINT`, `INSERT`, `LAYER`）および `ensureLayer` のゴールデン出力テスト
+- `LWPOLYLINE` のコード順序（`0, 100, 100, 90, 70, 10...`）や `MTEXT`・`LAYER` でのコード `100` 出現回数（各 2 回）の検証
+- `newArc`, `newText`, `newInsert` に `Degrees` を渡すとコンパイルエラーになること
+- 半径 0/負/`NaN`、頂点不足ポリライン、文字高さ 0 以下、同一点線分、不正な画層名・ブロック名、範囲外の ACI 色・線幅、非有限座標点に対する `AutoLispError` 検証
+
+## `tprogram.nim`
+
+`tests/tprogram.nim`（52 行）は、[`program.nim`](/modules/program) をテストします。
+
+- `add` と `draw` の順序保持
+- `asCommand` による `(defun c:NAME (/ locals) ... (princ))` 生成と、ローカル変数なし時の `()` 出力
+- 空白を含む不正なコマンド名や `nil` 文追加時の `AutoLispError`
+- `writeLspFile` がネストしたディレクトリを自動生成し、UTF-8 バイト列（`"居室"`）を無変換で書き出すこと
+
+## `tsexpcheck.nim`
+
+`tests/tsexpcheck.nim`（82 行）は、他のテストからインポートされるテストヘルパと、[`sexpcheck.nim`](/modules/sexpcheck) 自体の単体テスト（`when isMainModule:`）を兼ねています。
+
+- **`assertWellFormed*(text: string): seq[SNode]`**: `readSexps` が失敗したらテストを `fail()` させるヘルパ
+- **`golden*(actual, expected: string)`**: `actual` と `expected` の両方を `assertWellFormed` に通してから `check actual == expected` するテンプレート（壊れた期待値をテストが承認するのを防ぐ）
+- **`when isMainModule:` テスト群**: 8 種類の `SexpErrorKind` すべて（余分な `)`、閉じ忘れ `(`、未終端文字列、不正エスケープ、未終端 `;|` コメント、AutoLISP 読込不能数値、誤配置 `.`、ぶら下がり `'`）および `checkSexps` の返り値を検証

@@ -1,0 +1,54 @@
+# `src/autolisp/geom.nim` — 座標と角度型
+
+`src/autolisp/geom.nim` は、2D/3D 座標型と、度数法（`Degrees`）と弧度法（`Radians`）をコンパイル時に厳格に区別する角度型、およびベクトル・極座標演算を提供します。
+
+依存モジュール: `std/math`（他の `autolisp/*` モジュールに依存しません）
+
+## 型定義
+
+```nim
+type
+  Point2d* = object
+    x*, y*: float
+  Point3d* = object
+    x*, y*, z*: float
+  Radians* = distinct float
+  Degrees* = distinct float
+```
+
+### なぜ `Point2d` と `Point3d` が分かれているのか
+
+DXF における `LWPOLYLINE` の頂点は 2 次元座標のみを持ちます。もし 3D 点を渡して Z 座標を黙って切り捨てる設計にすると意図しない情報落ちが起きるため、2D と 3D を明示的な別型としています。必要に応じて `to3d` / `to2d` で明示変換します。
+
+### なぜ `Radians` と `Degrees` が `distinct float` なのか
+
+AutoCAD の `entmake` / `entget` では角度（グループコード `50`・`51`）を**ラジアン**でやり取りしますが、製図では人間が「度」で考えるのが自然です。`distinct float` により、次の混同がすべて**コンパイルエラー**として遮断されます。
+
+- `Degrees` を `newArc`・`newText`・`newInsert`・`polar`・`dxfValue`・`pair` にそのまま渡すこと
+- `float` と `Radians` / `Degrees` を暗黙に加算・比較すること
+- `toRadians` に `Radians` を渡すこと（逆も同様）
+
+## 座標コンストラクタ・演算
+
+| シンボル | 説明 |
+|---|---|
+| `pt*(x, y: float): Point2d` | 2D 点を生成 |
+| `pt*(x, y, z: float): Point3d` | 3D 点を生成 |
+| `to3d*(p: Point2d, z = 0.0): Point3d` | 2D 点に `z`（既定 `0.0`）を補って 3D 点へ変換 |
+| `to2d*(p: Point3d): Point2d` | 3D 点の X, Y を取り出して 2D 点へ変換 |
+| `` `+`*(a, b: Point3d): Point3d `` | 3D ベクトル加算 |
+| `` `-`*(a, b: Point3d): Point3d `` | 3D ベクトル減算 |
+| `` `*`*(a: Point3d, k: float): Point3d `` | スカラー倍 |
+| `distance*(a, b: Point3d): float` | 2 点間のユークリッド距離 |
+| `polar*(origin: Point3d, angle: Radians, dist: float): Point3d` | AutoLISP の `polar` と同じく、`origin` から XY 平面上で `angle`（+X 軸から反時計回り、ラジアン）方向に `dist` 離れた点（Z 座標は `origin.z` を維持） |
+
+## 角度コンストラクタ・変換・演算
+
+| シンボル | 説明 |
+|---|---|
+| `rad*(x: float): Radians` | `float` を `Radians` としてラップ |
+| `deg*(x: float): Degrees` | `float` を `Degrees` としてラップ |
+| `toRadians*(d: Degrees): Radians` | 度 → ラジアン変換（`float(d) * PI / 180.0`） |
+| `toDegrees*(r: Radians): Degrees` | ラジアン → 度変換（`float(r) * 180.0 / PI`） |
+| `` `==`*(a, b: Radians): bool `` / `` `==`*(a, b: Degrees): bool `` | 同型同士の等値比較（`{.borrow.}`） |
+| `` `$`*(r: Radians): string `` / `` `$`*(d: Degrees): string `` | デバッグ用文字列表記（`"1.5 rad"`, `"90.0 deg"`） |

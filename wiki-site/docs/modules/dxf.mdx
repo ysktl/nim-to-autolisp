@@ -1,0 +1,95 @@
+# `src/autolisp/dxf.nim` — DXF グループコードとペア
+
+`src/autolisp/dxf.nim` は、DXF グループコードの名前付き定数、型付きの値表現 `DxfValue`、グループコードと値の組 `DxfPair`、およびそれらを `LispNode` の連想リスト（alist）へ変換する処理を提供します。
+
+依存モジュール: [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`geom.nim`](/modules/geom)
+
+## DXF グループコード定数一覧
+
+マジックナンバーの書き間違いを防ぐため、よく使う DXF コードが定数として定義されています。
+
+| 定数名 | コード | 用途 |
+|---|---|---|
+| `gcType*` | `0` | エンティティ種別（`"LINE"`, `"CIRCLE"` など） |
+| `gcText*` | `1` | `TEXT` / `MTEXT` の文字列 |
+| `gcName*` | `2` | ブロック名（`INSERT`）、画層名（`LAYER`） |
+| `gcLinetype*` | `6` | 線種名 |
+| `gcStyle*` | `7` | 文字スタイル名 |
+| `gcLayer*` | `8` | 画層名 |
+| `gcPoint*` | `10` | 主点（始点・中心点・挿入点・頂点） |
+| `gcPoint2*` | `11` | 副点（`LINE` の終点など） |
+| `gcRadius*` | `40` | 円・円弧の半径 |
+| `gcTextHeight*` | `40` | 文字高さ（`TEXT` / `MTEXT`） |
+| `gcScaleX*` | `41` | X 方向尺度（`INSERT`） |
+| `gcTextWidth*` | `41` | `MTEXT` 参照矩形幅 |
+| `gcScaleY*` | `42` | Y 方向尺度（`INSERT`） |
+| `gcScaleZ*` | `43` | Z 方向尺度（`INSERT`） |
+| `gcRotation*` | `50` | 回転角（`entmake` ではラジアン） |
+| `gcStartAngle*` | `50` | 円弧の開始角（ラジアン） |
+| `gcEndAngle*` | `51` | 円弧の終了角（ラジアン） |
+| `gcColor*` | `62` | ACI 色番号 |
+| `gcFlags*` | `70` | `LWPOLYLINE` 閉じフラグ、`LAYER` フラグ |
+| `gcAttachment*` | `71` | `MTEXT` 基点位置（アタッチメントポイント） |
+| `gcVertexCount*` | `90` | 頂点数（`LWPOLYLINE`） |
+| `gcSubclass*` | `100` | サブクラスデータマーカ（`"AcDbEntity"` など） |
+| `gcLineweight*` | `370` | 線の太さ |
+
+### 特殊 ACI 色定数
+
+- `aciByBlock* = 0`: ブロックの色に従う（ByBlock）
+- `aciByLayer* = 256`: 画層の色に従う（ByLayer）
+
+## `DxfValue*` と `DxfPair*`
+
+```nim
+type
+  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3
+  DxfValue* = object
+    case kind*: DxfValueKind
+    of dvInt:    intVal*: int
+    of dvReal:   realVal*: float
+    of dvStr:    strVal*: string
+    of dvPoint2: p2*: Point2d
+    of dvPoint3: p3*: Point3d
+  DxfPair* = object
+    code*: int
+    value*: DxfValue
+```
+
+### `dxfValue*` オーバーロードと非有限値チェック
+
+`dxfValue` は次の型を受け取ります。浮動小数は内部関数 `finite` により `NaN`・`Inf`・`-Inf` を境界で拒否し、`AutoLispError` を送出します。
+
+- `dxfValue*(i: int): DxfValue`
+- `dxfValue*(f: float): DxfValue`
+- `dxfValue*(r: Radians): DxfValue` — `Radians` を `float(r)` として格納
+- `dxfValue*(s: string): DxfValue`
+- `dxfValue*(p: Point2d): DxfValue`
+- `dxfValue*(p: Point3d): DxfValue`
+
+:::warning `Degrees` はコンパイルエラー
+`dxfValue` には `Degrees` 用のオーバーロードが存在しません。そのため、`pair(gcStartAngle, deg(90.0))` のように度を直接渡すと Nim コンパイラが停止させます。
+:::
+
+### `pair*` テンプレート
+
+```nim
+template pair*(groupCode: int, v: untyped): DxfPair
+```
+
+`pair(gcLayer, "WALLS")` のように記述でき、引数 `v` を自動的に `dxfValue(v)` へ通します。
+
+## `toLisp*` による S 式への変換
+
+```nim
+proc toLisp*(p: DxfPair): LispNode
+proc toLisp*(pairs: openArray[DxfPair]): LispNode
+```
+
+AutoLISP の DXF 連想リストでは、スカラー値と点座標値で表現形式が異なります。`toLisp` はその違いを正しく出力します。
+
+- **スカラー値**（`dvInt`, `dvReal`, `dvStr`）: ドット対 **`(code . value)`** になります。例: `(40 . 5.0)`, `(0 . "LINE")`
+  - 整数が 32 ビット範囲外の場合は、ここで `num()` により `AutoLispError` になります。
+- **2D 点**（`dvPoint2`）: フラットな 3 要素リスト **`(code x y)`** になります。例: `(10 1.0 2.0)`
+- **3D 点**（`dvPoint3`）: フラットな 4 要素リスト **`(code x y z)`** になります。例: `(10 1.0 2.0 0.0)`
+- **`seq[DxfPair]` / `openArray[DxfPair]`**: 上記の要素を並べた**クォートなしの**連想リスト `((0 . "LINE") ...)` を返します（`quote(...)` は呼び出し側、例えば [`entities.nim`](/modules/entities) の `entmake` で付与します）。

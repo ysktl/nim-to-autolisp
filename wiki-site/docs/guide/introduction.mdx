@@ -1,0 +1,51 @@
+# イントロダクション
+
+`nim-to-autolisp`（バージョン `0.1.0`、ライセンス: BSD 2-Clause / Nimble メタデータ上は MIT 表記）は、**AutoLISP のプログラムを Nim の型付き AST として組み立て、`.lsp` ソースコードを出力するライブラリ**です。
+
+図面作成の自動化を、括弧を手で数えながら `.lsp` を直書きする代わりに、コンパイラと型システムを持つ Nim で記述するために設計されています。
+
+## なぜこのライブラリがあるのか
+
+AutoLISP を手書きするときに起きやすい致命的なミスには、次のようなものがあります。
+
+- **浮動小数の表記ミス**: AutoLISP では `(setq r 10)` は整数、`10.0` は実数であり、DXF コード `10`・`40`・`41` などは実数を要求します。また `10.` や `1e-07` のような表記を AutoLISP リーダが正しく読めない場合があります。
+- **整数の 32 ビット範囲超過**: AutoLISP の整数は 32 ビット（`-2147483648 .. 2147483647`）であり、これを超える整数リテラルは暗黙に実数として解釈されます。
+- **文字列のエスケープと文字化け**: バックスラッシュ・引用符・制御文字の扱いや、UTF-8 文字列の通過。
+- **シンボルの禁止文字**: 空白、`( ) ' " ; .`、制御文字、先頭数字（`1+` と `1-` を除く）が混入すると構文が壊れます。
+- **DXF グループコードの欠落や順序ミス**: `LWPOLYLINE` や `MTEXT`、`LAYER` は `AcDbEntity` や `AcDbPolyline` などのサブクラスマーカ（コード `100`）や頂点数（`90`）が必須です。
+- **角度単位（度とラジアン）の取り違え**: DXF ファイルでは角度が「度」で保存される一方、AutoLISP の `entget` / `entmake` はグループコード `50`・`51` を**ラジアン**で受け渡します。
+
+`nim-to-autolisp` では、これらの誤りを **Nim コンパイラ（型チェック）** または **スマートコンストラクタ（`AutoLispError` の送出）** のどちらかで生成前に必ず止めます。
+
+## 組み立てのステージ（ビルド段階）
+
+ライブラリは下位から上位へと循環のない階層（DAG）で構成されており、各モジュールが 1 つの責務を受け持ちます。
+
+| 段（モジュール） | 役割 |
+|---|---|
+| [`errors`](/modules/errors) | コンストラクタやレンダラが送出する `AutoLispError` と `raiseAutoLisp` |
+| [`sexp`](/modules/sexp) | 中核 AST 型 `LispNode` と安全なスマートコンストラクタ群 |
+| [`render`](/modules/render) | `LispNode` をコンパクト（1行）または整形（78桁折り返し）のテキストへ変換 |
+| [`forms`](/modules/forms) | `defun`・`setq`・`ifx`・`progn`・ループ・`princ` などの特殊形式と基本フォーム |
+| [`geom`](/modules/geom) | `Point2d`・`Point3d` と、混同不可能な `Radians` / `Degrees` 型および `polar`・`distance` |
+| [`dxf`](/modules/dxf) | DXF グループコード定数（`gc*`）と `DxfValue` / `DxfPair` / `pair` / `toLisp` |
+| [`entities`](/modules/entities) | 型付き図形オブジェクト、`CommonProps`、必須コードを補う `toDxf` / `entmake` / `ensureLayer` |
+| [`program`](/modules/program) | 文を集める `Program`、`c:` コマンド化（`asCommand`）、`.lsp` ファイル出力（`writeLspFile`） |
+| [`sexpcheck`](/modules/sexpcheck) | 生成された `.lsp` テキストを再読込し、AutoCAD が読めない箇所を検出する S 式チェッカー |
+
+これらすべてはエントリーポイント [`src/autolisp.nim`](/modules/overview) から一括で再エクスポートされるため、利用者は `import autolisp` だけで全機能を利用できます。
+
+## リポジトリ構成
+
+```text
+Dockerfile                 Nim 2.4.0 ベースのツールチェインイメージ定義
+dev                        ホスト側の唯一の実行入口（Podman ラッパ）
+autolisp.nimble            Nimble パッケージ定義（nim >= 2.0.0）
+src/autolisp.nim           全サブモジュールをまとめて再エクスポート
+src/autolisp/*.nim         上の表の各モジュール（9 ファイル）
+tools/lspcheck.nim         ./dev check の実体となる CLI 検証ツール
+examples/*.nim             hello_line.nim と floor_plan.nim の実用サンプル
+tests/*.nim                各モジュールの振る舞いと不変条件を検証するテスト群（7 ファイル）
+docs/design/0001-*.md      AST 形状の設計判断・受け入れた変更・既知リスクの記録
+out/                       生成された .lsp ファイルの出力先（gitignore 対象）
+```
