@@ -182,4 +182,4 @@ out/                       生成された .lsp（gitignore）
 
 ## ライセンス
 
-MIT
+[BSD 2-Clause License](./LICENSE)
