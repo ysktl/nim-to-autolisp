@@ -82,3 +82,7 @@ cat /path/to/external.lsp | ./dev check
 
 1. AutoCAD 上で `APPLOAD` コマンドを実行して `.lsp` ファイルを選択するか、コマンドラインに `(load "floor_plan.lsp")`（またはフルパス）と入力します。
 2. ロード完了後、コマンドプロンプトに定義したコマンド名（`HELLO` や `FLOORPLAN` など）を入力して Enter を押すと、定義した画層・図形が作図されます。
+
+:::info 動作確認済み環境
+`out/` に出力された `.lsp` ファイル（`out/hello_line.lsp`、`out/floor_plan.lsp`）は **AutoCAD 2024** で正常にロードおよび使用できることが確認されています。
+:::

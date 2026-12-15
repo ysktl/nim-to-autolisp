@@ -226,9 +226,10 @@ this document. The sketch above is updated to match; these notes say why.
 
 - **File encoding.** The emitter writes UTF-8 with no BOM. AutoCAD releases
   that read `.lsp` in the system ANSI codepage will garble Japanese text.
-  Nobody here can test against a real AutoCAD, so this stays a risk rather
-  than a fix. If it bites, the fix is a BOM or Shift-JIS output, and it is a
-  decision for whoever has the AutoCAD install.
+  At design time this could not be tested against real AutoCAD, so it stays a
+  risk for older releases rather than a fix; if it bites, the fix is a BOM or
+  Shift-JIS output. (Subsequently, the `.lsp` files generated in `out/` were
+  verified to load and run normally in AutoCAD 2024.)
 - **Pretty-printer width.** `prettyWidth` counts runes, not display cells, so
   a line of wide Japanese glyphs can overrun 78 columns. Cosmetic.
 - **`ifx(test, then, otherwise = nil)`.** A Nim-`nil` `LispNode` means "no
