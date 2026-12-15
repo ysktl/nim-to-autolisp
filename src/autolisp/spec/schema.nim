@@ -6,6 +6,8 @@
 import std/json
 import ./model
 
+proc fieldsSchema(fields: seq[FieldDesc], doc: string, typeTag = ""): JsonNode
+
 proc fieldSchema(f: FieldDesc): JsonNode =
   result = case f.kind
     of fkPoint: %*{"$ref": "#/$defs/point"}
@@ -21,19 +23,21 @@ proc fieldSchema(f: FieldDesc): JsonNode =
     of fkInt: %*{"type": "integer", "minimum": f.lo, "maximum": f.hi}
     of fkBool: %*{"type": "boolean"}
     of fkEnum: %*{"enum": f.choices}
+    of fkScale: %*{"type": "string", "pattern": "^[0-9]+:[0-9]+$"}
+    of fkObject: fieldsSchema(f.fields, f.doc)
   if f.doc.len > 0: result["description"] = %f.doc
   if f.default.len > 0: result["default"] = parseJson(f.default)
 
-proc objectSchema(d: ItemDesc, fields: seq[FieldDesc], typeTag: bool): JsonNode =
+proc fieldsSchema(fields: seq[FieldDesc], doc: string, typeTag = ""): JsonNode =
   var props = newJObject()
   var required = newJArray()
-  if typeTag:
-    props["type"] = %*{"const": d.typeName}
+  if typeTag.len > 0:
+    props["type"] = %*{"const": typeTag}
     required.add %"type"
   for f in fields:
     props[f.name] = fieldSchema(f)
     if f.required: required.add %f.name
-  %*{"type": "object", "description": d.doc, "properties": props,
+  %*{"type": "object", "description": doc, "properties": props,
      "required": required, "additionalProperties": false}
 
 proc specSchema*(): JsonNode =
@@ -50,10 +54,11 @@ proc specSchema*(): JsonNode =
                  "required": ["rad"], "additionalProperties": false}]},
     "name": {"type": "string", "minLength": 1, "pattern": "^[^<>/\\\\\":;?*|=,`\\u0000-\\u001f]+$",
              "description": "A layer, linetype or block name."}}
-  defs["layer"] = objectSchema(layerDesc, layerDesc.fields, typeTag = false)
+  defs["layer"] = fieldsSchema(layerDesc.fields, layerDesc.doc)
+  defs["sheet"] = fieldsSchema(sheetDesc.fields, sheetDesc.doc)
   var entityRefs = newJArray()
   for d in entityDescs:
-    defs[d.typeName] = objectSchema(d, commonFields & d.fields, typeTag = true)
+    defs[d.typeName] = fieldsSchema(commonFields & d.fields, d.doc, typeTag = d.typeName)
     entityRefs.add %*{"$ref": "#/$defs/" & d.typeName}
   %*{
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -66,6 +71,7 @@ proc specSchema*(): JsonNode =
       "command": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
                   "description": "The AutoCAD command name, without the c: prefix."},
       "comment": {"type": "string", "description": "A comment written at the top of the .lsp."},
+      "sheet": {"$ref": "#/$defs/sheet"},
       "layers": {"type": "array", "items": {"$ref": "#/$defs/layer"}},
       "entities": {"type": "array", "items": {"oneOf": entityRefs}}},
     "required": ["specVersion", "command", "entities"],

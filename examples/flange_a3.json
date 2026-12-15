@@ -1,0 +1,26 @@
+{
+  "$schema": "../schema/drawing-spec.schema.json",
+  "specVersion": 1,
+  "command": "FLANGE",
+  "comment": "flange_a3: a JIS A3 sheet at 1:1. Load it, then run FLANGE.",
+  "sheet": {
+    "size": "A3",
+    "scale": "1:1",
+    "title": {"name": "フランジ", "number": "NTA-0001", "material": "SS400",
+              "drawnBy": "nim-to-autolisp", "date": "2026-12-16"}
+  },
+  "entities": [
+    {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 60},
+    {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 25},
+    {"type": "circle", "layer": "CENTER", "center": [0, 0], "radius": 45},
+    {"type": "circle", "layer": "OUTLINE", "center": [45, 0], "radius": 5.5},
+    {"type": "circle", "layer": "OUTLINE", "center": [22.5, 38.97114317], "radius": 5.5},
+    {"type": "circle", "layer": "OUTLINE", "center": [-22.5, 38.97114317], "radius": 5.5},
+    {"type": "circle", "layer": "OUTLINE", "center": [-45, 0], "radius": 5.5},
+    {"type": "circle", "layer": "OUTLINE", "center": [-22.5, -38.97114317], "radius": 5.5},
+    {"type": "circle", "layer": "OUTLINE", "center": [22.5, -38.97114317], "radius": 5.5},
+    {"type": "line", "layer": "CENTER", "from": [-65, 0], "to": [65, 0]},
+    {"type": "line", "layer": "CENTER", "from": [0, -65], "to": [0, 65]},
+    {"type": "text", "layer": "THIN", "text": "6-φ11 キリ 等配 PCD 90", "at": [30, 70], "height": 3.5}
+  ]
+}
