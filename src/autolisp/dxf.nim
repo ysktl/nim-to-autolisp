@@ -27,6 +27,15 @@ const
   gcVertexCount* = 90
   gcSubclass* = 100
   gcLineweight* = 370
+  gcDescription* = 3     ## LTYPE description, STYLE font file
+  gcStyleBigFont* = 4
+  gcStyleLastHeight* = 42
+  gcStyleGenFlags* = 71
+  gcLtAlignment* = 72    ## always 65 ('A')
+  gcLtElementCount* = 73
+  gcLtPatternLength* = 40
+  gcLtElementLength* = 49
+  gcLtElementType* = 74
 
 const
   aciByBlock* = 0        ## colour 0: take the colour of the containing block

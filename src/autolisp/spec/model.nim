@@ -7,6 +7,10 @@
 ##   {"specVersion": 1, "command": "HELLO", "comment": "...",
 ##    "layers": [{"name": "HELLO", "color": 3}],
 ##    "entities": [{"type": "line", "layer": "HELLO", "from": [0, 0], "to": [100, 50]}]}
+##
+## With `"sheet": {"size": "A3", "scale": "1:2", ...}` the drawing follows the
+## JIS conventions in `jis.nim`: standard layers, linetypes, a text style, and
+## a border with a title block.
 
 import std/json
 
@@ -21,6 +25,8 @@ type
     fkInt        ## integer in lo .. hi
     fkBool
     fkEnum       ## one of `choices`
+    fkScale      ## "drawn:actual", e.g. "1:2"
+    fkObject     ## a nested object described by `fields`
 
   NumRule* = enum nrAny, nrPositive, nrNonNegative
 
@@ -33,6 +39,7 @@ type
     lo*, hi*: int
     choices*: seq[string]
     default*: string         ## JSON text of the default, "" when there is none
+    fields*: seq[FieldDesc]  ## fkObject only
 
   ItemDesc* = object
     typeName*: string
@@ -57,7 +64,8 @@ const mtextAttachments* = ["top-left", "top-center", "top-right",
 
 let commonFields* = @[
   opt("layer", fkName, "Layer to draw on. Omit to use the current layer. " &
-      "Must be \"0\" or a layer declared in `layers`."),
+      "Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard " &
+      "layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."),
   intField("color", 0, 256, "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."),
   opt("linetype", fkName, "Linetype name. Omit for ByLayer."),
   intField("lineweight", -3, 211, "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default.")]
@@ -91,7 +99,9 @@ let entityDescs* = @[
     fields: @[req("text", fkString, "The text."),
               req("at", fkPoint, "Insertion point."),
               req("height", fkNumber, "Text height in drawing units.", nrPositive),
-              opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}")]),
+              opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}"),
+              opt("style", fkName, "Text style. With a `sheet` it defaults to \"JIS\"; " &
+                  "otherwise omit it to use the current style.")]),
   ItemDesc(typeName: "mtext", doc: "A multi-line MTEXT.",
     fields: @[req("text", fkString, "The text, with MTEXT formatting codes if needed."),
               req("at", fkPoint, "Insertion point."),
@@ -101,7 +111,9 @@ let entityDescs* = @[
               opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}"),
               FieldDesc(name: "attachment", kind: fkEnum, choices: @mtextAttachments,
                         default: "\"top-left\"",
-                        doc: "Which point of the text box `at` is.")]),
+                        doc: "Which point of the text box `at` is."),
+              opt("style", fkName, "Text style. With a `sheet` it defaults to \"JIS\"; " &
+                  "otherwise omit it to use the current style.")]),
   ItemDesc(typeName: "point", doc: "A POINT.",
     fields: @[req("at", fkPoint, "Location.")]),
   ItemDesc(typeName: "insert", doc: "An INSERT of a block already defined in the drawing.",
@@ -109,6 +121,29 @@ let entityDescs* = @[
               req("at", fkPoint, "Insertion point."),
               opt("scale", fkNumber, "Uniform scale.", default = "1", rule = nrPositive),
               opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}")])]
+
+let titleDesc* = ItemDesc(typeName: "title",
+  doc: "The title block's entries. Any of them may be left out.",
+  fields: @[opt("name", fkString, "Drawing title (図名)."),
+            opt("number", fkString, "Drawing number (図番)."),
+            opt("material", fkString, "Material (材質), e.g. \"S45C\"."),
+            opt("drawnBy", fkString, "Who drew it (作成)."),
+            opt("date", fkString, "Date (日付), e.g. \"2026-12-16\".")])
+
+let sheetDesc* = ItemDesc(typeName: "sheet",
+  doc: "A JIS drawing sheet: border, centre marks and title block, plus the standard " &
+       "layers, linetypes and text style. The part is drawn full size; the sheet is " &
+       "enlarged by the scale denominator.",
+  fields: @[
+    FieldDesc(name: "size", kind: fkEnum, required: true, choices: @["A0", "A1", "A2", "A3", "A4"],
+              doc: "Paper size (JIS Z 8311)."),
+    FieldDesc(name: "orientation", kind: fkEnum, choices: @["landscape", "portrait"],
+              default: "\"landscape\"", doc: "Long side horizontal (landscape) or vertical."),
+    opt("scale", fkScale, "Scale as \"drawn:actual\": \"1:2\" draws the part at half size. " &
+        "Prefer a recommended scale (JIS Z 8314): 1:1, 1:2, 1:5, 1:10, 2:1, 5:1 ...",
+        default = "\"1:1\""),
+    opt("center", fkPoint, "The model point at the centre of the sheet.", default = "[0, 0]"),
+    FieldDesc(name: "title", kind: fkObject, fields: titleDesc.fields, doc: titleDesc.doc)])
 
 proc entityDesc*(typeName: string): int =
   ## Index into `entityDescs`, or -1.

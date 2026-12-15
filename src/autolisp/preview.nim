@@ -31,7 +31,8 @@ proc aciColor(aci: int): string =
   else: "#606060"
 
 proc dashes(linetype: string): string =
-  let t = linetype.toUpperAscii
+  var t = linetype.toUpperAscii
+  t.removePrefix("JIS_")
   if t.startsWith("HIDDEN") or t.startsWith("DASHED"): "6 3"
   elif t.startsWith("CENTER") or t.startsWith("DASHDOT"): "12 3 2 3"
   elif t.startsWith("PHANTOM"): "12 3 2 3 2 3"
@@ -56,6 +57,7 @@ proc escapeXml(s: string): string =
 type Layer = object
   color: int
   linetype: string
+  lineweight: float                ## 1/100 mm, or -1 for the default
 
 proc previewSvg*(p: Program): string =
   ## A standalone SVG document. Drawing units become SVG user units with +Y up;
@@ -63,7 +65,7 @@ proc previewSvg*(p: Program): string =
   let lists = records(p)
 
   var layers = initTable[string, Layer]()
-  layers["0"] = Layer(color: 7, linetype: "Continuous")
+  layers["0"] = Layer(color: 7, linetype: "Continuous", lineweight: -1.0)
   var body: seq[string]
   var box = Box(empty: true)
 
@@ -71,15 +73,18 @@ proc previewSvg*(p: Program): string =
     let kind = a.str(gcType)
     if kind == "LAYER":
       layers[a.str(gcName)] = Layer(color: int(a.num(gcColor, 7.0)),
-                                    linetype: a.str(gcLinetype, "Continuous"))
+                                    linetype: a.str(gcLinetype, "Continuous"),
+                                    lineweight: a.num(gcLineweight, -1.0))
       continue
+    if kind in ["LTYPE", "STYLE"]: continue  # table records draw nothing
     let layerName = a.str(gcLayer, "0")
-    let layer = layers.getOrDefault(layerName, Layer(color: 7, linetype: "Continuous"))
+    let layer = layers.getOrDefault(layerName, Layer(color: 7, linetype: "Continuous", lineweight: -1.0))
     var aci = int(a.num(gcColor, 256.0))
     if aci == 256 or aci == 0: aci = layer.color
     let linetype = a.str(gcLinetype, layer.linetype)
     let color = aciColor(aci)
-    let lw = a.num(gcLineweight, -1.0)
+    var lw = a.num(gcLineweight, -1.0)
+    if lw < 0: lw = layer.lineweight
     let width = if lw > 0: max(1.0, lw / 25.0) else: 1.0
     var stroke = "stroke=\"" & color & "\" stroke-width=\"" & n(width) &
                  "\" fill=\"none\" vector-effect=\"non-scaling-stroke\""

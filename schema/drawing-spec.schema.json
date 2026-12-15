@@ -19,6 +19,9 @@
       "type": "string",
       "description": "A comment written at the top of the .lsp."
     },
+    "sheet": {
+      "$ref": "#/$defs/sheet"
+    },
     "layers": {
       "type": "array",
       "items": {
@@ -73,7 +76,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -172,6 +175,76 @@
       ],
       "additionalProperties": false
     },
+    "sheet": {
+      "type": "object",
+      "description": "A JIS drawing sheet: border, centre marks and title block, plus the standard layers, linetypes and text style. The part is drawn full size; the sheet is enlarged by the scale denominator.",
+      "properties": {
+        "size": {
+          "enum": [
+            "A0",
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "description": "Paper size (JIS Z 8311)."
+        },
+        "orientation": {
+          "enum": [
+            "landscape",
+            "portrait"
+          ],
+          "description": "Long side horizontal (landscape) or vertical.",
+          "default": "landscape"
+        },
+        "scale": {
+          "type": "string",
+          "pattern": "^[0-9]+:[0-9]+$",
+          "description": "Scale as \"drawn:actual\": \"1:2\" draws the part at half size. Prefer a recommended scale (JIS Z 8314): 1:1, 1:2, 1:5, 1:10, 2:1, 5:1 ...",
+          "default": "1:1"
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "The model point at the centre of the sheet.",
+          "default": [
+            0,
+            0
+          ]
+        },
+        "title": {
+          "type": "object",
+          "description": "The title block's entries. Any of them may be left out.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Drawing title (図名)."
+            },
+            "number": {
+              "type": "string",
+              "description": "Drawing number (図番)."
+            },
+            "material": {
+              "type": "string",
+              "description": "Material (材質), e.g. \"S45C\"."
+            },
+            "drawnBy": {
+              "type": "string",
+              "description": "Who drew it (作成)."
+            },
+            "date": {
+              "type": "string",
+              "description": "Date (日付), e.g. \"2026-12-16\"."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "size"
+      ],
+      "additionalProperties": false
+    },
     "line": {
       "type": "object",
       "description": "A LINE between two distinct points.",
@@ -181,7 +254,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -224,7 +297,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -268,7 +341,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -322,7 +395,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -369,7 +442,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -406,6 +479,10 @@
           "default": {
             "deg": 0
           }
+        },
+        "style": {
+          "$ref": "#/$defs/name",
+          "description": "Text style. With a `sheet` it defaults to \"JIS\"; otherwise omit it to use the current style."
         }
       },
       "required": [
@@ -425,7 +502,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",
@@ -483,6 +560,10 @@
           ],
           "description": "Which point of the text box `at` is.",
           "default": "top-left"
+        },
+        "style": {
+          "$ref": "#/$defs/name",
+          "description": "Text style. With a `sheet` it defaults to \"JIS\"; otherwise omit it to use the current style."
         }
       },
       "required": [
@@ -502,7 +583,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
         },
         "color": {
           "type": "integer",

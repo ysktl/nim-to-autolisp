@@ -33,13 +33,46 @@ in AutoCAD. You never write AutoLISP or Nim.
 - The spec runs as one AutoCAD command; `command` is its name (letters,
   digits, `_`, `-`).
 
+## A JIS drawing sheet
+
+For a part drawing, add a `sheet`. It gives you the JIS conventions for free:
+
+```json
+"sheet": {"size": "A3", "scale": "1:2",
+          "title": {"name": "段付き軸", "number": "A-001", "material": "S45C",
+                    "drawnBy": "...", "date": "2026-12-16"}}
+```
+
+- Draw the part **full size** in millimetres, centred on the origin (or on
+  `sheet.center`). The border, centre marks and title block are drawn around
+  it, enlarged by the scale denominator: at 1:2 the A3 sheet is 840 × 594 in
+  model units. Pick the scale so the part fits; a `jis.outside_frame` warning
+  tells you it does not.
+- Use the standard layers; they need no declaration and carry the JIS line
+  type and thickness:
+
+  | Layer | For | Line |
+  | --- | --- | --- |
+  | `OUTLINE` | visible outlines | thick continuous |
+  | `THIN` | dimension, extension and leader lines, notes, hatching | thin continuous |
+  | `HIDDEN` | hidden outlines | thin dashed |
+  | `CENTER` | centre lines, pitch circles, axes | thin long-dash dot |
+  | `PHANTOM` | imaginary lines, adjacent parts, extreme positions | thin long-dash double-dot |
+
+  `FRAME` and `TITLE` belong to the sheet; do not draw the part on them.
+- Text heights are on paper: 2.5, 3.5, 5, 7, 10, 14 or 20 mm. In the spec,
+  multiply by the scale denominator: 3.5 mm at 1:2 is `"height": 7`. The
+  `jis.text_height` warning names the nearest correct value.
+- Prefer a recommended scale: 1:1, 1:2, 1:5, 1:10, 2:1, 5:1 (and 1:20, 10:1 ...).
+- Warnings (`jis.*`) do not block the build, but a finished drawing should
+  have none.
+
 ## Limits today
 
-- Only `Continuous` is safe as a linetype: other linetypes (CENTER, HIDDEN)
-  must already be loaded in the drawing, or AutoCAD will not create the
-  layer. Put centre lines and hidden lines on their own layers with
-  Continuous for now, and name the layers so they can be switched later
-  (`CENTER`, `HIDDEN`).
+- Without a `sheet`, only `Continuous` is safe as a linetype: other
+  linetypes must already be loaded in the drawing, or AutoCAD will not
+  create the layer. With a `sheet`, the standard layers bring their own
+  linetypes.
 - There are no dimension objects, hatches or block definitions yet. Draw a
   dimension as a line plus a `text` value if the task needs one.
 - `insert` places a block that must already exist in the drawing.
