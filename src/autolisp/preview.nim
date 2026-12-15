@@ -8,62 +8,13 @@
 ## CENTER/DASHDOT dash-dot, PHANTOM long-dash-double-dot).
 
 import std/[math, strutils, tables]
-import ./[sexp, program, dxf]
+import ./[program, dxf, readback]
 
-type
-  Alist = seq[(int, LispNode)]       ## one entmake list: group code → value node
-  Box = object
-    lo, hi: (float, float)
-    empty: bool
+type Box = object
+  lo, hi: (float, float)
+  empty: bool
 
 const glyphWidthRatio = 0.6          ## estimated advance of one character / height
-
-proc entmakeLists(n: LispNode, acc: var seq[Alist]) =
-  ## Every quoted alist under an `entmake` call, in program order.
-  if n.isNil: return
-  case n.kind
-  of lkList:
-    if n.items.len == 2 and isSym(n.items[0], "entmake") and n.items[1].kind == lkQuote and
-       n.items[1].quoted.kind == lkList:
-      var a: Alist
-      for it in n.items[1].quoted.items:
-        if it.kind == lkDotted and it.car.kind == lkInt:
-          a.add (int(it.car.intVal), it.cdr)
-        elif it.kind == lkList and it.items.len > 0 and it.items[0].kind == lkInt:
-          a.add (int(it.items[0].intVal), it)
-      acc.add a
-    else:
-      for c in n.items: entmakeLists(c, acc)
-  of lkQuote: entmakeLists(n.quoted, acc)
-  else: discard
-
-proc get(a: Alist, code: int): LispNode =
-  for (c, v) in a:
-    if c == code: return v
-  nil
-
-proc f(n: LispNode): float =
-  case n.kind
-  of lkReal: n.realVal
-  of lkInt: float(n.intVal)
-  else: 0.0
-
-proc str(a: Alist, code: int, default = ""): string =
-  let n = a.get(code)
-  if n.isNil or n.kind != lkStr: default else: n.strVal
-
-proc num(a: Alist, code: int, default = 0.0): float =
-  let n = a.get(code)
-  if n.isNil: default else: f(n)
-
-proc points(a: Alist, code: int): seq[(float, float)] =
-  for (c, v) in a:
-    if c == code and v.kind == lkList and v.items.len >= 3:
-      result.add (f(v.items[1]), f(v.items[2]))
-
-proc point(a: Alist, code: int): (float, float) =
-  let ps = a.points(code)
-  if ps.len > 0: ps[0] else: (0.0, 0.0)
 
 proc aciColor(aci: int): string =
   ## ACI 1..7 as on a white sheet: colour 7 is black, yellow is darkened to stay legible.
@@ -109,8 +60,7 @@ type Layer = object
 proc previewSvg*(p: Program): string =
   ## A standalone SVG document. Drawing units become SVG user units with +Y up;
   ## stroke widths stay constant on screen.
-  var lists: seq[Alist]
-  for st in p.stmts: entmakeLists(st, lists)
+  let lists = records(p)
 
   var layers = initTable[string, Layer]()
   layers["0"] = Layer(color: 7, linetype: "Continuous")

@@ -4,29 +4,28 @@
 ##   autolispc build SPEC [-o OUT]    write the .lsp to OUT (or stdout)
 ##   autolispc preview SPEC [-o OUT]  write an SVG preview to OUT (or stdout)
 ##   autolispc schema                 print the spec's JSON Schema
+##   autolispc mcp                    serve the same as MCP tools over stdio
+##   autolispc grade CHECKS SPEC      grade a spec against an eval task's checks
 ##
 ## SPEC is a path, or - for stdin. Reports go to stdout as
 ## {"ok": ..., "errors": [...], "warnings": [...]}. Exit codes: 0 ok,
 ## 1 the spec has errors, 2 usage or I/O error.
 
-import std/[json, os]
-import autolisp/[diagnostics, program, spec, preview]
+import std/[json, options, os]
+import autolisp/[diagnostics, program, spec, preview, mcp, grade]
 
 const usage = """usage:
   autolispc validate SPEC
   autolispc build SPEC [-o OUT]
   autolispc preview SPEC [-o OUT]
   autolispc schema
+  autolispc mcp
+  autolispc grade CHECKS SPEC
 SPEC is a JSON file, or - for stdin."""
 
 proc die(msg: string): int =
   stderr.writeLine "autolispc: ", msg
   2
-
-proc load(path: string, diags: var seq[Diagnostic]): JsonNode =
-  let text = if path == "-": stdin.readAll() else: readFile(path)
-  result = parseSpec(text, diags)
-  if not result.isNil: diags.add validateSpec(result)
 
 proc main(): int =
   let args = commandLineParams()
@@ -34,6 +33,25 @@ proc main(): int =
   case args[0]
   of "schema":
     echo pretty(specSchema())
+  of "mcp":
+    serve()
+  of "grade":
+    # {"valid": bool, "passed": bool, "score": "k/n", "results": [...], "diagnostics"?: report}
+    if args.len != 3: return die(usage)
+    var checks: JsonNode
+    var c: Compiled
+    try:
+      checks = parseFile(args[1])
+      c = compileSpec(readFile(args[2]))
+    except IOError, OSError, JsonParsingError:
+      return die("cannot read " & args[1] & " or " & args[2])
+    if c.program.isNone:
+      echo pretty(%*{"valid": false, "passed": false, "diagnostics": report(c.diags)})
+      return 1
+    var g = grade(c.program.get, checks)
+    g["valid"] = %true
+    echo pretty(g)
+    return (if g["passed"].getBool: 0 else: 1)
   of "validate", "build", "preview":
     if args.len < 2: return die(usage)
     var output = ""
@@ -44,16 +62,15 @@ proc main(): int =
         i += 2
       else: return die("unexpected argument " & args[i] & "\n" & usage)
     if args[0] == "validate" and output.len > 0: return die("validate takes no -o")
-    var diags: seq[Diagnostic]
-    var spec: JsonNode
+    var c: Compiled
     try:
-      spec = load(args[1], diags)
+      c = compileSpec(if args[1] == "-": stdin.readAll() else: readFile(args[1]))
     except IOError, OSError:
       return die("cannot read " & args[1])
-    if diags.hasErrors or args[0] == "validate":
-      echo pretty(report(diags))
-      return (if diags.hasErrors: 1 else: 0)
-    let p = buildSpec(spec)
+    if c.program.isNone or args[0] == "validate":
+      echo pretty(report(c.diags))
+      return (if c.diags.hasErrors: 1 else: 0)
+    let p = c.program.get
     let text = if args[0] == "preview": previewSvg(p) else: render(p)
     if output.len == 0:
       stdout.write text
@@ -64,7 +81,7 @@ proc main(): int =
         writeFile(output, text)
       except IOError, OSError:
         return die("cannot write " & output)
-      var r = report(diags)
+      var r = report(c.diags)
       r["output"] = %output
       echo pretty(r)
   of "-h", "--help", "help":

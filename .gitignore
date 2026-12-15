@@ -19,3 +19,6 @@ tests/test_*
 # compiled test binaries (nimble test leaves them next to the sources)
 tests/*
 !tests/*.nim
+
+# eval transcripts (results/ is committed)
+evals/runs/
