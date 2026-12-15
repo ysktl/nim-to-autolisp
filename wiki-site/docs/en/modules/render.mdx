@@ -1,0 +1,73 @@
+# `src/autolisp/render.nim` — S-expression renderer
+
+`src/autolisp/render.nim` turns a `LispNode` AST into AutoLISP source text. It supports two styles: compact one-line output (`rsCompact`) and indented pretty output (`rsPretty`).
+
+Depends on: `std/strutils`, `std/unicode`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp)
+
+## Public types, constants and procedures
+
+```nim
+type RenderStyle* = enum rsCompact, rsPretty
+
+const prettyWidth* = 78
+
+proc formatReal*(f: float): string
+proc escapeString*(s: string): string
+proc render*(n: LispNode, style = rsPretty): string
+proc `$`*(n: LispNode): string
+proc renderForms*(stmts: openArray[LispNode], style = rsPretty): string
+```
+
+## Safe formatting of numbers and strings
+
+### `formatReal*(f: float): string`
+
+Converts the float `f` to the shortest text that round-trips to the same value, while meeting AutoLISP's own constraints.
+
+1. Without an exponent (`e` / `E`):
+   - If it contains a decimal point `.`, it is returned as is; otherwise `.0` is appended (for example `"10.0"`, not `10`).
+2. With an exponent:
+   - If the mantissa has no decimal point, `.0` is added (for example `1e21` → `"1.0e21"`).
+   - A leading `+` and leading `0`s are removed from the exponent, keeping only a `-` sign if any (for example `2.5e-010` → `"2.5e-10"`; the `1e-07` form is never produced).
+   - Nim's `$1e-7` is `"0.0000001"`, so that value stays in plain decimal notation.
+
+### `escapeString*(s: string): string`
+
+Escapes only the characters AutoLISP treats specially inside strings.
+
+| Input character | Output |
+|---|---|
+| `\` | `\\` |
+| `"` | `\"` |
+| `\n` (LF) | `\n` |
+| `\r` (CR) | `\r` |
+| `\t` (TAB) | `\t` |
+| `\e` (ESC) | `\e` |
+| Anything else (including UTF-8 multibyte) | Passed through |
+
+Japanese text is written with its bytes unchanged, so `str("こんにちは")` becomes `"こんにちは"`.
+
+## Compact and pretty output
+
+### `render*(n: LispNode, style = rsPretty): string` and `$`
+
+- `$n` is an alias for `render(n, rsCompact)`.
+- In either style, a `nil` reference `n` raises `AutoLispError` through `checked(n)`.
+
+#### `rsCompact` (one line)
+- Joins list items with a single space, in the most compact form.
+- When an `lkComment` appears inside an expression, it uses AutoLISP's inline block comment `;| ... |;` so the comment cannot swallow a closing parenthesis (`|;` in the text becomes `| ;`, and newlines become spaces).
+
+#### `rsPretty` (indented)
+- A node with no comments that fits in the current column, `col + flat.runeLen <= prettyWidth` (78 characters or fewer), is written flat on one line (the empty list `()` and atoms are always one line).
+- A list longer than 78 characters, or one containing a comment, is broken and indented by `addOnePerLine`.
+  - When the head is a symbol, the indent is `+2` (for `defun`, the command name and parameter list, two items, stay on the first line; for other forms, up to the first argument stays on the first line).
+  - A data list whose head is not a symbol (for example `'((0 . "LINE") ...)`) aligns its items with an indent of `+1`.
+  - When the last item is an `lkComment`, a line break goes before the `)` so the line comment `; ...` does not swallow the closing parenthesis.
+
+### `renderForms*(stmts: openArray[LispNode], style = rsPretty): string`
+
+Joins several top-level forms into the text of a whole file.
+
+- With `rsPretty`: a blank line (`\n\n`) goes between forms, but after an `lkComment` only a single newline (`\n`) is used, so the comment stays attached to the next form. The last line ends with `\n`.
+- With `rsCompact`: one form per line, separated by `\n`.

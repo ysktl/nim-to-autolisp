@@ -1,0 +1,54 @@
+# `src/autolisp/geom.nim` — Coordinates and angle types
+
+`src/autolisp/geom.nim` provides 2D/3D coordinate types, angle types that strictly separate degrees (`Degrees`) from radians (`Radians`) at compile time, and vector and polar math.
+
+Depends on: `std/math` (no other `autolisp/*` module)
+
+## Types
+
+```nim
+type
+  Point2d* = object
+    x*, y*: float
+  Point3d* = object
+    x*, y*, z*: float
+  Radians* = distinct float
+  Degrees* = distinct float
+```
+
+### Why `Point2d` and `Point3d` are separate
+
+`LWPOLYLINE` vertices in DXF have 2D coordinates only. Taking a 3D point and silently dropping its Z would lose information unexpectedly, so 2D and 3D are explicitly separate types. Convert explicitly with `to3d` / `to2d` when needed.
+
+### Why `Radians` and `Degrees` are `distinct float`
+
+AutoCAD's `entmake` / `entget` exchange angles (group codes `50` and `51`) in **radians**, but people drafting naturally think in degrees. With `distinct float`, every one of these mix-ups is a **compile error**:
+
+- Passing `Degrees` directly to `newArc`, `newText`, `newInsert`, `polar`, `dxfValue` or `pair`
+- Implicitly adding or comparing a `float` with `Radians` / `Degrees`
+- Passing `Radians` to `toRadians` (and the reverse)
+
+## Coordinate constructors and operations
+
+| Symbol | Description |
+|---|---|
+| `pt*(x, y: float): Point2d` | Makes a 2D point |
+| `pt*(x, y, z: float): Point3d` | Makes a 3D point |
+| `to3d*(p: Point2d, z = 0.0): Point3d` | Converts a 2D point to 3D by adding `z` (default `0.0`) |
+| `to2d*(p: Point3d): Point2d` | Converts a 3D point to 2D by taking X and Y |
+| `` `+`*(a, b: Point3d): Point3d `` | 3D vector addition |
+| `` `-`*(a, b: Point3d): Point3d `` | 3D vector subtraction |
+| `` `*`*(a: Point3d, k: float): Point3d `` | Scalar multiplication |
+| `distance*(a, b: Point3d): float` | Euclidean distance between two points |
+| `polar*(origin: Point3d, angle: Radians, dist: float): Point3d` | Like AutoLISP's `polar`: the point `dist` away from `origin` on the XY plane in direction `angle` (counter-clockwise from +X, in radians); Z keeps `origin.z` |
+
+## Angle constructors, conversions and operations
+
+| Symbol | Description |
+|---|---|
+| `rad*(x: float): Radians` | Wraps a `float` as `Radians` |
+| `deg*(x: float): Degrees` | Wraps a `float` as `Degrees` |
+| `toRadians*(d: Degrees): Radians` | Degrees → radians (`float(d) * PI / 180.0`) |
+| `toDegrees*(r: Radians): Degrees` | Radians → degrees (`float(r) * 180.0 / PI`) |
+| `` `==`*(a, b: Radians): bool `` / `` `==`*(a, b: Degrees): bool `` | Equality within the same type (`{.borrow.}`) |
+| `` `$`*(r: Radians): string `` / `` `$`*(d: Degrees): string `` | Debug text (`"1.5 rad"`, `"90.0 deg"`) |

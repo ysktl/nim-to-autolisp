@@ -1,0 +1,80 @@
+# `src/autolisp/forms.nim` — Special forms and control structures
+
+`src/autolisp/forms.nim` provides builders for the special and basic forms that code generation uses most, such as AutoLISP function definitions and control structures. Every one returns a [`LispNode`](/modules/sexp).
+
+Depends on: [`sexp.nim`](/modules/sexp)
+
+## Procedures
+
+### Function definitions: `defunBody*` / `defun*`
+
+```nim
+proc defunBody*(name: string, params, locals: openArray[string],
+                body: openArray[LispNode]): LispNode
+proc defun*(name: string, params, locals: openArray[string],
+            body: varargs[LispNode]): LispNode
+```
+
+Builds `(defun name (params / locals) body...)`.
+
+- Each string in `params` and `locals` is validated through `sym(...)`.
+- The `/` separator is inserted only when there is at least one local.
+- When both `params` and `locals` are empty, the signature is **`()`** (the empty list), not `nil`.
+- Use `defunBody` to pass a `body` built at run time as a `seq[LispNode]`, and `defun` to list the body forms directly.
+
+```nim
+# Output: (defun c:go (a / x y) (setq x 1) (princ))
+defun("c:go", ["a"], ["x", "y"], setq("x", num(1)), princ())
+```
+
+### Variable binding: `setq*`
+
+```nim
+proc setq*(name: string, value: LispNode): LispNode
+```
+
+Builds `(setq name value)`. `name` is validated with `sym(name)`, and `value` is checked for `nil` inside `call`.
+
+### Conditionals: `ifx*`
+
+```nim
+proc ifx*(test, then: LispNode, otherwise: LispNode = nil): LispNode
+```
+
+- When `otherwise` is `nil` (the default): `(if test then)`
+- When `otherwise` is not `nil`: `(if test then otherwise)`
+
+It is named `ifx` to avoid Nim's reserved word `if`. The signature restricts it at the type level to either three items (then only) or four (then + else).
+
+### Sequencing: `progn*`
+
+```nim
+proc progn*(body: varargs[LispNode]): LispNode
+```
+
+Builds `(progn body...)`. Useful for grouping several statements in the `then` or `otherwise` branch of `ifx`.
+
+### Loops: `whileLoop*` / `repeatLoop*` / `foreachLoop*`
+
+```nim
+proc whileLoop*(test: LispNode, body: varargs[LispNode]): LispNode
+proc repeatLoop*(count: LispNode, body: varargs[LispNode]): LispNode
+proc foreachLoop*(variable: string, over: LispNode, body: varargs[LispNode]): LispNode
+```
+
+| Nim call | Generated AutoLISP |
+|---|---|
+| `whileLoop(test, b1, b2)` | `(while test b1 b2)` |
+| `repeatLoop(count, b1)` | `(repeat count b1)` |
+| `foreachLoop("p", sym("pts"), b1)` | `(foreach p pts b1)` |
+
+The `variable` of `foreachLoop` is validated with `sym(variable)`.
+
+### Exit and output: `princ*`
+
+```nim
+proc princ*(arg: LispNode = nil): LispNode
+```
+
+- Without `arg` (`nil`), it builds `(princ)`. This is the idiom placed at the end of an AutoCAD custom command (`c:...`) so the command exits quietly ([`program.nim`](/modules/program)'s `asCommand` adds it automatically).
+- With `arg`, it builds `(princ arg)`.

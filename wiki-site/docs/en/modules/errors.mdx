@@ -1,0 +1,31 @@
+# `src/autolisp/errors.nim` — Exceptions
+
+`src/autolisp/errors.nim` is the bottom module, defining the exception type shared across the library. It depends on no other `autolisp/*` module.
+
+## Public symbols
+
+```nim
+type AutoLispError* = object of CatchableError
+
+proc raiseAutoLisp*(msg: string) {.raises: [AutoLispError].}
+```
+
+### `AutoLispError*`
+
+An exception type derived from `CatchableError`. Smart constructors, the renderer and DXF value conversion raise it when given **an argument or state that AutoLISP cannot express**.
+
+The main cases are:
+
+- [`sexp.nim`](/modules/sexp): integers outside 32 bits, non-finite reals (`NaN`, `Inf`, `-Inf`), invalid symbol names, `nil` references, and an `lkComment` inside a quote or dotted pair
+- [`render.nim`](/modules/render): rendering a `nil` reference
+- [`dxf.nim`](/modules/dxf): non-finite reals (alone or as a coordinate), and integer group values outside 32 bits
+- [`entities.nim`](/modules/entities): a `Line` whose ends are the same point, a radius, text height or scale of zero or less, a negative MTEXT width, a `Polyline` with one vertex or fewer, layer, block or linetype names that are empty or contain forbidden characters, and out-of-range ACI colors or lineweights
+- [`program.nim`](/modules/program): passing `nil` to `Program.add`, and `asCommand` with an invalid command name
+
+### `raiseAutoLisp*`
+
+A helper procedure that raises `newException(AutoLispError, msg)`. It carries the `{.raises: [AutoLispError].}` pragma, so exception tracking sees it.
+
+:::info How it differs from `SexpError`
+[`sexpcheck.nim`](/modules/sexpcheck), which re-reads input text to check it, does not use `AutoLispError`. It uses its own `SexpError`, which carries the error position (`offset`) and kind (`SexpErrorKind`).
+:::

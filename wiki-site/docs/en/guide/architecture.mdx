@@ -1,0 +1,74 @@
+# Design and Architecture
+
+This page explains the design decisions recorded in `docs/design/0001-ast-shape.md`, and the invariants the whole library upholds.
+
+## Choosing the AST shape: generic S-expressions + typed entities
+
+Two approaches were compared when the library was designed.
+
+| Aspect | Option A: one S-expression union type | Option B: a node type per construct |
+|---|---|---|
+| Core type | One `LispNode` variant (atoms, lists, dotted pairs, quotes) | `Expr` and `Stmt`, plus separate types for `setq`, `defun`, `if`, `while` and `Entity` records |
+| Errors caught | Real notation, string escaping, symbol character classes, the 32-bit integer range | All of those, plus arity and missing required fields |
+| Errors not caught | Arity and semantics | Every built-in that is not modeled (needs many escape hatches) |
+| Cost | One type (about 100 lines) | Two ASTs, a closed world, and a `Stmt`/`Expr` split that is a lie in a LISP where everything is an expression |
+
+### The compromise adopted
+
+`nim-to-autolisp` chose to **use Option A for the core AST, and apply Option B only where types pay off most**.
+
+1. **Entities and geometry (Option B)**: to prevent a `LINE` without an end point, a DXF list without group code `0`, or `Degrees` passed where radians belong, `geom` and `entities` are strict Nim records and `distinct` types.
+2. **Generic LISP forms (Option A + signature constraints)**: AutoLISP has hundreds of functions, and a closed AST would kill extensibility, so the internal representation is a single open `LispNode`. On top of that, **arity is enforced by constructor signatures, not by node types**.
+
+```nim
+proc defun*(name: string, params, locals: openArray[string],
+            body: varargs[LispNode]): LispNode
+proc ifx*(test, then: LispNode, otherwise: LispNode = nil): LispNode
+```
+
+For example, passing four branches to `ifx` is a Nim compile error, yet every result is a single `LispNode`, so it composes freely with any list, `call()` or `raw()`.
+
+## Module dependency graph (DAG)
+
+Each module in `src/autolisp/` depends in one direction only: it never `import`s a module above it (further down the diagram), and there are no cycles.
+
+```text
+errors.nim
+  ├── sexp.nim ──▶ render.nim
+  │     │
+  │     ├──▶ forms.nim
+  │     │
+  │     └──▶ dxf.nim ◀── geom.nim
+  │               │
+  │               └──▶ entities.nim (imports errors, sexp, forms, geom, dxf)
+  │                         │
+  └─────────────────────────┴──▶ program.nim (imports errors, sexp, render, forms, entities)
+
+sexpcheck.nim (standalone: depends only on std/options, std/strutils)
+autolisp.nim  (imports and exports all 9 modules above)
+```
+
+## Six invariants the renderer guarantees
+
+`tests/trender.nim` and `tests/tsexp.nim` test these six invariants explicitly, as the classes of bugs this library rules out.
+
+1. **Reals always have a decimal point**: `10.0`, never `10`. Parsing the output text back also gives the original `float`, bit for bit (round-trip).
+2. **No exponent notation AutoLISP cannot read**: even for reals too large or small for plain decimals, it never writes `1e-07` or `1e+21`. It writes `1.0e21` / `2.5e-10`, with a decimal point in the mantissa and no `+` or zero padding. (`1e-7` itself comes out plain, because `$` returns `0.0000001`.)
+3. **Integers stay within 32 bits**: `num()` raises `AutoLispError` for values outside `int32.low .. int32.high` (`-2147483648 .. 2147483647`).
+4. **Strings are escaped properly, and UTF-8 passes through**: only `\`, `"`, `\n`, `\r`, `\t` and `\e` are escaped, and UTF-8 bytes, including Japanese, are written unchanged.
+5. **Symbols are validated and compare case-insensitively**: whitespace, forbidden characters and a leading digit (except `1+` and `1-`) are rejected. Output keeps the input's case, while `symEq` / `isSym` ignore case, as the AutoLISP spec does.
+6. **`nil` and `()` are never confused**: the empty parameter list `()` (an `lkList` with no items) and the false value `nil` (`lkNil`) are separate variants, rendered as `()` and `nil` respectively.
+
+## Main changes accepted from the original design
+
+`docs/design/0001-ast-shape.md` also records five design changes made during implementation and review.
+
+1. **`sym()` allows `1+` and `1-`**: with the leading-digit rule alone, the standard AutoLISP functions `1+` and `1-` could not be called with `call("1+", x)`, so these two are allowed as exceptions.
+2. **`ensureLayer(LayerDef)` added**: to avoid `entmake` failing silently on an existing layer, an `(if (not (tblsearch "LAYER" ...)) ...)` wrapper was added to `entities.nim`.
+3. **`Point2d` became its own type**: `LWPOLYLINE` vertices are 2D in DXF, so `Point2d` was introduced instead of taking a `Point3d` and silently dropping `z`.
+4. **`lstFrom` and `defunBody` alongside their varargs versions**: Nim `varargs` parameters cannot take a `seq` directly, so `openArray` versions exist for element lists built at run time.
+5. **`sexpcheck` became a public module**: it was first planned as a helper inside `tests/` only, but users should be able to check a `.lsp` before handing it to AutoCAD, so it is public as `src/autolisp/sexpcheck.nim`, and `tools/lspcheck.nim` (`./dev check`) was built on it.
+
+## Known warts recorded in the design doc
+
+- **The double meaning of Nim `nil` in `ifx`**: the library forbids Nim `nil` references (a `nil` `LispNode`) everywhere and raises `AutoLispError` immediately, except for the `otherwise` argument of `ifx(test, then, otherwise = nil)`, where `nil` is the sentinel for "no else branch" (take care not to confuse it with `lkNil`).

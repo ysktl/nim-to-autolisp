@@ -1,0 +1,79 @@
+# `src/autolisp/entities.nim` — Typed entities and `entmake`
+
+`src/autolisp/entities.nim` handles the types for drawable entities and layer definitions, validation at construction, adding the required DXF group codes, and generating AutoLISP `(entmake ...)` / `ensureLayer` forms.
+
+Depends on: `std/options`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`forms.nim`](/modules/forms), [`geom.nim`](/modules/geom), [`dxf.nim`](/modules/dxf)
+
+## Common properties: `CommonProps*` and `onLayer*`
+
+```nim
+type
+  CommonProps* = object
+    layer*: string                 ## "" draws on the current layer (code 8 omitted)
+    color*: Option[int]            ## aciByBlock (0), 1..255, or aciByLayer (256)
+    linetype*: Option[string]
+    lineweight*: Option[int]       ## -3 .. 211
+
+proc onLayer*(name: string): CommonProps
+```
+
+- `onLayer(name)` is a shortcut that returns `CommonProps(layer: name)`.
+- Constructors run `checkProps`, which validates that:
+  - a non-empty `layer` contains none of the characters forbidden in AutoCAD symbol names (`< > / \ " : ; ? * | = , \`` and control characters below `' '`)
+  - `color`, if given, is within `0 .. 256` (`aciByBlock .. aciByLayer`)
+  - `lineweight`, if given, is within `-3 .. 211`
+
+## Entity types and constructors
+
+The `Entity*` type class is the union of these nine record types.
+
+```nim
+Entity* = Line | Circle | Arc | Polyline | TextEnt | MTextEnt | PointEnt |
+          Insert | LayerDef
+```
+
+| Type | Constructor | Defaults and validation |
+|---|---|---|
+| `Line*` | `newLine*(a, b: Point3d, props = CommonProps()): Line` | `a == b` (same start and end) raises `AutoLispError` |
+| `Circle*` | `newCircle*(center: Point3d, radius: float, props = CommonProps()): Circle` | `not (radius > 0.0)` (`0`, negative, `NaN`) raises `AutoLispError` |
+| `Arc*` | `newArc*(center: Point3d, radius: float, startAngle, endAngle: Radians, props = CommonProps()): Arc` | `radius <= 0.0` raises `AutoLispError`. Angles must be `Radians` |
+| `Polyline*` | `newPolyline*(vertices: openArray[Point2d], closed = false, props = CommonProps()): Polyline` | `vertices.len < 2` raises `AutoLispError`. 2D vertices only |
+| `TextEnt*` | `newText*(text: string, at: Point3d, height: float, rotation = rad(0.0), props = CommonProps()): TextEnt` | `height <= 0.0` raises `AutoLispError`. `rotation` is `Radians` |
+| `MTextEnt*` | `newMText*(text: string, at: Point3d, height: float, width = 0.0, rotation = rad(0.0), attachment = matTopLeft, props = CommonProps()): MTextEnt` | `height <= 0.0` or `not (width >= 0.0)` raises `AutoLispError`. With `width = 0.0`, group code `41` is omitted (no wrapping) |
+| `PointEnt*` | `newPoint*(at: Point3d, props = CommonProps()): PointEnt` | Only `props` is validated |
+| `Insert*` | `newInsert*(blockName: string, at: Point3d, scale = 1.0, rotation = rad(0.0), props = CommonProps()): Insert` | `blockName` is checked for forbidden characters and emptiness; `scale <= 0.0` raises `AutoLispError`. `toDxf` sets `scale` on X, Y and Z (`41`/`42`/`43`) |
+| `LayerDef*` | `newLayer*(name: string, color = 7, linetype = "Continuous", flags = 0): LayerDef` | `name` and `linetype` are checked; `color` outside `1 .. 255` raises `AutoLispError` |
+
+### `MTextAttachment*` values
+
+The values for `MTextEnt.attachment` (group code `71`), numbered `1` to `9`.
+
+- `matTopLeft = 1`, `matTopCenter = 2`, `matTopRight = 3`
+- `matMiddleLeft = 4`, `matMiddleCenter = 5`, `matMiddleRight = 6`
+- `matBottomLeft = 7`, `matBottomCenter = 8`, `matBottomRight = 9`
+
+## The table of required group codes (`specs`)
+
+Codes that are easy to forget in AutoCAD's `entmake`, such as group code `0`, subclass marker `100` and vertex count `90`, are guaranteed by the `specs` table and `header` / `toDxf` inside `entities.nim`, not by the caller.
+
+- Every entity starts with **`(0 . "<DXF name>")`**.
+- **`LWPOLYLINE`**: written in this order: `(100 . "AcDbEntity")`, the common properties, `(100 . "AcDbPolyline")`, `(90 . vertex count)`, `(70 . 1 or 0)`, then `(10 x y)` for each vertex.
+- **`MTEXT`**: writes `(100 . "AcDbEntity")`, the common properties, and `(100 . "AcDbMText")`.
+- **`LAYER`**: a symbol table record rather than an entity, so it has no `CommonProps`. It writes `(0 . "LAYER")`, `(100 . "AcDbSymbolTableRecord")`, `(100 . "AcDbLayerTableRecord")`, `(2 . name)`, `(70 . flags)`, `(62 . color)`, `(6 . linetype)`.
+
+## `toDxf*`, `entmake*` and `ensureLayer*`
+
+```nim
+proc toDxf*(e: <each entity type>): seq[DxfPair]
+proc entmake*(e: Entity): LispNode
+proc ensureLayer*(l: LayerDef): LispNode
+```
+
+- `toDxf`: converts each entity to a `seq[DxfPair]`.
+- `entmake`: builds `(entmake '<association list of DxfPairs>)`.
+- `ensureLayer`: to avoid `entmake` failing silently on an existing layer, builds this form:
+
+```lisp
+(if (not (tblsearch "LAYER" "NAME"))
+  (entmake '((0 . "LAYER") ...)))
+```

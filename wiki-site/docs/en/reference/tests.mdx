@@ -1,0 +1,70 @@
+# Test suite (`tests/*.nim`)
+
+The `tests/` directory has seven test files, one per area, all run by `./dev test` (`nimble --accept test` underneath). Every output test goes through `golden` / `assertWellFormed` in [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim), which checks that both the expected and the actual text are valid AutoLISP syntax.
+
+## `tsexp.nim`
+
+`tests/tsexp.nim` (47 lines) tests the smart constructors in [`sexp.nim`](/modules/sexp) and [`forms.nim`](/modules/forms).
+
+- `num` accepts the 32-bit bounds (`2147483647`, `-2147483648`) and raises `AutoLispError` just outside them (`2147483648`, `-2147483649`, `high(int)`)
+- `real` rejects `Inf`, `-Inf` and `NaN`
+- `sym` rejects whitespace, control characters, the forbidden characters `( ) ' " ; .` and a leading digit, and allows operator symbols and `"1+"`, `"1-"`
+- `symEq` / `isSym` ignore case, while `str` strings do not
+- `nilNode()` (`lkNil`) and `lst()` (an `lkList` with no items) are different nodes
+- Using `not compiles(...)`, wrong arity or argument types for `ifx` and `defun` fail to compile
+- A `nil` reference, or a `comment` inside a quote or dotted pair, raises `AutoLispError`
+
+## `trender.nim`
+
+`tests/trender.nim` (149 lines) checks the design doc's **six invariants** and the pretty output, covering [`render.nim`](/modules/render) and [`forms.nim`](/modules/forms).
+
+- **Invariant 1 (decimal point and round-trip)**: whole-number floats come out as `10.0`, and 2,000 random floats plus edge cases go through `render` → `parseFloat` and match bit for bit
+- **Invariant 2 (exponents)**: `1e-7` comes out as `0.0000001`, very large and small values as `1.0e21` / `2.5e-10` / `5.0e-324`, and `e+` or `e-0` never appear
+- **Invariant 3 (32-bit integers)**: `2147483647` reads back as an `skInt`
+- **Invariant 4 (string escapes and UTF-8)**: `\\`, `\"`, `\n`, `\r`, `\t`, `\e` decode back to the original, and the UTF-8 bytes of the Japanese text `"平面図 寸法：６０００㎜"` come out intact
+- **Invariant 5 (symbol case kept)**: `"Foo-Bar"` comes out unchanged
+- **Invariant 6 (`nil` vs `()`)**: `(defun f () 1)` and `(nil ())` come out as expected
+- **Forms and layout**: `defun`, `ifx`, the three loops, `quote`, `dotted`, `raw`, wrapping at 78 columns (`prettyWidth`), data list alignment, protecting closing parentheses from comments (a line break in `rsPretty`, `;| ... |;` in `rsCompact`), blank-line control in `renderForms`, and the error when rendering a `nil` reference
+
+## `tgeom.nim`
+
+`tests/tgeom.nim` (29 lines) tests [`geom.nim`](/modules/geom).
+
+- Precision of converting back and forth with `toRadians` and `toDegrees`
+- With `not compiles(...)`, `toDegrees(deg(1.0))`, `toRadians(rad(1.0))`, `rad(1.0) == deg(1.0)` and `float(1.0) + rad(1.0)` fail to compile
+- `Point3d` addition and subtraction, `distance`, `to3d` / `to2d`, and `polar` (counter-clockwise on the XY plane, Z kept)
+
+## `tdxf.nim`
+
+`tests/tdxf.nim` (41 lines) tests [`dxf.nim`](/modules/dxf).
+
+- Every group code constant `gc*` has the right DXF number
+- Scalars render as dotted pairs `(code . val)`, and 2D/3D points as flat lists `(10 x y)` / `(10 x y z)`
+- Passing `Degrees` to `pair` / `dxfValue` fails to compile (`not compiles(...)`)
+- Points containing `Inf` or `NaN` are rejected with `AutoLispError`, and integers outside 32 bits are rejected in `toLisp`
+
+## `tentities.nim`
+
+`tests/tentities.nim` (120 lines) tests [`entities.nim`](/modules/entities).
+
+- Golden output for all nine entities (`LINE`, `CIRCLE`, `ARC`, `LWPOLYLINE`, `TEXT`, `MTEXT`, `POINT`, `INSERT`, `LAYER`) and for `ensureLayer`
+- The code order of `LWPOLYLINE` (`0, 100, 100, 90, 70, 10...`), and that code `100` appears twice in `MTEXT` and in `LAYER`
+- Passing `Degrees` to `newArc`, `newText` or `newInsert` fails to compile
+- `AutoLispError` for a zero, negative or `NaN` radius, a polyline with too few vertices, a text height of zero or less, a line whose ends are the same point, invalid layer or block names, out-of-range ACI colors or lineweights, and points with non-finite coordinates
+
+## `tprogram.nim`
+
+`tests/tprogram.nim` (52 lines) tests [`program.nim`](/modules/program).
+
+- `add` and `draw` keep their order
+- `asCommand` builds `(defun c:NAME (/ locals) ... (princ))`, and writes `()` when there are no locals
+- `AutoLispError` for an invalid command name containing whitespace, and for adding a `nil` statement
+- `writeLspFile` creates nested directories and writes UTF-8 bytes (`"居室"`) unchanged
+
+## `tsexpcheck.nim`
+
+`tests/tsexpcheck.nim` (82 lines) serves both as the test helpers the other tests import and as the unit tests for [`sexpcheck.nim`](/modules/sexpcheck) itself (`when isMainModule:`).
+
+- **`assertWellFormed*(text: string): seq[SNode]`**: a helper that `fail()`s the test when `readSexps` fails
+- **`golden*(actual, expected: string)`**: a template that runs both `actual` and `expected` through `assertWellFormed` before `check actual == expected`, so a test cannot approve a broken expected value
+- **`when isMainModule:` tests**: all eight `SexpErrorKind`s (an extra `)`, an unclosed `(`, an unterminated string, a bad escape, an unterminated `;|` comment, a number AutoLISP cannot read, a misplaced `.`, a dangling `'`) and the return value of `checkSexps`

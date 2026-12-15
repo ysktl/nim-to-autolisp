@@ -1,0 +1,60 @@
+# `src/autolisp/sexpcheck.nim` — S-expression re-reading checker
+
+`src/autolisp/sexpcheck.nim` is a standalone module that re-reads generated `.lsp` text by the AutoLISP reader's rules and reports the first syntax or lexical error that would stop AutoCAD from loading it.
+
+Depends on: `std/options`, `std/strutils` (no other `autolisp/*` module)
+
+## Public types and API
+
+```nim
+type
+  SexpErrorKind* = enum
+    seUnexpectedClose, seUnclosedParen, seUnterminatedString, seBadEscape,
+    seUnterminatedComment, seBadAtom, seBadDot, seDanglingQuote
+  SexpError* = object of CatchableError
+    kind*: SexpErrorKind
+    offset*: int
+
+  SKind* = enum skInt, skReal, skStr, skSym, skList, skQuote
+  SNode* = ref object
+    case kind*: SKind
+    of skInt, skReal, skSym: text*: string
+    of skStr: value*: string
+    of skList: items*: seq[SNode]
+    of skQuote: quoted*: SNode
+
+  SexpProblem* = object
+    kind*: SexpErrorKind
+    offset*: int
+    message*: string
+
+proc readSexps*(text: string): seq[SNode]
+proc checkSexps*(text: string): Option[SexpProblem]
+```
+
+### `readSexps*(text: string): seq[SNode]`
+
+Parses every top-level S-expression in `text` and returns them as a `seq[SNode]`. On a problem, it raises `SexpError` carrying the byte position `offset` and the `kind`.
+
+### `checkSexps*(text: string): Option[SexpProblem]`
+
+Runs the same check without raising. Returns `none(SexpProblem)` when the text is well formed, and `some(SexpProblem)` when a problem is found. [`tools/lspcheck.nim`](/reference/tools-lspcheck) uses this function.
+
+## Error kinds detected (`SexpErrorKind*`)
+
+| Error kind | Detected when |
+|---|---|
+| `seUnexpectedClose` | A `)` with no matching `(` |
+| `seUnclosedParen` | A `(` still open at end of file (reports the position of the innermost open parenthesis and how many are unclosed) |
+| `seUnterminatedString` | A string literal with no closing `"` (including a lone trailing `\`) |
+| `seBadEscape` | A backslash escape other than `\\`, `\"`, `\n`, `\r`, `\t`, `\e` |
+| `seUnterminatedComment` | A `;| ...` block comment not closed by `|;` |
+| `seBadAtom` | A number token AutoLISP cannot read (an integer outside `int32`, a real with no digit after the point such as `10.`, or bad exponents such as `1e-07` or `1.0e`; `"1+"` and `"1-"` are allowed as symbols) |
+| `seBadDot` | A dot `.` in the wrong place in a list (as the first item, `(. 1)`, or anywhere but second to last, `(1 . 2 3)`) |
+| `seDanglingQuote` | A quote `'` followed by `)` or end of input |
+
+## Lexical and syntax notes
+
+- **Parentheses inside strings and comments are ignored**: `(` and `)` inside strings such as `"(a \")\" ; )\n b)"`, line comments (`;...`) and block comments (`;|...|;`) are not treated as structure.
+- **String escapes are decoded**: the `value` field of `skStr` holds the string after escape sequences are decoded.
+- **Nested quotes are preserved**: quotes right before a parenthesis (`quotesBeforeOpen`) and `pendingQuotes` before an atom are tracked on a stack, so `'(1 2)` and `''a` are wrapped in `skQuote` correctly.

@@ -1,0 +1,31 @@
+# `src/autolisp.nim` — Package entry point
+
+`src/autolisp.nim` is the public facade (entry point) of the `nim-to-autolisp` library. With a single `import autolisp`, you get every type, procedure, template and constant the nine internal submodules export.
+
+## Full source (8 lines)
+
+```nim
+import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck]
+export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck
+
+const autolispVersion* = "0.1.0"
+```
+
+## Public symbols
+
+- `autolispVersion* = "0.1.0"`: the library version string.
+- Re-exports (`export`) all nine modules below.
+
+## Modules
+
+| File | Role |
+|---|---|
+| [`errors.nim`](/modules/errors) | The `AutoLispError` exception type and the `raiseAutoLisp` helper |
+| [`sexp.nim`](/modules/sexp) | The `LispNode` AST type and its smart constructors |
+| [`render.nim`](/modules/render) | Serializer from `LispNode` to `.lsp` text (compact / pretty) |
+| [`forms.nim`](/modules/forms) | Builders for forms such as `defun`, `setq`, `ifx`, loops and `princ` |
+| [`geom.nim`](/modules/geom) | `Point2d` / `Point3d`, the `Radians` / `Degrees` types, and polar math |
+| [`dxf.nim`](/modules/dxf) | DXF group code constants and `DxfValue` / `DxfPair` |
+| [`entities.nim`](/modules/entities) | Typed entities, `CommonProps`, `toDxf`, `entmake`, `ensureLayer` |
+| [`program.nim`](/modules/program) | Collecting statements in `Program`, `asCommand`, `writeLspFile` |
+| [`sexpcheck.nim`](/modules/sexpcheck) | An S-expression re-reading checker that follows AutoLISP's rules |

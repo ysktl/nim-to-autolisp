@@ -1,0 +1,84 @@
+import { Tabs, Tab } from '@rspress/core/theme';
+
+# Getting Started
+
+## Requirements
+
+The host only needs **Podman**. You do not install the Nim compiler or Nimble on the host. The toolchain lives entirely inside a container image built from the `Dockerfile` at the repository root (based on `docker.io/nimlang/nim:2.4.0`).
+
+:::info About the container
+The `Dockerfile` points every writable path inside the bind mount (`/work/.nimbledeps`, `/work/.cache`) or at `/tmp`, and `./dev` maps the host user with `--userns=keep-id`. Files the container creates are therefore never owned by root.
+:::
+
+## `./dev` commands
+
+The `dev` script at the repository root is the single entry point to the Nim toolchain. The first run builds the container image (`localhost/nim-to-autolisp:dev`) automatically, which takes a few minutes.
+
+| Command | Description |
+|---|---|
+| `./dev image` | Build (or rebuild) the toolchain container image |
+| `./dev test` | Run `nimble --accept test`, which runs every test in `tests/*.nim` |
+| `./dev build` | Run `nimble --accept build`, which compiles the library and examples |
+| `./dev example <name>` | Compile and run `examples/<name>.nim`, producing `out/<name>.lsp` |
+| `./dev examples` | Compile and run every `examples/*.nim`, writing the `.lsp` files to `out/` |
+| `./dev check FILE...` | Build `tools/lspcheck.nim` and check that the given `.lsp` files are readable by AutoCAD (reads standard input when no file is given) |
+| `./dev shell` | Open an interactive bash shell in the container |
+| `./dev exec <cmd...>` | Run any command in the container |
+| `./dev help` | Show the help message |
+
+## First run
+
+<Tabs>
+<Tab label="1. Run the tests">
+
+```sh
+./dev test
+```
+
+`tests/tsexp.nim`, `trender.nim`, `tgeom.nim`, `tdxf.nim`, `tentities.nim`, `tprogram.nim` and `tsexpcheck.nim` are compiled and run in turn.
+
+</Tab>
+<Tab label="2. Generate .lsp from the examples">
+
+```sh
+./dev examples
+```
+
+`bin/hello_line` and `bin/floor_plan` are built and run, writing these files:
+
+- `out/hello_line.lsp`
+- `out/floor_plan.lsp`
+
+To run one example, name it: `./dev example hello_line`.
+
+</Tab>
+<Tab label="3. Check the generated .lsp">
+
+```sh
+./dev check out/*.lsp
+```
+
+When everything is fine, it prints the following and exits with code `0`.
+
+```text
+out/floor_plan.lsp: well formed
+out/hello_line.lsp: well formed
+```
+
+</Tab>
+</Tabs>
+
+:::tip Exit codes of `./dev check`
+`./dev check` exits with **code `1`** when an input `.lsp` has a syntax error, and with **code `2`** when `tools/lspcheck.nim` itself fails to build. File paths must be inside the repository, because they are passed to the container as paths relative to `/work`. To check a file outside the repository, pipe it to standard input.
+
+```sh
+cat /path/to/external.lsp | ./dev check
+```
+:::
+
+## Loading into AutoCAD
+
+To load the generated `out/*.lsp` in AutoCAD:
+
+1. Run the `APPLOAD` command in AutoCAD and select the `.lsp` file, or type `(load "floor_plan.lsp")` (or a full path) on the command line.
+2. Once it has loaded, type the command name you defined (such as `HELLO` or `FLOORPLAN`) at the command prompt and press Enter. The layers and shapes are drawn.

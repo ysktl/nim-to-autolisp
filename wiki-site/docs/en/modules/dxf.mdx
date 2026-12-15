@@ -1,0 +1,95 @@
+# `src/autolisp/dxf.nim` — DXF group codes and pairs
+
+`src/autolisp/dxf.nim` provides named constants for DXF group codes, the typed value representation `DxfValue`, the group-code/value pair `DxfPair`, and their conversion to `LispNode` association lists (alists).
+
+Depends on: [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`geom.nim`](/modules/geom)
+
+## DXF group code constants
+
+To prevent typos in magic numbers, common DXF codes are defined as constants.
+
+| Constant | Code | Use |
+|---|---|---|
+| `gcType*` | `0` | Entity type (`"LINE"`, `"CIRCLE"`, ...) |
+| `gcText*` | `1` | `TEXT` / `MTEXT` string |
+| `gcName*` | `2` | Block name (`INSERT`), layer name (`LAYER`) |
+| `gcLinetype*` | `6` | Linetype name |
+| `gcStyle*` | `7` | Text style name |
+| `gcLayer*` | `8` | Layer name |
+| `gcPoint*` | `10` | Primary point (start, center, insertion point, vertex) |
+| `gcPoint2*` | `11` | Secondary point (such as the end of a `LINE`) |
+| `gcRadius*` | `40` | Circle or arc radius |
+| `gcTextHeight*` | `40` | Text height (`TEXT` / `MTEXT`) |
+| `gcScaleX*` | `41` | X scale (`INSERT`) |
+| `gcTextWidth*` | `41` | `MTEXT` reference rectangle width |
+| `gcScaleY*` | `42` | Y scale (`INSERT`) |
+| `gcScaleZ*` | `43` | Z scale (`INSERT`) |
+| `gcRotation*` | `50` | Rotation (radians in `entmake`) |
+| `gcStartAngle*` | `50` | Arc start angle (radians) |
+| `gcEndAngle*` | `51` | Arc end angle (radians) |
+| `gcColor*` | `62` | ACI color number |
+| `gcFlags*` | `70` | `LWPOLYLINE` closed flag, `LAYER` flags |
+| `gcAttachment*` | `71` | `MTEXT` attachment point |
+| `gcVertexCount*` | `90` | Vertex count (`LWPOLYLINE`) |
+| `gcSubclass*` | `100` | Subclass data marker (such as `"AcDbEntity"`) |
+| `gcLineweight*` | `370` | Lineweight |
+
+### Special ACI color constants
+
+- `aciByBlock* = 0`: follow the block's color (ByBlock)
+- `aciByLayer* = 256`: follow the layer's color (ByLayer)
+
+## `DxfValue*` and `DxfPair*`
+
+```nim
+type
+  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3
+  DxfValue* = object
+    case kind*: DxfValueKind
+    of dvInt:    intVal*: int
+    of dvReal:   realVal*: float
+    of dvStr:    strVal*: string
+    of dvPoint2: p2*: Point2d
+    of dvPoint3: p3*: Point3d
+  DxfPair* = object
+    code*: int
+    value*: DxfValue
+```
+
+### `dxfValue*` overloads and the non-finite check
+
+`dxfValue` accepts the following types. For floats, the internal `finite` function rejects `NaN`, `Inf` and `-Inf` at the boundary by raising `AutoLispError`.
+
+- `dxfValue*(i: int): DxfValue`
+- `dxfValue*(f: float): DxfValue`
+- `dxfValue*(r: Radians): DxfValue` — stores the `Radians` as `float(r)`
+- `dxfValue*(s: string): DxfValue`
+- `dxfValue*(p: Point2d): DxfValue`
+- `dxfValue*(p: Point3d): DxfValue`
+
+:::warning `Degrees` does not compile
+`dxfValue` has no overload for `Degrees`, so passing degrees directly, as in `pair(gcStartAngle, deg(90.0))`, stops at the Nim compiler.
+:::
+
+### The `pair*` template
+
+```nim
+template pair*(groupCode: int, v: untyped): DxfPair
+```
+
+You can write `pair(gcLayer, "WALLS")`; the argument `v` goes through `dxfValue(v)` automatically.
+
+## Converting to S-expressions with `toLisp*`
+
+```nim
+proc toLisp*(p: DxfPair): LispNode
+proc toLisp*(pairs: openArray[DxfPair]): LispNode
+```
+
+In AutoLISP DXF association lists, scalar values and point values use different shapes. `toLisp` emits each one correctly.
+
+- **Scalars** (`dvInt`, `dvReal`, `dvStr`): a dotted pair **`(code . value)`**. For example `(40 . 5.0)`, `(0 . "LINE")`
+  - An integer outside 32 bits raises `AutoLispError` here, through `num()`.
+- **2D points** (`dvPoint2`): a flat three-item list **`(code x y)`**. For example `(10 1.0 2.0)`
+- **3D points** (`dvPoint3`): a flat four-item list **`(code x y z)`**. For example `(10 1.0 2.0 0.0)`
+- **`seq[DxfPair]` / `openArray[DxfPair]`**: an **unquoted** association list of those items, `((0 . "LINE") ...)` (the caller adds `quote(...)`, as `entmake` in [`entities.nim`](/modules/entities) does).

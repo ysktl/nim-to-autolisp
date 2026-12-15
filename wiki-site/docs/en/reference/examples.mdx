@@ -1,0 +1,35 @@
+# Example programs (`examples/*.nim`)
+
+The `examples/` directory holds two example programs that show practical `.lsp` generation. `./dev examples` writes both to `out/`.
+
+## `examples/hello_line.nim`
+
+`examples/hello_line.nim` (18 lines) is the smallest practical example. `./dev example hello_line` writes `out/hello_line.lsp`.
+
+### What it does
+
+1. Adds a statement that safely creates the layer `HELLO` (ACI color `3`, green) with `ensureLayer(newLayer(...))`
+2. Draws a line from `(0, 0, 0)` to `(100, 50, 0)` with `newLine`
+3. Draws a circle centered at `(100, 50, 0)` with radius `25.0` with `newCircle`
+4. Places `"こんにちは AutoCAD"` (a UTF-8 Japanese string) at height `8.0` with `newText`
+5. Turns it into a command with `body.asCommand("HELLO")`, adds a leading comment, and writes `out/hello_line.lsp`
+
+## `examples/floor_plan.nim`
+
+`examples/floor_plan.nim` (100 lines) is a full example that generates `FLOORPLAN`, a command drawing a parametric rectangular room plan from real dimensions in millimeters. `./dev example floor_plan` writes `out/floor_plan.lsp`.
+
+### Design points
+
+- **Parametric constants and compile-time `static:` checks**:
+  dimensions such as `outerWidth = 6000.0`, `outerDepth = 4500.0`, `wallThickness = 200.0`, `doorFromWest = 1200.0` and `doorWidth = 900.0` are defined as constants at the top, and `doAssert` in a `static:` block guarantees **at compile time** that the door opening does not collide with the walls.
+- **Four layers**:
+  - `A-WALL` (color `7`): the outer and inner walls, with the door opening cut out of the south wall, drawn in one stroke as a closed 12-vertex `LWPOLYLINE` (`closed = true`)
+  - `A-DOOR` (color `3`): the door leaf opened 90 degrees against the west jamb (`newLine`), and its swing arc (`newArc(..., rad(0.0), toRadians(deg(90.0)))`)
+  - `A-DIM` (color `2`): dimension lines and text for the south side (width `6000`) and the east side (depth `4500`, rotated `toRadians(deg(90.0))` to read vertically)
+  - `A-ROOM` (color `4`): computes the inner floor area (`(outerWidth - 2*wallThickness) * (outerDepth - 2*wallThickness) / 1.0e6` = `23.0㎡`) and places a centered `"居室 23.0㎡"` label
+- **Handling Unicode text width**:
+  the centering calculation `centeredAt` uses `text.runeLen`, so positions are based on character count, not byte count, even for multibyte Japanese text.
+
+:::tip Structure of the generated `.lsp`
+`out/floor_plan.lsp` (89 lines) has four `ensureLayer` forms, followed by an `LWPOLYLINE` (code `100` twice, `90` set to `12`, `70` set to `1`, and twelve 2D vertices `10`), and ends with `(princ)`, completing the command `c:FLOORPLAN`.
+:::

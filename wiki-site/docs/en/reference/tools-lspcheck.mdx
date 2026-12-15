@@ -1,0 +1,36 @@
+# `tools/lspcheck.nim` — `.lsp` syntax checker CLI
+
+`tools/lspcheck.nim` is the command-line tool behind `./dev check`. It uses `checkSexps` from [`autolisp/sexpcheck`](/modules/sexpcheck) to check that the given `.lsp` files (or standard input) can be read by the AutoLISP reader.
+
+## Behavior
+
+```text
+lspcheck [FILE...]
+```
+
+- **With arguments**: reads and checks each file in turn with `checkSexps`.
+- **Without arguments**: checks standard input (`stdin.readAll()`) under the name `"<stdin>"`.
+
+### Output format
+
+When there is no problem, it prints this to standard output:
+
+```text
+out/hello_line.lsp: well formed
+```
+
+When it finds an error, it computes the line number (`lineNo`), column (`col + 1`) and the text of that line from the byte offset `p.offset`, and prints them to standard error with a caret (`^`) marking the position.
+
+```text
+sample.lsp:3:12: seBadAtom: unreadable number "10." (at offset 34)
+  (setq x 10.)
+             ^
+```
+
+### Exit codes
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Every input is well formed |
+| `1` | At least one input has a syntax error, or a file could not be read (`IOError`) |
+| `2` | `tools/lspcheck.nim` itself failed to compile when running `./dev check` (handled by the `dev` script) |

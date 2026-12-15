@@ -1,0 +1,17 @@
+[
+  {
+    "text": "Guide",
+    "link": "/guide/introduction",
+    "activeMatch": "/guide/"
+  },
+  {
+    "text": "Modules",
+    "link": "/modules/overview",
+    "activeMatch": "/modules/"
+  },
+  {
+    "text": "Tools, Examples & Tests",
+    "link": "/reference/overview",
+    "activeMatch": "/reference/"
+  }
+]

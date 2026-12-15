@@ -1,0 +1,70 @@
+# `src/autolisp/sexp.nim` — S-expression AST and smart constructors
+
+`src/autolisp/sexp.nim` defines `LispNode`, the one AST node type every AutoLISP program is built from, and the smart constructors that check arity and lexical validity at construction time.
+
+Depends on: `std/strutils`, [`errors.nim`](/modules/errors)
+
+## Core data type
+
+```nim
+type
+  LispKind* = enum
+    lkNil, lkT, lkInt, lkReal, lkStr, lkSym, lkList, lkDotted, lkQuote,
+    lkComment, lkRaw
+
+  LispNode* = ref LispNodeObj
+  LispNodeObj* = object
+    case kind*: LispKind
+    of lkInt:      intVal*: int32
+    of lkReal:     realVal*: float
+    of lkStr:      strVal*: string
+    of lkSym:      symName*: string
+    of lkList:     items*: seq[LispNode]
+    of lkDotted:   car*, cdr*: LispNode
+    of lkQuote:    quoted*: LispNode
+    of lkComment:  text*: string
+    of lkRaw:      raw*: string
+    of lkNil, lkT: discard
+```
+
+### Why `lkNil` and `lkList` (the empty list) are separate
+
+At run time, AutoLISP sometimes treats the empty list `()` and the false value `nil` alike, but in source syntax, such as the parameter list of a zero-argument `(defun f () ...)`, `()` and `nil` must not be confused. So `lkNil` is its own variant: `nilNode()` always emits `nil`, and `lst()` always emits `()`.
+
+## Constructors for literals and symbols
+
+| API | Kind returned | Validation and notes |
+|---|---|---|
+| `nilNode*(): LispNode` | `lkNil` | Makes AutoLISP `nil` |
+| `tNode*(): LispNode` | `lkT` | Makes AutoLISP `t` |
+| `num*(i: int): LispNode` | `lkInt` | `AutoLispError` outside `int32.low .. int32.high` (`-2147483648 .. 2147483647`), so AutoLISP never silently reads an out-of-range integer as a real |
+| `real*(f: float): LispNode` | `lkReal` | `AutoLispError` for `NaN`, `Inf`, `-Inf` (only finite values, including `-0.0`, are allowed) |
+| `str*(s: string): LispNode` | `lkStr` | Makes a string literal (escaping happens in [`render.nim`](/modules/render)) |
+| `sym*(name: string): LispNode` | `lkSym` | `AutoLispError` when `isValidSymbol(name)` is `false` |
+| `comment*(text: string): LispNode` | `lkComment` | Makes a comment node (multi-line text is fine) |
+| `raw*(s: string): LispNode` | `lkRaw` | Escape hatch that emits raw text as is, unchecked |
+
+## Symbol validation and comparison helpers
+
+### `isValidSymbol*(name: string): bool`
+
+Decides whether AutoLISP can read a string as a symbol. Returns `false` when any of these holds:
+
+- The string is empty (`""`)
+- The first character is a digit (`0`–`9`). The AutoLISP built-ins **`"1+"`** and **`"1-"`** are allowed as legitimate exceptions
+- It contains a control character or whitespace at or below ASCII `0x20` (space), or `'\x7f'` (DEL)
+- It contains any of the forbidden characters `symbolForbidden = {'(', ')', '\'', '"', ';', '.'}`
+
+### `symEq*(a, b: string): bool` / `isSym*(n: LispNode, name: string): bool`
+
+The AutoLISP reader upper-cases symbol names, so symbols compare ignoring ASCII case (`cmpIgnoreCase(a, b) == 0`). `isSym` returns `true` when `n` is non-`nil`, is an `lkSym`, and `symEq(n.symName, name)` holds.
+
+## Constructors for compound nodes
+
+The internal helper `requireNode` **raises `AutoLispError` as soon as a Nim `nil` reference slips into an element or subexpression**, which prevents a crash later during rendering.
+
+- `lstFrom*(items: openArray[LispNode]): LispNode`: builds a list `(a b ...)` from an `openArray` / `seq`. With no items, it is the empty list `()`.
+- `lst*(items: varargs[LispNode]): LispNode`: the varargs version (calls `lstFrom` internally).
+- `dotted*(car, cdr: LispNode): LispNode`: builds a dotted pair `(car . cdr)`. `AutoLispError` when `car` or `cdr` is a `nil` reference or an `lkComment`.
+- `quote*(n: LispNode): LispNode`: builds a quoted expression `'n`. `AutoLispError` when `n` is a `nil` reference or an `lkComment`.
+- `call*(fn: string, args: varargs[LispNode]): LispNode`: builds a function-call list `(fn arg ...)`. `fn` is validated with `sym(fn)`, and every argument is checked for `nil`.

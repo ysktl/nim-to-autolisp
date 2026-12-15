@@ -1,0 +1,57 @@
+# `src/autolisp/program.nim` — Building programs and writing files
+
+`src/autolisp/program.nim` provides the `Program` type, which collects top-level S-expressions and drawing statements, conversion to a command definition (`defun c:...`), and writing to a `.lsp` file.
+
+Depends on: `std/os`, [`errors.nim`](/modules/errors), [`sexp.nim`](/modules/sexp), [`render.nim`](/modules/render), [`forms.nim`](/modules/forms), [`entities.nim`](/modules/entities)
+
+## The `Program*` type
+
+```nim
+type Program* = object
+  stmts*: seq[LispNode]
+```
+
+A simple object holding only `stmts`, the sequence of top-level forms. The typical pattern uses two `Program`s:
+
+1. A `var body: Program` for the command body, collecting work and entities with `add` / `draw`
+2. A `var file: Program` for the output file, to which you add `comment(...)` and `body.asCommand("MYCMD")`, then write it with `writeLspFile`
+
+## Procedures
+
+| Procedure | Description |
+|---|---|
+| `add*(p: var Program, n: LispNode)` | Appends any `LispNode`. `AutoLispError` when `n.isNil` |
+| `draw*(p: var Program, e: Entity)` | Builds `entmake(e)` and `p.add`s it (takes any `Entity`) |
+| `asCommand*(p: Program, name: string, locals: openArray[string] = []): LispNode` | Returns a command definition of the form `(defun c:<name> (/ <locals...>) <p.stmts...> (princ))`. `name` is validated with `sym()` as `"c:" & name`, so a command name with whitespace or forbidden characters raises `AutoLispError`. `(princ)` is appended automatically so the command exits quietly |
+| `render*(p: Program, style = rsPretty): string` | Calls `renderForms(p.stmts, style)` to produce `.lsp` text |
+| `writeLspFile*(p: Program, path: string)` | Writes the result of `render(p)` (`rsPretty`) to `path` as UTF-8 (no BOM). Creates the parent directory with `createDir` if it does not exist |
+
+## Example
+
+```nim
+var body: Program
+body.add ensureLayer(newLayer("A-WALL", color = 7))
+body.draw newPoint(pt(0.0, 0.0, 0.0), onLayer("A-WALL"))
+
+var file: Program
+file.add comment("Generated script")
+file.add body.asCommand("MARK", locals = ["pt1"])
+file.writeLspFile("out/mark.lsp")
+```
+
+Output:
+
+```lisp
+; Generated script
+(defun c:MARK (/ pt1)
+  (if (not (tblsearch "LAYER" "A-WALL"))
+    (entmake '((0 . "LAYER")
+               (100 . "AcDbSymbolTableRecord")
+               (100 . "AcDbLayerTableRecord")
+               (2 . "A-WALL")
+               (70 . 0)
+               (62 . 7)
+               (6 . "Continuous"))))
+  (entmake '((0 . "POINT") (8 . "A-WALL") (10 0.0 0.0 0.0)))
+  (princ))
+```
