@@ -53,6 +53,10 @@ jobs:
             "./bin/$n"
           done
 
+      # The JSON spec entry point must produce the same bytes as the Nim API.
+      - name: Build example specs and compare with the Nim examples
+        run: scripts/check-spec-parity.sh
+
       # ./dev check out/*.lsp — exit 2 when lspcheck itself will not build, so a
       # broken tool never reads as "this .lsp is malformed", which is exit 1.
       - name: Check that AutoCAD can read the generated .lsp

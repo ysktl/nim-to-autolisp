@@ -7,7 +7,9 @@
 #   ./dev test             run the test suite
 #   ./dev build            compile the library and the examples
 #   ./dev example <name>   run examples/<name>.nim, writing to out/
-#   ./dev examples         run every example in examples/
+#   ./dev examples         run every example in examples/, then build every
+#                          examples/*.json and check it matches its .nim twin
+#   ./dev cli <args...>    run autolispc (validate | build | schema)
 #   ./dev check FILE...    check that AutoCAD can read each .lsp (no files: stdin)
 #   ./dev shell            interactive shell in the container
 #   ./dev exec <cmd...>    run an arbitrary command in the container
@@ -57,7 +59,12 @@ case "$cmd" in
         echo "=== $n"
         nim c --hints:off --path:src --out:"bin/$n" "$f"
         "./bin/$n"
-      done' ;;
+      done
+      scripts/check-spec-parity.sh' ;;
+  cli)
+    in_container sh -c 'mkdir -p bin
+      nim c --hints:off --warnings:on --path:src --out:bin/autolispc src/autolispc.nim >&2 || exit 2
+      exec ./bin/autolispc "$@"' sh "$@" ;;
   check)
     # Host paths must reach the container as repo-relative paths (it sees the
     # repo at /work), so rebase each one onto $REPO.
@@ -74,6 +81,6 @@ case "$cmd" in
       exec ./bin/lspcheck "$@"' sh "${args[@]}" ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
-  help|-h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)       die "unknown command: $cmd (try ./dev help)" ;;
 esac

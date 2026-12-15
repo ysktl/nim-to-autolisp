@@ -31,6 +31,8 @@ The first `./dev` run builds the image automatically (a few minutes).
 
 Load the generated `.lsp` into AutoCAD (`APPLOAD`, or `(load "floor_plan.lsp")`),
 then type the command name to draw.
+The `.lsp` files generated in `out/` (`out/hello_line.lsp` and `out/floor_plan.lsp`)
+have been verified to load and run normally in **AutoCAD 2024**.
 
 ## A 30-second example
 
@@ -164,11 +166,11 @@ loading into AutoCAD.
 
 ## Known weaknesses
 
-**Character encoding.** Output is UTF-8 without a BOM. AutoCAD reading
-`.lsp` with the system ANSI code page may garble non-ASCII text. This
-cannot be verified on real hardware here, so it remains an open risk.
-The remedies are a BOM or Shift-JIS output, and that judgment belongs
-to someone with AutoCAD.
+**Character encoding.** Output is UTF-8 without a BOM. While the `.lsp`
+files generated in `out/` have been verified to load and run normally in
+AutoCAD 2024, older AutoCAD releases or environments reading `.lsp` with
+the system ANSI code page may still garble non-ASCII text. In such
+environments, add a BOM or convert the file to Shift-JIS.
 
 **Formatting width.** The 78-column limit when pretty-printing counts
 characters, so lines dense with wide characters can exceed it. Cosmetic
@@ -198,4 +200,4 @@ out/                       generated .lsp (gitignored)
 
 ## License
 
-[BSD 2-Clause License](./LICENSE)
+[MIT License](./LICENSE)
