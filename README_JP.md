@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+ドキュメント: <https://ysktl.github.io/nim-to-autolisp/>
+
 AutoLISP のプログラムを Nim の型付き AST として組み立て、`.lsp` ソースを出力します。
 図面作成の自動化を、括弧を手で数える代わりに、コンパイラのある言語で書くためのライブラリです。
 
