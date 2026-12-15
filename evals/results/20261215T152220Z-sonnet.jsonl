@@ -1,0 +1,6 @@
+{"task": "01-base-plate", "model": "sonnet", "passed": true, "graded": true, "score": "6/6", "corrections": 0}
+{"task": "02-washer", "model": "sonnet", "passed": true, "graded": true, "score": "5/5", "corrections": 0}
+{"task": "03-flange", "model": "sonnet", "passed": true, "graded": true, "score": "4/4", "corrections": 0}
+{"task": "04-l-bracket", "model": "sonnet", "passed": true, "graded": true, "score": "2/2", "corrections": 0}
+{"task": "05-stepped-shaft", "model": "sonnet", "passed": true, "graded": true, "score": "5/5", "corrections": 0}
+{"summary": true, "model": "sonnet", "passed": 5, "total": 5}

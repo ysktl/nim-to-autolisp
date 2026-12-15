@@ -85,6 +85,20 @@ the south wall, adds the door swing, dimensions and text, and puts room
 names on four separate layers. Change one constant at the top and the
 drawing changes.
 
+## Drawing from a JSON spec (for AI agents)
+
+You can get a `.lsp` and an SVG preview from a JSON drawing spec without writing Nim.
+
+```sh
+./dev cli validate examples/hello_line.json                  # every problem, with path, code and hint
+./dev cli preview examples/hello_line.json -o out/hello.svg  # check it without AutoCAD
+./dev cli build examples/hello_line.json -o out/hello.lsp
+```
+
+- How to write a spec: [docs/agents/drawing-spec.md](./docs/agents/drawing-spec.md); JSON Schema: [schema/drawing-spec.schema.json](./schema/drawing-spec.schema.json)
+- MCP server for Claude Code and other agents: [docs/mcp.md](./docs/mcp.md) (Japanese)
+- Task drawings that measure an agent's pass rate: [evals/README.md](./evals/README.md) (Japanese)
+
 ## Angles are always either Degrees or Radians
 
 This is where mistakes are most common, and it is the one unit the

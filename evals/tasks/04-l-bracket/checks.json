@@ -1,0 +1,5 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "L 形の閉じた外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true,
+   "vertices": [[0, 0], [60, 0], [60, 6], [6, 6], [6, 40], [0, 40]]},
+  {"id": "arc", "what": "R6 の円弧が (12, 12) を中心に CENTER にある", "type": "ARC", "layer": "CENTER",
+   "radius": 6, "centers": [[12, 12]]}]}

@@ -1,0 +1,7 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 120", "type": "CIRCLE", "layer": "OUTLINE", "radius": 60, "centers": [[0, 0]]},
+  {"id": "bore", "what": "穴径 50", "type": "CIRCLE", "layer": "OUTLINE", "radius": 25, "centers": [[0, 0]]},
+  {"id": "pcd", "what": "ピッチ円 φ90 が CENTER にある", "type": "CIRCLE", "layer": "CENTER", "radius": 45, "centers": [[0, 0]]},
+  {"id": "bolt-holes", "what": "φ11 の穴 6 個が 60° おきに 0° から", "type": "CIRCLE", "layer": "OUTLINE",
+   "radius": 5.5, "count": 6, "centers": [[45, 0], [22.5, 38.9711], [-22.5, 38.9711], [-45, 0],
+                                          [-22.5, -38.9711], [22.5, -38.9711]]}]}
