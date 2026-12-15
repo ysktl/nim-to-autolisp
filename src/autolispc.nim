@@ -2,6 +2,7 @@
 ##
 ##   autolispc validate SPEC          report problems as JSON; exit 1 if any error
 ##   autolispc build SPEC [-o OUT]    write the .lsp to OUT (or stdout)
+##   autolispc preview SPEC [-o OUT]  write an SVG preview to OUT (or stdout)
 ##   autolispc schema                 print the spec's JSON Schema
 ##
 ## SPEC is a path, or - for stdin. Reports go to stdout as
@@ -9,11 +10,12 @@
 ## 1 the spec has errors, 2 usage or I/O error.
 
 import std/[json, os]
-import autolisp/[diagnostics, program, spec]
+import autolisp/[diagnostics, program, spec, preview]
 
 const usage = """usage:
   autolispc validate SPEC
   autolispc build SPEC [-o OUT]
+  autolispc preview SPEC [-o OUT]
   autolispc schema
 SPEC is a JSON file, or - for stdin."""
 
@@ -32,7 +34,7 @@ proc main(): int =
   case args[0]
   of "schema":
     echo pretty(specSchema())
-  of "validate", "build":
+  of "validate", "build", "preview":
     if args.len < 2: return die(usage)
     var output = ""
     var i = 2
@@ -52,11 +54,14 @@ proc main(): int =
       echo pretty(report(diags))
       return (if diags.hasErrors: 1 else: 0)
     let p = buildSpec(spec)
+    let text = if args[0] == "preview": previewSvg(p) else: render(p)
     if output.len == 0:
-      stdout.write render(p)
+      stdout.write text
     else:
       try:
-        p.writeLspFile(output)
+        let dir = parentDir(output)
+        if dir.len > 0: createDir(dir)
+        writeFile(output, text)
       except IOError, OSError:
         return die("cannot write " & output)
       var r = report(diags)

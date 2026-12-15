@@ -7,7 +7,7 @@ Dec 15, 2026 · @ysktl
 | マイルストーン | 状態 |
 | --- | --- |
 | 0.2 仕様と CLI | 通過条件を満たした（2026-12-15）。`examples/hello_line.json` と `examples/floor_plan.json` が Nim 版とバイト単位で同じ .lsp になり、CI（`scripts/check-spec-parity.sh`）で毎回確かめる。設計は `docs/design/0002-drawing-spec.md` |
-| 0.3 検証とプレビュー | 一部先行。構造化エラーは全件まとめて返す形で実装済み（`path` `code` `message` `hint`）。壊した仕様のテストは 25 件（`tests/tspec.nim`、目標 30 件）。SVG 出力は未着手 |
+| 0.3 検証とプレビュー | 通過条件のうち自動で確かめられる分を満たした（2026-12-16）。壊した仕様 30 件で、すべて正しい場所（`path`）と種類（`code`）のエラーが返る（`tests/tspec.nim`）。SVG プレビューは `autolispc preview` と `previewSvg`（`src/autolisp/preview.nim`）。文字コードの実機確認は AutoCAD 2024 で済み。2018 での確認は 1.0 の条件として残す |
 | 0.4 以降 | 未着手 |
 
 - 2026-12-16: エラーメッセージは 1.0.0 まで英語のままとし、1.0.0 以降のリファクタリングで扱う。`LICENSE` を MIT に変更済み。`out/` の .lsp は AutoCAD 2024 で読み込み・実行と日本語表示を確認済み。
