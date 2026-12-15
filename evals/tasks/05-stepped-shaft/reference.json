@@ -1,0 +1,10 @@
+{"specVersion": 1, "command": "SHAFT",
+ "layers": [{"name": "OUTLINE", "color": 7}, {"name": "CENTER", "color": 1}],
+ "entities": [
+  {"type": "polyline", "layer": "OUTLINE", "closed": true,
+   "vertices": [[0, -10], [30, -10], [30, -15], [80, -15], [80, -10], [110, -10],
+                [110, 10], [80, 10], [80, 15], [30, 15], [30, 10], [0, 10]]},
+  {"type": "line", "layer": "OUTLINE", "from": [30, -10], "to": [30, 10]},
+  {"type": "line", "layer": "OUTLINE", "from": [80, -10], "to": [80, 10]},
+  {"type": "line", "layer": "CENTER", "from": [-3, 0], "to": [113, 0]},
+  {"type": "text", "layer": "OUTLINE", "text": "S45C", "at": [45, 20], "height": 3.5}]}

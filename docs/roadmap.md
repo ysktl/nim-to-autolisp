@@ -8,7 +8,8 @@ Dec 15, 2026 · @ysktl
 | --- | --- |
 | 0.2 仕様と CLI | 通過条件を満たした（2026-12-15）。`examples/hello_line.json` と `examples/floor_plan.json` が Nim 版とバイト単位で同じ .lsp になり、CI（`scripts/check-spec-parity.sh`）で毎回確かめる。設計は `docs/design/0002-drawing-spec.md` |
 | 0.3 検証とプレビュー | 通過条件のうち自動で確かめられる分を満たした（2026-12-16）。壊した仕様 30 件で、すべて正しい場所（`path`）と種類（`code`）のエラーが返る（`tests/tspec.nim`）。SVG プレビューは `autolispc preview` と `previewSvg`（`src/autolisp/preview.nim`）。文字コードの実機確認は AutoCAD 2024 で済み。2018 での確認は 1.0 の条件として残す |
-| 0.4 以降 | 未着手 |
+| 0.4 MCP と評価セット | 通過条件を満たした（2026-12-16）。`autolispc mcp`（`docs/mcp.md`）、仕様の書き方の説明書（`docs/agents/drawing-spec.md`、MCP の `describe_schema` が同じ文書を返す）、課題 5 枚と採点（`evals/`、`autolispc grade`）、記録用の `scripts/run-evals.sh`。初回は sonnet で 5/5 合格、修正 0 回（`evals/results/20261215T152220Z-sonnet.jsonl`）。今の課題は図形だけで描ける易しいものなので、0.5 以降で JIS の約束を判定に入れて難しくする |
+| 0.5 以降 | 未着手 |
 
 - 2026-12-16: エラーメッセージは 1.0.0 まで英語のままとし、1.0.0 以降のリファクタリングで扱う。`LICENSE` を MIT に変更済み。`out/` の .lsp は AutoCAD 2024 で読み込み・実行と日本語表示を確認済み。
 

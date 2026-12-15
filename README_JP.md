@@ -83,6 +83,20 @@ file.writeLspFile("out/hello_line.lsp")
 寸法線と文字、室名を 4 つのレイヤに分けます。
 先頭の定数をひとつ変えれば図面が変わります。
 
+## JSON の図面仕様から描く（AI エージェント向け）
+
+Nim を書かずに、JSON の図面仕様から .lsp と SVG プレビューを出せます。
+
+```sh
+./dev cli validate examples/hello_line.json                  # 問題を全件、path・code・hint つきで返す
+./dev cli preview examples/hello_line.json -o out/hello.svg  # AutoCAD なしで確かめる
+./dev cli build examples/hello_line.json -o out/hello.lsp
+```
+
+- 仕様の書き方: [docs/agents/drawing-spec.md](./docs/agents/drawing-spec.md)、JSON Schema: [schema/drawing-spec.schema.json](./schema/drawing-spec.schema.json)
+- Claude Code などから使う MCP サーバー: [docs/mcp.md](./docs/mcp.md)
+- AI の合格率を測る課題図面: [evals/README.md](./evals/README.md)
+
 ## 角度は必ず degrees か radians のどちらかの型になります
 
 ここが一番間違えやすいところで、唯一コンパイラに守らせている単位です。

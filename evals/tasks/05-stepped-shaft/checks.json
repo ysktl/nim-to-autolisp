@@ -1,0 +1,8 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "段付き軸の閉じた外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true,
+   "vertices": [[0, -10], [30, -10], [30, -15], [80, -15], [80, -10], [110, -10],
+                [110, 10], [80, 10], [80, 15], [30, 15], [30, 10], [0, 10]]},
+  {"id": "step-left", "what": "x = 30 の段の線", "type": "LINE", "layer": "OUTLINE", "endpoints": [[30, -10], [30, 10]]},
+  {"id": "step-right", "what": "x = 80 の段の線", "type": "LINE", "layer": "OUTLINE", "endpoints": [[80, -10], [80, 10]]},
+  {"id": "axis", "what": "軸線が両端から 3 mm はみ出す", "type": "LINE", "layer": "CENTER", "endpoints": [[-3, 0], [113, 0]]},
+  {"id": "material", "what": "材質 S45C の文字", "type": "TEXT", "text_contains": "S45C"}]}

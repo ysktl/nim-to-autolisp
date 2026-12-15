@@ -1,0 +1,7 @@
+{"specVersion": 1, "command": "BRACKET",
+ "layers": [{"name": "OUTLINE", "color": 7}, {"name": "CENTER", "color": 1}],
+ "entities": [
+  {"type": "polyline", "layer": "OUTLINE", "closed": true,
+   "vertices": [[0, 0], [60, 0], [60, 6], [6, 6], [6, 40], [0, 40]]},
+  {"type": "arc", "layer": "CENTER", "center": [12, 12], "radius": 6,
+   "start": {"deg": 180}, "end": {"deg": 270}}]}

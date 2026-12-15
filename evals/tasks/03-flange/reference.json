@@ -1,0 +1,12 @@
+{"specVersion": 1, "command": "FLANGE",
+ "layers": [{"name": "OUTLINE", "color": 7}, {"name": "CENTER", "color": 1}],
+ "entities": [
+  {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 60},
+  {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 25},
+  {"type": "circle", "layer": "CENTER", "center": [0, 0], "radius": 45},
+  {"type": "circle", "layer": "OUTLINE", "center": [45, 0], "radius": 5.5},
+  {"type": "circle", "layer": "OUTLINE", "center": [22.5, 38.97114317], "radius": 5.5},
+  {"type": "circle", "layer": "OUTLINE", "center": [-22.5, 38.97114317], "radius": 5.5},
+  {"type": "circle", "layer": "OUTLINE", "center": [-45, 0], "radius": 5.5},
+  {"type": "circle", "layer": "OUTLINE", "center": [-22.5, -38.97114317], "radius": 5.5},
+  {"type": "circle", "layer": "OUTLINE", "center": [22.5, -38.97114317], "radius": 5.5}]}

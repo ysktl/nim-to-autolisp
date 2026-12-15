@@ -1,0 +1,6 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 20 の円が原点にある", "type": "CIRCLE", "layer": "OUTLINE", "radius": 10, "centers": [[0, 0]]},
+  {"id": "inner", "what": "内径 10.5 の円が原点にある", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5.25, "centers": [[0, 0]]},
+  {"id": "h-center", "what": "水平の中心線が長さ 24", "type": "LINE", "layer": "CENTER", "endpoints": [[-12, 0], [12, 0]]},
+  {"id": "v-center", "what": "垂直の中心線が長さ 24", "type": "LINE", "layer": "CENTER", "endpoints": [[0, -12], [0, 12]]},
+  {"id": "label", "what": "「M10 平座金」の文字がある", "type": "TEXT", "text_contains": "M10 平座金"}]}
