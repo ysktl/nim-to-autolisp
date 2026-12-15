@@ -1,0 +1,73 @@
+# Builds the Rspress wiki in wiki-site/ and publishes it to GitHub Pages at
+# https://ysktl.github.io/nim-to-autolisp/.
+#
+# Pull requests only build, so a dead link or anchor fails the PR; pushes to
+# main build and deploy. rspress.config.ts sets `base` to the repository name,
+# so renaming the repository means changing it there too.
+name: wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - wiki-site/**
+      - .github/workflows/wiki.yml
+  pull_request:
+    paths:
+      - wiki-site/**
+      - .github/workflows/wiki.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-${{ github.ref }}
+  # Never cancel a Pages deployment halfway; superseded PR builds can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: wiki-site
+
+jobs:
+  build:
+    name: rspress build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.26.0
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: wiki-site/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: wiki-site/doc_build
+
+  deploy:
+    name: deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
