@@ -82,13 +82,20 @@ const specs: array[EntityKind, EntitySpec] = [
   ekInsert:   EntitySpec(dxfName: "INSERT"),
   ekLayer:    EntitySpec(dxfName: "LAYER")]
 
-const nameForbidden = {'<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', ',', '`'}
+const nameForbidden* = {'<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', ',', '`'}
+
+proc isValidTableName*(name: string): bool =
+  ## A layer, linetype or block name AutoCAD accepts: not empty, no control
+  ## character, nothing from `nameForbidden`.
+  if name.len == 0: return false
+  for c in name:
+    if c in nameForbidden or c < ' ': return false
+  true
 
 proc checkName(what, name: string) =
   if name.len == 0: raiseAutoLisp(what & " name must not be empty")
-  for c in name:
-    if c in nameForbidden or c < ' ':
-      raiseAutoLisp(what & " name \"" & name & "\" contains a character AutoCAD rejects")
+  if not isValidTableName(name):
+    raiseAutoLisp(what & " name \"" & name & "\" contains a character AutoCAD rejects")
 
 proc checkProps(p: CommonProps) =
   if p.layer.len > 0: checkName("layer", p.layer)

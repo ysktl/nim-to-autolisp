@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nim-to-autolisp drawing spec",
+  "description": "A drawing an AutoCAD command makes. Validate with `autolispc validate`.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "specVersion": {
+      "const": 1
+    },
+    "command": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "description": "The AutoCAD command name, without the c: prefix."
+    },
+    "comment": {
+      "type": "string",
+      "description": "A comment written at the top of the .lsp."
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/line"
+          },
+          {
+            "$ref": "#/$defs/circle"
+          },
+          {
+            "$ref": "#/$defs/arc"
+          },
+          {
+            "$ref": "#/$defs/polyline"
+          },
+          {
+            "$ref": "#/$defs/text"
+          },
+          {
+            "$ref": "#/$defs/mtext"
+          },
+          {
+            "$ref": "#/$defs/point"
+          },
+          {
+            "$ref": "#/$defs/insert"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "specVersion",
+    "command",
+    "entities"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "point": {
+      "type": "object",
+      "description": "A POINT.",
+      "properties": {
+        "type": {
+          "const": "point"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Location."
+        }
+      },
+      "required": [
+        "type",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "point2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      },
+      "description": "[x, y] in drawing units."
+    },
+    "angle": {
+      "description": "An angle with its unit written out.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "deg": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "deg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rad": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "rad"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^<>/\\\\\":;?*|=,`\\u0000-\\u001f]+$",
+      "description": "A layer, linetype or block name."
+    },
+    "layer": {
+      "type": "object",
+      "description": "A layer the command creates if the drawing does not have it yet.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name",
+          "description": "Layer name."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255,
+          "description": "ACI colour of the layer.",
+          "default": 7
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype of the layer. It must already be loaded in the drawing.",
+          "default": "Continuous"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "description": "A LINE between two distinct points.",
+      "properties": {
+        "type": {
+          "const": "line"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "from": {
+          "$ref": "#/$defs/point",
+          "description": "Start point."
+        },
+        "to": {
+          "$ref": "#/$defs/point",
+          "description": "End point; must differ from `from`."
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "circle": {
+      "type": "object",
+      "description": "A CIRCLE.",
+      "properties": {
+        "type": {
+          "const": "circle"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Radius."
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "arc": {
+      "type": "object",
+      "description": "An ARC drawn counter-clockwise from `start` to `end`.",
+      "properties": {
+        "type": {
+          "const": "arc"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Radius."
+        },
+        "start": {
+          "$ref": "#/$defs/angle",
+          "description": "Start angle, measured from +X."
+        },
+        "end": {
+          "$ref": "#/$defs/angle",
+          "description": "End angle, measured from +X."
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "radius",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "polyline": {
+      "type": "object",
+      "description": "An LWPOLYLINE through 2D vertices.",
+      "properties": {
+        "type": {
+          "const": "polyline"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "vertices": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "At least two [x, y] vertices."
+        },
+        "closed": {
+          "type": "boolean",
+          "description": "Join the last vertex back to the first.",
+          "default": false
+        }
+      },
+      "required": [
+        "type",
+        "vertices"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "description": "A single-line TEXT; `at` is its left baseline point.",
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Insertion point."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Text height in drawing units."
+        },
+        "rotation": {
+          "$ref": "#/$defs/angle",
+          "description": "Rotation.",
+          "default": {
+            "deg": 0
+          }
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "at",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "mtext": {
+      "type": "object",
+      "description": "A multi-line MTEXT.",
+      "properties": {
+        "type": {
+          "const": "mtext"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text, with MTEXT formatting codes if needed."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Insertion point."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Text height in drawing units."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Wrapping width; 0 means no wrapping.",
+          "default": 0
+        },
+        "rotation": {
+          "$ref": "#/$defs/angle",
+          "description": "Rotation.",
+          "default": {
+            "deg": 0
+          }
+        },
+        "attachment": {
+          "enum": [
+            "top-left",
+            "top-center",
+            "top-right",
+            "middle-left",
+            "middle-center",
+            "middle-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ],
+          "description": "Which point of the text box `at` is.",
+          "default": "top-left"
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "at",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "insert": {
+      "type": "object",
+      "description": "An INSERT of a block already defined in the drawing.",
+      "properties": {
+        "type": {
+          "const": "insert"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\" or a layer declared in `layers`."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "block": {
+          "$ref": "#/$defs/name",
+          "description": "Block name."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Insertion point."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Uniform scale.",
+          "default": 1
+        },
+        "rotation": {
+          "$ref": "#/$defs/angle",
+          "description": "Rotation.",
+          "default": {
+            "deg": 0
+          }
+        }
+      },
+      "required": [
+        "type",
+        "block",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
