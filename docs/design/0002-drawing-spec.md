@@ -72,8 +72,23 @@ on a validated spec.
 ```
 autolispc validate SPEC          # JSON report; exit 1 if any error
 autolispc build SPEC [-o OUT]    # .lsp to OUT or stdout; report on failure
+autolispc preview SPEC [-o OUT]  # SVG preview to OUT or stdout
 autolispc schema                 # the JSON Schema
 ```
 
 `SPEC` may be `-` for stdin. Exit codes: 0 ok, 1 the spec has errors, 2 usage
 or I/O. In this repo: `./dev cli validate examples/hello_line.json`.
+
+## Preview
+
+`previewSvg(p: Program)` (`src/autolisp/preview.nim`) reads the
+`(entmake '(...))` forms back out of the finished program, so the preview
+shows exactly what the `.lsp` draws, and a Nim-built program previews the
+same way as a JSON one. Drawing units become SVG user units with +Y up
+(y is negated); strokes do not scale. ByLayer colour and linetype resolve
+through the LAYER records the program makes. ACI 7 draws black on the white
+sheet. Text width is estimated (0.6 × height per character) and drawn in a
+generic font; INSERT shows a cross, since block contents live in the drawing.
+Linetypes are drawn by name: HIDDEN/DASHED dashed, CENTER/DASHDOT dash-dot,
+PHANTOM dash-dot-dot. `scripts/check-spec-parity.sh` writes `out/<name>.svg`
+for every example spec.
