@@ -12,6 +12,8 @@ proc fieldSchema(f: FieldDesc): JsonNode =
   result = case f.kind
     of fkPoint: %*{"$ref": "#/$defs/point"}
     of fkPoints2: %*{"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/point2"}}
+    of fkLoops: %*{"type": "array", "minItems": 1, "items":
+                   {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/point2"}}}
     of fkNumber:
       case f.rule
       of nrAny: %*{"type": "number"}
@@ -56,10 +58,17 @@ proc specSchema*(): JsonNode =
              "description": "A layer, linetype or block name."}}
   defs["layer"] = fieldsSchema(layerDesc.fields, layerDesc.doc)
   defs["sheet"] = fieldsSchema(sheetDesc.fields, sheetDesc.doc)
-  var entityRefs = newJArray()
+  var entityRefs, blockEntityRefs = newJArray()
   for d in entityDescs:
     defs[d.typeName] = fieldsSchema(commonFields & d.fields, d.doc, typeTag = d.typeName)
     entityRefs.add %*{"$ref": "#/$defs/" & d.typeName}
+    if d.typeName in blockEntityTypes: blockEntityRefs.add %*{"$ref": "#/$defs/" & d.typeName}
+  var blockSchema = fieldsSchema(blockDesc.fields, blockDesc.doc)
+  blockSchema["properties"]["entities"] = %*{"type": "array", "minItems": 1,
+    "items": {"oneOf": blockEntityRefs},
+    "description": "What the block draws, in block coordinates."}
+  blockSchema["required"].add %"entities"
+  defs["block"] = blockSchema
   %*{
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "nim-to-autolisp drawing spec",
@@ -73,6 +82,7 @@ proc specSchema*(): JsonNode =
       "comment": {"type": "string", "description": "A comment written at the top of the .lsp."},
       "sheet": {"$ref": "#/$defs/sheet"},
       "layers": {"type": "array", "items": {"$ref": "#/$defs/layer"}},
+      "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}},
       "entities": {"type": "array", "items": {"oneOf": entityRefs}}},
     "required": ["specVersion", "command", "entities"],
     "additionalProperties": false,

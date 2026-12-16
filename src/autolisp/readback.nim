@@ -8,14 +8,23 @@ type
   Record* = seq[(int, LispNode)]     ## one entmake list: group code → value node
   Pt* = (float, float)
 
+proc entmakeList(n: LispNode): LispNode =
+  ## The quoted alist of `(entmake '(...))`, or of `(entmake (append '(...) ...))`,
+  ## whose evaluated tail (a DIMSTYLE's text style handle) is left out. Else nil.
+  if n.items.len != 2 or not isSym(n.items[0], "entmake"): return nil
+  var arg = n.items[1]
+  if arg.kind == lkList and arg.items.len >= 2 and isSym(arg.items[0], "append"):
+    arg = arg.items[1]
+  if arg.kind == lkQuote and arg.quoted.kind == lkList: arg.quoted else: nil
+
 proc collect(n: LispNode, acc: var seq[Record]) =
   if n.isNil: return
   case n.kind
   of lkList:
-    if n.items.len == 2 and isSym(n.items[0], "entmake") and n.items[1].kind == lkQuote and
-       n.items[1].quoted.kind == lkList:
+    let alist = entmakeList(n)
+    if not alist.isNil:
       var r: Record
-      for it in n.items[1].quoted.items:
+      for it in alist.items:
         if it.kind == lkDotted and it.car.kind == lkInt:
           r.add (int(it.car.intVal), it.cdr)
         elif it.kind == lkList and it.items.len > 0 and it.items[0].kind == lkInt:
@@ -27,8 +36,8 @@ proc collect(n: LispNode, acc: var seq[Record]) =
   else: discard
 
 proc records*(p: Program): seq[Record] =
-  ## Every quoted alist under an `entmake` call, in program order, LAYER
-  ## records included.
+  ## Every quoted alist under an `entmake` call, in program order: table
+  ## records and BLOCK ... ENDBLK included.
   for st in p.stmts: collect(st, result)
 
 proc get*(r: Record, code: int): LispNode =

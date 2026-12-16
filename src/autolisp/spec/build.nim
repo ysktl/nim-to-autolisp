@@ -1,6 +1,6 @@
 ## Turns a validated spec into a `Program`: an optional header comment, then
-## one `c:COMMAND` defun that ensures each layer and draws each entity in
-## order. An omitted field takes its default from the `model` tables. With a
+## one `c:COMMAND` defun that ensures each layer, defines each block and
+## draws each entity in order. An omitted field takes its default from the `model` tables. With a
 ## `sheet`, the JIS standards come first and the sheet is drawn before the
 ## entities.
 
@@ -29,11 +29,17 @@ proc attachment(name: string): MTextAttachment =
     if mtextAttachments[ord(a) - 1] == name: return a
   raiseAutoLisp("unknown mtext attachment " & name)
 
-proc drawEntity(body: var Program, n: JsonNode, defaultStyle: string) =
+type Defaults = object
+  ## What an omitted field means here: with a sheet, the JIS styles and scale.
+  textStyle, dimStyle: string
+  hatchScale: float
+
+proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
   let d = entityDescs[entityDesc(n["type"].str)]
   template f(name: string): JsonNode = field(n, d, name)
   let p = props(n)
-  let style = n{"style"}.getStr(defaultStyle)
+  let style = n{"style"}.getStr(defaults.textStyle)
+  let dimStyle = n{"dimstyle"}.getStr(defaults.dimStyle)
   case d.typeName
   of "line": body.draw newLine(point3(f"from"), point3(f"to"), p)
   of "circle": body.draw newCircle(point3(f"center"), f"radius".flt, p)
@@ -51,6 +57,27 @@ proc drawEntity(body: var Program, n: JsonNode, defaultStyle: string) =
   of "point": body.draw newPoint(point3(f"at"), p)
   of "insert":
     body.draw newInsert(f"block".str, point3(f"at"), f"scale".flt, angle(f"rotation"), p)
+  of "dim-linear":
+    let (a, b, at) = (point3(f"from"), point3(f"to"), point3(f"at"))
+    let text = n{"text"}.getStr
+    body.draw:
+      case f"direction".str
+      of "horizontal": newLinearDim(a, b, at, rad(0.0), text, dimStyle, p)
+      of "vertical": newLinearDim(a, b, at, toRadians(deg(90.0)), text, dimStyle, p)
+      else: newAlignedDim(a, b, at, text, dimStyle, p)
+  of "dim-diameter":
+    body.draw newDiameterDim(point3(f"center"), f"radius".flt, angle(f"angle"),
+                             n{"text"}.getStr, dimStyle, p)
+  of "dim-radius":
+    body.draw newRadiusDim(point3(f"center"), f"radius".flt, angle(f"angle"),
+                           n{"text"}.getStr, dimStyle, p)
+  of "hatch":
+    var loops: seq[seq[Point2d]]
+    for loop in f"boundaries":
+      var vs: seq[Point2d]
+      for v in loop: vs.add point2(v)
+      loops.add vs
+    body.draw newHatch(loops, n{"scale"}.getFloat(defaults.hatchScale), angle(f"angle"), p)
   else: raiseAutoLisp("no builder for entity type " & d.typeName)
 
 proc buildSpec*(spec: JsonNode): Program =
@@ -65,8 +92,15 @@ proc buildSpec*(spec: JsonNode): Program =
     body.add ensureLayer(newLayer(field(l, layerDesc, "name").str,
                                   field(l, layerDesc, "color").getInt,
                                   field(l, layerDesc, "linetype").str))
+  let defaults =
+    if sheet.isSome: Defaults(textStyle: styleName, dimStyle: dimStyleName,
+                              hatchScale: factor(sheet.get.scale))
+    else: Defaults(hatchScale: 1.0)
+  for b in spec{"blocks"}.getElems:
+    var blockBody: Program
+    for e in b["entities"]: blockBody.drawEntity(e, defaults)
+    body.add ensureBlock(b["name"].str, point3(field(b, blockDesc, "base")), blockBody)
   if sheet.isSome: body.addSheet(sheet.get)
-  let defaultStyle = if sheet.isSome: styleName else: ""
-  for e in spec["entities"]: body.drawEntity(e, defaultStyle)
+  for e in spec["entities"]: body.drawEntity(e, defaults)
   if spec.hasKey("comment"): result.add comment(spec["comment"].str)
   result.add body.asCommand(spec["command"].str)

@@ -2,7 +2,7 @@
 ## group codes (code 0 first, subclass markers, counts, flags) live in the
 ## `specs` table and the per-entity procs below, never at a call site.
 
-import std/options
+import std/[math, options]
 import ./[errors, sexp, forms, geom, dxf]
 
 type
@@ -75,11 +75,36 @@ type
     typeface*: string              ## TrueType family name, e.g. "MS Gothic"; "" for none
     typefaceFlags*: int            ## charset << 8 | pitch-and-family (+ bold/italic bits)
 
+  DimKind* = enum
+    dkRotated = 0                  ## linear, measured along `rotation`
+    dkAligned = 1                  ## linear, measured along the two points
+    dkDiameter = 3
+    dkRadius = 4
+  Dimension* = object              ## a DIMENSION; AutoCAD draws its graphics
+    props*: CommonProps
+    kind*: DimKind
+    defPoint*: Point3d             ## 10: dimension line end (linear), far chord end (diameter), centre (radius)
+    textMid*: Point3d              ## 11: where the text goes before AutoCAD places it
+    ext1*, ext2*: Point3d          ## 13, 14: extension line origins (linear only)
+    arcPoint*: Point3d             ## 15: point on the circle (diameter, radius)
+    rotation*: Radians             ## dkRotated only
+    text*: string                  ## "" is the measured value; "<>" stands for it in an override
+    style*: string                 ## DIMSTYLE name; "" means the current one
+  Hatch* = object                  ## a HATCH of closed polyline boundaries, ANSI31 only
+    props*: CommonProps
+    boundaries*: seq[seq[Point2d]] ## the first is the outer one; the rest are islands
+    scale*: float
+    angle*: Radians                ## added to the pattern's own 45°
+  DimStyleDef* = object            ## a DIMSTYLE record; sizes are on paper, `scale` enlarges them
+    name*, textStyle*: string
+    scale*, textHeight*, arrowSize*, extOffset*, extExtend*, baselineSpacing*, textGap*: float
+    decimals*: int
+
   Entity* = Line | Circle | Arc | Polyline | TextEnt | MTextEnt | PointEnt |
-            Insert | LayerDef | LinetypeDef | TextStyleDef
+            Insert | LayerDef | LinetypeDef | TextStyleDef | Dimension | Hatch
 
   EntityKind = enum ekLine, ekCircle, ekArc, ekPolyline, ekText, ekMText,
-                    ekPoint, ekInsert, ekLayer, ekLinetype, ekStyle
+                    ekPoint, ekInsert, ekLayer, ekLinetype, ekStyle, ekDimension, ekHatch
   EntitySpec = object
     dxfName: string
     entityMarker: bool
@@ -96,7 +121,13 @@ const specs: array[EntityKind, EntitySpec] = [
   ekInsert:   EntitySpec(dxfName: "INSERT"),
   ekLayer:    EntitySpec(dxfName: "LAYER"),
   ekLinetype: EntitySpec(dxfName: "LTYPE"),
-  ekStyle:    EntitySpec(dxfName: "STYLE")]
+  ekStyle:    EntitySpec(dxfName: "STYLE"),
+  ekDimension: EntitySpec(dxfName: "DIMENSION", entityMarker: true, subclass: some("AcDbDimension")),
+  ekHatch:    EntitySpec(dxfName: "HATCH", entityMarker: true, subclass: some("AcDbHatch"))]
+
+const
+  ansi31Angle* = 45.0              ## ANSI31 in acadiso.pat: one family of lines at 45°,
+  ansi31Spacing* = 3.175           ## 3.175 apart at scale 1
 
 const nameForbidden* = {'<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', ',', '`'}
 
@@ -200,6 +231,89 @@ proc newTextStyle*(name, font: string, bigFont = "", widthFactor = 1.0,
   positive("text style width factor", widthFactor)
   TextStyleDef(name: name, font: font, bigFont: bigFont, widthFactor: widthFactor,
                typeface: typeface, typefaceFlags: typefaceFlags)
+
+proc dot(a, b: Point3d): float = a.x * b.x + a.y * b.y
+
+proc unit(r: Radians): Point3d =
+  ## The unit vector at `r`, with cos/sin rounding noise near 0 snapped away so
+  ## that 90° gives exactly (0, 1) and the .lsp carries clean coordinates.
+  proc snap(v: float): float = (if abs(v) < 1e-12: 0.0 else: v)
+  pt(snap(cos(float(r))), snap(sin(float(r))), 0.0)
+
+proc linearDim(kind: DimKind, a, b, at: Point3d, dir: Point3d, rotation: Radians,
+               text, style: string, props: CommonProps): Dimension =
+  checkProps props
+  if style.len > 0: checkName("dimension style", style)
+  if abs(dot(b - a, dir)) <= 1e-9:
+    raiseAutoLisp("the two points measure 0 along the dimension direction")
+  proc onDimLine(p: Point3d): Point3d = at + dir * dot(p - at, dir)
+  let (pa, pb) = (onDimLine(a), onDimLine(b))
+  Dimension(props: props, kind: kind, defPoint: pb, textMid: (pa + pb) * 0.5,
+            ext1: a, ext2: b, rotation: rotation, text: text, style: style)
+
+proc newLinearDim*(a, b, at: Point3d, rotation = rad(0.0), text = "", style = "",
+                   props = CommonProps()): Dimension =
+  ## The distance from `a` to `b` measured along `rotation` (0: horizontal,
+  ## π/2: vertical), with the dimension line through `at`.
+  linearDim(dkRotated, a, b, at, unit(rotation), rotation, text, style, props)
+
+proc newAlignedDim*(a, b, at: Point3d, text = "", style = "",
+                    props = CommonProps()): Dimension =
+  ## The true distance from `a` to `b`, with the dimension line through `at`.
+  let d = distance(a, b)
+  if d <= 1e-9: raiseAutoLisp("an aligned dimension needs two distinct points")
+  linearDim(dkAligned, a, b, at, (b - a) * (1.0 / d), rad(0.0), text, style, props)
+
+proc newDiameterDim*(center: Point3d, radius: float, angle = toRadians(deg(45.0)),
+                     text = "", style = "", props = CommonProps()): Dimension =
+  ## The diameter of a circle, measured across it at `angle`.
+  checkProps props
+  positive("dimensioned radius", radius)
+  if style.len > 0: checkName("dimension style", style)
+  let u = unit(angle) * radius
+  Dimension(props: props, kind: dkDiameter, defPoint: center - u, textMid: center,
+            arcPoint: center + u, text: text, style: style)
+
+proc newRadiusDim*(center: Point3d, radius: float, angle = toRadians(deg(45.0)),
+                   text = "", style = "", props = CommonProps()): Dimension =
+  ## The radius of a circle or arc, drawn from the centre at `angle`.
+  checkProps props
+  positive("dimensioned radius", radius)
+  if style.len > 0: checkName("dimension style", style)
+  let u = unit(angle) * radius
+  Dimension(props: props, kind: dkRadius, defPoint: center, textMid: center + u * 0.5,
+            arcPoint: center + u, text: text, style: style)
+
+proc loopArea*(vs: openArray[Point2d]): float =
+  ## Signed area (shoelace); 0 for a degenerate loop.
+  for i in 0 ..< vs.len:
+    let (p, q) = (vs[i], vs[(i + 1) mod vs.len])
+    result += p.x * q.y - q.x * p.y
+  result / 2
+
+proc newHatch*(boundaries: openArray[seq[Point2d]], scale = 1.0, angle = rad(0.0),
+               props = CommonProps()): Hatch =
+  ## ANSI31 section lining inside closed boundaries. The first boundary is the
+  ## outline; each further one is an island (a hole) left unhatched.
+  checkProps props
+  positive("hatch scale", scale)
+  if boundaries.len == 0: raiseAutoLisp("a hatch needs at least one boundary")
+  for b in boundaries:
+    if b.len < 3: raiseAutoLisp("a hatch boundary needs at least three vertices")
+    if abs(loopArea(b)) <= 1e-9: raiseAutoLisp("a hatch boundary encloses no area")
+  Hatch(props: props, boundaries: @boundaries, scale: scale, angle: angle)
+
+proc newDimStyle*(name, textStyle: string, scale, textHeight, arrowSize, extOffset,
+                  extExtend, baselineSpacing, textGap: float, decimals: int): DimStyleDef =
+  checkName("dimension style", name)
+  checkName("text style", textStyle)
+  for (what, v) in [("dimension scale", scale), ("dimension text height", textHeight),
+                    ("arrow size", arrowSize)]:
+    positive(what, v)
+  if decimals notin 0 .. 8: raiseAutoLisp("dimension decimals must be in 0..8")
+  DimStyleDef(name: name, textStyle: textStyle, scale: scale, textHeight: textHeight,
+              arrowSize: arrowSize, extOffset: extOffset, extExtend: extExtend,
+              baselineSpacing: baselineSpacing, textGap: textGap, decimals: decimals)
 
 proc header(kind: EntityKind, props: CommonProps): seq[DxfPair] =
   let spec = specs[kind]
@@ -310,6 +424,90 @@ proc toDxf*(e: TextStyleDef): seq[DxfPair] =
   if e.typeface.len > 0:
     result.add xdata("ACAD", [pair(gcXdString, e.typeface), pair(gcXdLong, e.typefaceFlags)])
 
+proc toDxf*(e: Dimension): seq[DxfPair] =
+  result = header(ekDimension, e.props)
+  result.add pair(gcPoint, e.defPoint)
+  result.add pair(gcDimTextMid, e.textMid)
+  result.add pair(gcDimType, ord(e.kind) + 32)
+  result.add pair(gcText, e.text)
+  if e.style.len > 0: result.add pair(gcDimStyleName, e.style)
+  case e.kind
+  of dkRotated, dkAligned:
+    result.add pair(gcSubclass, "AcDbAlignedDimension")
+    result.add pair(gcDimExt1, e.ext1)
+    result.add pair(gcDimExt2, e.ext2)
+    if e.kind == dkRotated:
+      result.add pair(gcRotation, e.rotation)
+      result.add pair(gcSubclass, "AcDbRotatedDimension")
+  of dkDiameter, dkRadius:
+    result.add pair(gcSubclass,
+                    if e.kind == dkDiameter: "AcDbDiametricDimension" else: "AcDbRadialDimension")
+    result.add pair(gcDimArcPoint, e.arcPoint)
+    result.add pair(gcDimLeader, 0.0)
+
+proc toDxf*(e: Hatch): seq[DxfPair] =
+  ## One polyline path per boundary, then the ANSI31 line family at
+  ## `scale` and `angle`: its offset is (0, spacing) turned by the line angle.
+  result = header(ekHatch, e.props)
+  result.add pair(gcPoint, pt(0.0, 0.0, 0.0))
+  result.add pair(gcExtrusion, pt(0.0, 0.0, 1.0))
+  result.add pair(gcHatchPattern, "ANSI31")
+  result.add pair(gcHatchSolid, 0)
+  result.add pair(gcHatchAssoc, 0)
+  result.add pair(gcHatchPaths, e.boundaries.len)
+  for i, b in e.boundaries:
+    result.add pair(gcPathFlags, if i == 0: 3 else: 2)
+    result.add pair(gcPathBulges, 0)
+    result.add pair(gcPathClosed, 1)
+    result.add pair(gcPathVertices, b.len)
+    for v in b: result.add pair(gcPoint, v)
+    result.add pair(gcPathSources, 0)
+  let lineAngle = float(toRadians(deg(ansi31Angle))) + float(e.angle)
+  let spacing = ansi31Spacing * e.scale
+  result.add pair(gcHatchStyle, 0)
+  result.add pair(gcPatternType, 1)
+  result.add pair(gcPatternAngle, e.angle)
+  result.add pair(gcPatternScale, e.scale)
+  result.add pair(gcPatternDouble, 0)
+  result.add pair(gcPatternLines, 1)
+  result.add pair(gcLineAngle, rad(lineAngle))
+  result.add pair(gcLineBaseX, 0.0)
+  result.add pair(gcLineBaseY, 0.0)
+  result.add pair(gcLineOffsetX, -spacing * sin(lineAngle))
+  result.add pair(gcLineOffsetY, spacing * cos(lineAngle))
+  result.add pair(gcLineDashes, 0)
+  result.add pair(gcSeedCount, 0)
+
+proc toDxf*(e: DimStyleDef): seq[DxfPair] =
+  ## Everything but the text style, which is a handle (group 340) that only
+  ## the running drawing knows: `ensureDimStyle` adds it.
+  result.add pair(gcType, "DIMSTYLE")
+  result.add pair(gcSubclass, "AcDbSymbolTableRecord")
+  result.add pair(gcSubclass, "AcDbDimStyleTableRecord")
+  result.add pair(gcName, e.name)
+  result.add pair(gcFlags, 0)
+  result.add pair(40, e.scale)              # DIMSCALE
+  result.add pair(41, e.arrowSize)          # DIMASZ
+  result.add pair(42, e.extOffset)          # DIMEXO
+  result.add pair(43, e.baselineSpacing)    # DIMDLI
+  result.add pair(44, e.extExtend)          # DIMEXE
+  result.add pair(140, e.textHeight)        # DIMTXT
+  result.add pair(141, 0.0)                 # DIMCEN: no centre mark; centre lines are drawn
+  result.add pair(147, e.textGap)           # DIMGAP
+  result.add pair(73, 0)                    # DIMTIH: text inside aligned with the dimension line
+  result.add pair(74, 0)                    # DIMTOH: text outside aligned too
+  result.add pair(77, 1)                    # DIMTAD: text above the dimension line
+  result.add pair(78, 8)                    # DIMZIN: drop trailing zeros (12, 5.5)
+  result.add pair(172, 1)                   # DIMTOFL: dimension line between extension lines
+  result.add pair(176, aciByLayer)          # DIMCLRD
+  result.add pair(177, aciByLayer)          # DIMCLRE
+  result.add pair(178, aciByLayer)          # DIMCLRT
+  result.add pair(179, 0)                   # DIMADEC
+  result.add pair(271, e.decimals)          # DIMDEC
+  result.add pair(275, 0)                   # DIMAUNIT: decimal degrees
+  result.add pair(277, 2)                   # DIMLUNIT: decimal
+  result.add pair(278, ord('.'))            # DIMDSEP
+
 proc entmake*(e: Entity): LispNode =
   ## `(entmake '((0 . "LINE") ...))`
   call("entmake", quote(toLisp(toDxf(e))))
@@ -321,3 +519,10 @@ proc ensureRecord(table, name: string, record: LispNode): LispNode =
 proc ensureLayer*(l: LayerDef): LispNode = ensureRecord("LAYER", l.name, entmake(l))
 proc ensureLinetype*(l: LinetypeDef): LispNode = ensureRecord("LTYPE", l.name, entmake(l))
 proc ensureTextStyle*(s: TextStyleDef): LispNode = ensureRecord("STYLE", s.name, entmake(s))
+
+proc ensureDimStyle*(d: DimStyleDef): LispNode =
+  ## `(entmake (append '(...) (list (cons 340 (tblobjname "STYLE" name)))))`:
+  ## the text style goes in by handle, looked up when the command runs.
+  ensureRecord("DIMSTYLE", d.name,
+    call("entmake", call("append", quote(toLisp(toDxf(d))),
+      call("list", call("cons", num(340), call("tblobjname", str("STYLE"), str(d.textStyle)))))))

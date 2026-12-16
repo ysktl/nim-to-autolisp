@@ -6,7 +6,8 @@ import std/[json, math, options, sets, strutils, editdistance]
 import ../[diagnostics, entities, geom, jis]
 import ./model
 
-const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "entities"]
+const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "blocks",
+                  "entities"]
 
 type Checker = object
   diags: seq[Diagnostic]
@@ -83,6 +84,32 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
       c.err(path, "geom.too_few_vertices", "a polyline needs at least two vertices, got " & $n.len,
             "add vertices, or use a point entity for a single location")
     for i, v in n.elems: c.point(at(path, i), v, 2 .. 2)
+  of fkLoops:
+    if n.kind != JArray or n.len == 0:
+      c.err(path, "schema.type", "expected an array of boundaries, got " &
+            (if n.kind == JArray: "an empty array" else: jsonKind(n)),
+            "write [[[x1, y1], [x2, y2], [x3, y3], ...]]: a list of closed vertex lists")
+      return
+    for i, loop in n.elems:
+      let lp = at(path, i)
+      if loop.kind != JArray:
+        c.err(lp, "schema.type", "expected a boundary (an array of [x, y]), got " & jsonKind(loop),
+              "write the boundary as [[x1, y1], [x2, y2], [x3, y3], ...]")
+        continue
+      let before = c.diags.len
+      for j, v in loop.elems: c.point(at(lp, j), v, 2 .. 2)
+      if c.diags.len > before: continue
+      if loop.len < 3:
+        c.err(lp, "geom.too_few_vertices", "a boundary needs at least three vertices, got " & $loop.len,
+              "list every corner of the closed outline")
+        continue
+      var area = 0.0
+      for j in 0 ..< loop.len:
+        let (p, q) = (loop[j], loop[(j + 1) mod loop.len])
+        area += p[0].getFloat * q[1].getFloat - q[0].getFloat * p[1].getFloat
+      if abs(area) <= 1e-9:
+        c.err(lp, "geom.degenerate", "the boundary encloses no area",
+              "the vertices must go round a face, not along one line")
   of fkNumber:
     if not c.number(path, n): return
     let v = n.getFloat
@@ -192,6 +219,16 @@ proc extent(n: JsonNode): seq[(float, float)] =
     var ps: seq[(float, float)]
     for v in n["vertices"]: ps.add p(v)
     ps
+  of "dim-linear": @[p(n["from"]), p(n["to"]), p(n["at"])]
+  of "dim-diameter", "dim-radius":
+    let (x, y) = p(n["center"])
+    let r = n["radius"].getFloat
+    @[(x - r, y - r), (x + r, y + r)]
+  of "hatch":
+    var ps: seq[(float, float)]
+    for loop in n["boundaries"]:
+      for v in loop: ps.add p(v)
+    ps
   else: @[p(n["at"])]
 
 proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
@@ -200,7 +237,13 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
   if not n.hasKey("layer"):
     c.warn(path, "jis.no_layer", "the entity has no layer, so it lands on the current layer",
            "put it on a standard layer: OUTLINE for outlines, THIN, HIDDEN, CENTER or PHANTOM")
-  if n["type"].str in ["text", "mtext"]:
+  let kind = n["type"].str
+  if n.hasKey("layer") and n["layer"].str != "THIN" and
+     (kind.startsWith("dim-") or kind == "hatch"):
+    c.warn(join(path, "layer"), "jis.layer_use",
+           (if kind == "hatch": "hatching" else: "a dimension") & " belongs on a thin line, not on " &
+           n["layer"].str, "put it on the THIN layer")
+  if kind in ["text", "mtext"]:
     let paper = n["height"].getFloat / k
     if not isJisTextHeight(paper):
       var best = textHeights[0]
@@ -219,18 +262,39 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
              ", or choose a larger sheet or a smaller scale")
       break
 
-proc checkEntity(c: var Checker, path: string, n: JsonNode, layers: HashSet[string],
-                 sheet: Option[Sheet]) =
+type Scope = object
+  ## What an entity may refer to, and where it sits.
+  layers, blocks: HashSet[string]
+  sheet: Option[Sheet]           ## set for top-level entities on a JIS sheet
+  types: seq[string]             ## the entity types allowed here
+  standard: bool                 ## the sheet's standard layers exist
+
+proc measured(n: JsonNode): float =
+  ## How far a well-formed dim-linear measures.
+  let (a, b) = (n["from"], n["to"])
+  let (dx, dy) = (b[0].getFloat - a[0].getFloat, b[1].getFloat - a[1].getFloat)
+  case n["direction"].str
+  of "horizontal": abs(dx)
+  of "vertical": abs(dy)
+  else: sqrt(dx * dx + dy * dy)
+
+proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
   if n.kind != JObject:
     c.err(path, "schema.type", "expected an entity object, got " & jsonKind(n),
           "write the entity as {\"type\": ..., ...}")
     return
-  let types = entityTypeNames()
+  let types = scope.types
   if not n.hasKey("type") or n["type"].kind != JString:
     c.err(join(path, "type"), "schema.required", "every entity needs a \"type\" string",
           "one of " & types.join(", "))
     return
   let idx = entityDesc(n["type"].str)
+  if idx >= 0 and n["type"].str notin types:
+    c.err(join(path, "type"), "block.unsupported_entity",
+          "a block cannot hold a \"" & n["type"].str & "\" entity",
+          "inside a block use one of " & types.join(", ") &
+          "; put dimensions and inserts in the top-level `entities`")
+    return
   if idx < 0:
     let guess = closest(n["type"].str, types)
     c.err(join(path, "type"), "schema.enum", "unknown entity type \"" & n["type"].str & "\"",
@@ -242,15 +306,29 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, layers: HashSet[stri
   let fieldsOk = c.diags.len == errorsBefore
   if n.hasKey("layer") and n["layer"].kind == JString:
     let layer = n["layer"].str
-    if layer != "0" and layer notin layers and isValidTableName(layer):
+    if layer != "0" and layer notin scope.layers and isValidTableName(layer):
       c.err(join(path, "layer"), "ref.unknown_layer", "layer \"" & layer & "\" is not declared",
             "add {\"name\": \"" & layer & "\"} to `layers`, or draw on layer \"0\"" &
-            (if sheet.isSome: ", or use a standard layer (OUTLINE, THIN, HIDDEN, CENTER, PHANTOM)" else: ""))
-  if fieldsOk and n["type"].str == "line" and
-     pointsEqual(n["from"], n["to"]):
-    c.err(join(path, "to"), "geom.degenerate", "a line needs two distinct points",
-          "move `to` away from `from`, or use a point entity")
-  if fieldsOk and sheet.isSome: c.checkJis(path, n, sheet.get)
+            (if scope.standard: ", or use a standard layer (OUTLINE, THIN, HIDDEN, CENTER, PHANTOM)" else: ""))
+  if not fieldsOk: return
+  case n["type"].str
+  of "line":
+    if pointsEqual(n["from"], n["to"]):
+      c.err(join(path, "to"), "geom.degenerate", "a line needs two distinct points",
+            "move `to` away from `from`, or use a point entity")
+  of "dim-linear":
+    if measured(n) <= 1e-9:
+      c.err(join(path, "to"), "geom.degenerate",
+            "`from` and `to` are 0 apart " & (if n["direction"].str == "aligned": "" else:
+            "in the " & n["direction"].str & " direction"),
+            "measure two different points, or pick the direction they differ in")
+  of "insert":
+    let b = n["block"].str
+    if b notin scope.blocks:
+      c.warn(join(path, "block"), "ref.unknown_block", "block \"" & b & "\" is not defined in `blocks`",
+             "define it in `blocks`, unless the drawing that runs the command already has it")
+  else: discard
+  if scope.sheet.isSome: c.checkJis(path, n, scope.sheet.get)
 
 proc isCommandName*(s: string): bool =
   ## A letter, then letters, digits, `_` or `-`: what `specSchema` allows.
@@ -288,7 +366,7 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
           "write the comment as one string, or leave it out")
 
   var sheet: Option[Sheet]
-  var layers: HashSet[string]
+  var layers, blocks: HashSet[string]
   if spec.hasKey("sheet"):
     let before = c.diags.len
     c.checkField("sheet", FieldDesc(name: "sheet", kind: fkObject, fields: sheetDesc.fields), spec["sheet"])
@@ -319,6 +397,33 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
                   "layer \"" & l["name"].str & "\" is declared twice", "remove one of them")
           layers.incl l["name"].str
 
+  if spec.hasKey("blocks"):
+    let bs = spec["blocks"]
+    if bs.kind != JArray:
+      c.err("blocks", "schema.type", "expected an array of blocks, got " & jsonKind(bs),
+            "write [{\"name\": \"...\", \"entities\": [...]}, ...]")
+    else:
+      let inner = Scope(layers: layers, types: @blockEntityTypes,
+                        standard: sheet.isSome)
+      for i, b in bs.elems:
+        let path = at("blocks", i)
+        if b.kind != JObject:
+          c.err(path, "schema.type", "expected a block object, got " & jsonKind(b),
+                "write the block as {\"name\": \"...\", \"entities\": [...]}")
+          continue
+        c.checkFields(path, b, blockDesc.fields, ["entities"])
+        if b.hasKey("name") and b["name"].kind == JString:
+          if b["name"].str in blocks:
+            c.err(join(path, "name"), "ref.duplicate_block",
+                  "block \"" & b["name"].str & "\" is defined twice", "remove one of them")
+          blocks.incl b["name"].str
+        let es = b{"entities"}
+        if es.isNil or es.kind != JArray or es.len == 0:
+          c.err(join(path, "entities"), "schema.required", "a block needs a non-empty \"entities\" array",
+                "list what the block draws, in block coordinates")
+        else:
+          for j, e in es.elems: c.checkEntity(at(join(path, "entities"), j), e, inner)
+
   if not spec.hasKey("entities"):
     c.err("entities", "schema.required", "missing required field \"entities\"",
           "an array of entities to draw")
@@ -326,8 +431,10 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
     c.err("entities", "schema.type", "expected an array of entities, got " &
           jsonKind(spec["entities"]), "write [{\"type\": \"line\", ...}, ...]")
   else:
+    let top = Scope(layers: layers, blocks: blocks, sheet: sheet, types: entityTypeNames(),
+                    standard: sheet.isSome)
     for i, e in spec["entities"].elems:
-      c.checkEntity(at("entities", i), e, layers, sheet)
+      c.checkEntity(at("entities", i), e, top)
   c.diags
 
 proc parseSpec*(text: string, diags: var seq[Diagnostic]): JsonNode =

@@ -60,6 +60,17 @@ const
   # and its flags: SHIFTJIS_CHARSET (128) << 8 | FIXED_PITCH (1) | FF_MODERN (0x30).
   styleTypeface* = "MS Gothic"
   styleTypefaceFlags* = 128 shl 8 or 0x31
+  # The JIS dimension style, in paper mm, enlarged by the scale factor
+  # (DIMSCALE). [to verify against JIS Z 8317-1]: arrow length, how far the
+  # extension line starts off the feature and runs past the dimension line.
+  dimStyleName* = "JIS"
+  dimTextHeight* = 3.5             ## a JIS lettering height [confirmed series]
+  dimArrowSize* = 3.0              ## [to verify]
+  dimExtOffset* = 1.0              ## [to verify] gap between the feature and the extension line
+  dimExtExtend* = 2.0              ## [to verify] extension past the dimension line
+  dimBaselineSpacing* = 7.0        ## [choice] two text heights apart
+  dimTextGap* = 1.0                ## [choice]
+  dimDecimals* = 2                 ## trailing zeros are dropped: 12, 5.5, 0.25
   # The title block (ISO 7200 [to verify]: at most 180 mm wide, bottom right).
   titleWidth* = 140.0
   titleRowHeight* = 10.0
@@ -133,13 +144,19 @@ proc newSheet*(size: SheetSize, scale = DrawingScale(drawn: 1, actual: 1),
     raiseAutoLisp("scale " & $scale & " must have positive sides")
   Sheet(size: size, orientation: orientation, scale: scale, center: center, title: title)
 
+proc jisDimStyle*(s: Sheet): DimStyleDef =
+  newDimStyle(dimStyleName, styleName, factor(s.scale), dimTextHeight, dimArrowSize,
+              dimExtOffset, dimExtExtend, dimBaselineSpacing, dimTextGap, dimDecimals)
+
 proc addStandards*(p: var Program, s: Sheet) =
-  ## LTSCALE, the JIS linetypes, the text style and the standard layers.
+  ## LTSCALE, the JIS linetypes, the text style, the dimension style and
+  ## the standard layers.
   p.add call("setvar", str("LTSCALE"), real(factor(s.scale)))
   for lt in linetypes(): p.add ensureLinetype(lt)
   p.add ensureTextStyle(newTextStyle(styleName, styleFont,
                                          typeface = styleTypeface,
                                          typefaceFlags = styleTypefaceFlags))
+  p.add ensureDimStyle(jisDimStyle(s))
   for l in standardLayers:
     p.add ensureLayer(newLayer(l.name, l.color, l.linetype, lineweight = some(l.lineweight)))
 
