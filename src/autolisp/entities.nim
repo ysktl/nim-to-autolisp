@@ -72,6 +72,8 @@ type
     font*: string                  ## font file: a .shx or a TrueType file such as msgothic.ttc
     bigFont*: string               ## .shx big font for Asian text with an .shx font; "" for none
     widthFactor*: float
+    typeface*: string              ## TrueType family name, e.g. "MS Gothic"; "" for none
+    typefaceFlags*: int            ## charset << 8 | pitch-and-family (+ bold/italic bits)
 
   Entity* = Line | Circle | Arc | Polyline | TextEnt | MTextEnt | PointEnt |
             Insert | LayerDef | LinetypeDef | TextStyleDef
@@ -189,11 +191,15 @@ proc newLinetype*(name, description: string, pattern: openArray[float]): Linetyp
   if pattern.len == 0: raiseAutoLisp("a linetype needs at least one pattern element")
   LinetypeDef(name: name, description: description, pattern: @pattern)
 
-proc newTextStyle*(name, font: string, bigFont = "", widthFactor = 1.0): TextStyleDef =
+proc newTextStyle*(name, font: string, bigFont = "", widthFactor = 1.0,
+                   typeface = "", typefaceFlags = 0): TextStyleDef =
+  ## A TrueType style should name its `typeface` too: a .ttc file holds
+  ## several faces, and AutoCAD reads the family from the ACAD xdata.
   checkName("text style", name)
   if font.len == 0: raiseAutoLisp("a text style needs a font file")
   positive("text style width factor", widthFactor)
-  TextStyleDef(name: name, font: font, bigFont: bigFont, widthFactor: widthFactor)
+  TextStyleDef(name: name, font: font, bigFont: bigFont, widthFactor: widthFactor,
+               typeface: typeface, typefaceFlags: typefaceFlags)
 
 proc header(kind: EntityKind, props: CommonProps): seq[DxfPair] =
   let spec = specs[kind]
@@ -301,6 +307,8 @@ proc toDxf*(e: TextStyleDef): seq[DxfPair] =
   result.add pair(gcStyleLastHeight, 2.5)
   result.add pair(gcDescription, e.font)
   result.add pair(gcStyleBigFont, e.bigFont)
+  if e.typeface.len > 0:
+    result.add xdata("ACAD", [pair(gcXdString, e.typeface), pair(gcXdLong, e.typefaceFlags)])
 
 proc entmake*(e: Entity): LispNode =
   ## `(entmake '((0 . "LINE") ...))`

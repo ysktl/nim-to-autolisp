@@ -9,7 +9,7 @@ Dec 15, 2026 · @ysktl
 | 0.2 仕様と CLI | 通過条件を満たした（2026-12-15）。`examples/hello_line.json` と `examples/floor_plan.json` が Nim 版とバイト単位で同じ .lsp になり、CI（`scripts/check-spec-parity.sh`）で毎回確かめる。設計は `docs/design/0002-drawing-spec.md` |
 | 0.3 検証とプレビュー | 通過条件のうち自動で確かめられる分を満たした（2026-12-16）。壊した仕様 30 件で、すべて正しい場所（`path`）と種類（`code`）のエラーが返る（`tests/tspec.nim`）。SVG プレビューは `autolispc preview` と `previewSvg`（`src/autolisp/preview.nim`）。文字コードの実機確認は AutoCAD 2024 で済み。2018 での確認は 1.0 の条件として残す |
 | 0.4 MCP と評価セット | 通過条件を満たした（2026-12-16）。`autolispc mcp`（`docs/mcp.md`）、仕様の書き方の説明書（`docs/agents/drawing-spec.md`、MCP の `describe_schema` が同じ文書を返す）、課題 5 枚と採点（`evals/`、`autolispc grade`）、記録用の `scripts/run-evals.sh`。初回は sonnet で 5/5 合格、修正 0 回（`evals/results/20261215T152220Z-sonnet.jsonl`）。今の課題は図形だけで描ける易しいものなので、0.5 以降で JIS の約束を判定に入れて難しくする |
-| 0.5 JIS の基礎 | 自動で確かめられる分は実装済み（2026-12-16）。`sheet` を書くと、線種（JIS_HIDDEN / JIS_CENTER / JIS_PHANTOM）、文字スタイル JIS、太さつきの標準画層、図枠・中心マーク・表題欄、尺度（LTSCALE と図枠の拡大）が .lsp に入る。JIS の約束は警告で返す。設計と根拠は `docs/design/0003-jis-sheet.md`。残り: 実機確認（`examples/flange_a3.json`、手順は同文書）と、線要素の長さ・文字高さ・推奨尺度の一覧・表題欄の寸法の JIS 原文での確認 |
+| 0.5 JIS の基礎 | 通過条件を満たした（2026-12-16）。`sheet` を書くと、線種（JIS_HIDDEN / JIS_CENTER / JIS_PHANTOM）、文字スタイル JIS、太さつきの標準画層、図枠・中心マーク・表題欄、尺度（LTSCALE と図枠の拡大）が .lsp に入る。JIS の約束は警告で返す。設計と根拠は `docs/design/0003-jis-sheet.md`。`examples/flange_a3.json` を実機で確認し、画層 7 つ・一点鎖線・図枠 400 × 277・表題欄の日本語・2 回目の実行の 5 項目すべて正常。ただし日本語の表示には AutoCAD 側で文字スタイルのフォント（MS ゴシックなど）を設定する必要があった。STYLE にフォント名（xdata）を持たせる修正を入れたので、次の実機確認で設定なしで出るかを見る。残り: 線要素の長さ・文字高さ・推奨尺度の一覧・表題欄の寸法の JIS 原文での確認 |
 | 0.6 以降 | 未着手 |
 
 - 2026-12-16: エラーメッセージは 1.0.0 まで英語のままとし、1.0.0 以降のリファクタリングで扱う。`LICENSE` を MIT に変更済み。`out/` の .lsp は AutoCAD 2024 で読み込み・実行と日本語表示を確認済み。

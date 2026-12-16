@@ -36,13 +36,16 @@ const
   gcLtPatternLength* = 40
   gcLtElementLength* = 49
   gcLtElementType* = 74
+  gcXdata* = -3          ## extended data: (-3 ("APPNAME" (1000 . "...") ...))
+  gcXdString* = 1000
+  gcXdLong* = 1071
 
 const
   aciByBlock* = 0        ## colour 0: take the colour of the containing block
   aciByLayer* = 256      ## colour 256: take the colour of the layer
 
 type
-  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3
+  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3, dvXdata
   DxfValue* = object
     case kind*: DxfValueKind
     of dvInt:    intVal*: int
@@ -50,6 +53,9 @@ type
     of dvStr:    strVal*: string
     of dvPoint2: p2*: Point2d
     of dvPoint3: p3*: Point3d
+    of dvXdata:
+      app*: string               ## registered application name, e.g. "ACAD"
+      data*: seq[DxfPair]
   DxfPair* = object
     code*: int
     value*: DxfValue
@@ -68,6 +74,11 @@ proc dxfValue*(p: Point2d): DxfValue =
 proc dxfValue*(p: Point3d): DxfValue =
   DxfValue(kind: dvPoint3, p3: pt(finite(p.x), finite(p.y), finite(p.z)))
 
+proc xdata*(app: string, data: openArray[DxfPair]): DxfPair =
+  ## The `(-3 ("APP" pairs...))` entry that ends an entmake list.
+  if app.len == 0: raiseAutoLisp("xdata needs an application name")
+  DxfPair(code: gcXdata, value: DxfValue(kind: dvXdata, app: app, data: @data))
+
 template pair*(groupCode: int, v: untyped): DxfPair =
   ## `pair(gcLayer, "WALLS")`. The value goes through `dxfValue`, so a
   ## `Degrees` is rejected at compile time.
@@ -82,6 +93,10 @@ proc toLisp*(p: DxfPair): LispNode =
   of dvStr: dotted(code, str(p.value.strVal))
   of dvPoint2: lst(code, real(p.value.p2.x), real(p.value.p2.y))
   of dvPoint3: lst(code, real(p.value.p3.x), real(p.value.p3.y), real(p.value.p3.z))
+  of dvXdata:
+    var group = lst(str(p.value.app))
+    for d in p.value.data: group.items.add toLisp(d)
+    lst(code, group)
 
 proc toLisp*(pairs: openArray[DxfPair]): LispNode =
   ## The association list `((0 . "LINE") ...)`, unquoted.
