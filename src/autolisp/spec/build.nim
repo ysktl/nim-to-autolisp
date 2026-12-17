@@ -2,11 +2,12 @@
 ## one `c:COMMAND` defun that ensures each layer, defines each block and
 ## draws each entity in order. An omitted field takes its default from the `model` tables. With a
 ## `sheet`, the JIS standards come first and the sheet is drawn before the
-## entities.
+## entities. Each dimension that measures drawn geometry is kept in a local
+## and tied to that geometry at the end (`dimassoc`).
 
-import std/[json, options]
-import ../[errors, geom, entities, program, sexp, diagnostics, jis]
-import ./[model, validate]
+import std/[json, options, tables]
+import ../[errors, geom, entities, program, sexp, forms, diagnostics, jis, dimassoc]
+import ./[model, validate, attach]
 
 proc flt(n: JsonNode): float = n.getFloat
 
@@ -101,6 +102,15 @@ proc buildSpec*(spec: JsonNode): Program =
     for e in b["entities"]: blockBody.drawEntity(e, defaults)
     body.add ensureBlock(b["name"].str, point3(field(b, blockDesc, "base")), blockBody)
   if sheet.isSome: body.addSheet(sheet.get)
-  for e in spec["entities"]: body.drawEntity(e, defaults)
+  var links = initTable[int, DimLink]()
+  for a in dimAttachments(spec):
+    if a.link.isSome: links[a.index] = a.link.get
+  var linked: seq[DimLink]
+  for i, e in spec["entities"].elems:
+    body.drawEntity(e, defaults)
+    if i in links:
+      linked.add links[i]
+      body.add setq(dimVar(linked.len), call("entlast"))
+  for f in associationPass(linked): body.add f
   if spec.hasKey("comment"): result.add comment(spec["comment"].str)
-  result.add body.asCommand(spec["command"].str)
+  result.add body.asCommand(spec["command"].str, associationLocals(linked.len))

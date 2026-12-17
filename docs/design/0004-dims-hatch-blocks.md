@@ -1,13 +1,15 @@
 # 0004: Dimensions, hatching and block definitions
 
-Status: implemented for milestone 0.6 (see `docs/roadmap.md`); the
-real-machine check is pending.
+Status: implemented for milestone 0.6 (see `docs/roadmap.md`). The first
+real-machine check passed on 2026-12-17; the check of the geometry links
+below is pending.
 
 ## Decision
 
-All three are made with `entmake`, like every other entity, so the `.lsp`
-does not depend on command prompts, OSNAP settings or the AutoCAD version's
-command options, and the preview and grader can read them back.
+All three are made with `entmake`, like every other entity, so the preview
+and grader can read them back and the drawing does not depend on command
+prompts. The one exception is the pass that ties dimensions to the geometry
+(below): it runs `DIMREASSOCIATE` after everything is drawn.
 
 - **Dimensions** are DIMENSION entities (`dim-linear` with `direction`
   horizontal / vertical / aligned, `dim-diameter`, `dim-radius`). The spec
@@ -34,20 +36,57 @@ command options, and the preview and grader can read them back.
 
 New checks: `geom.degenerate` for a dimension that measures 0 and for a
 boundary with no area, `block.unsupported_entity`, `ref.duplicate_block`,
-and the warnings `ref.unknown_block` and `jis.layer_use` (dimensions and
-hatching belong on `THIN`).
+and the warnings `ref.unknown_block`, `jis.layer_use` (dimensions and
+hatching belong on `THIN`) and `dim.unattached` (no drawn geometry where the
+dimension measures).
 
-## What "associative" means here
+## Tying dimensions to the geometry
 
-The 0.6 gate in the roadmap says the dimensions must be editable as
-associative dimensions. These are true DIMENSION objects: their grips,
-DIMSTYLE, text override and measured value all work in AutoCAD, and moving a
-definition point updates the value. They are not tied to the geometry
-(`DIMASSOC` 2): that link is made by AutoCAD's dimension commands with object
-snaps, or afterwards by `DIMREASSOCIATE`, and cannot be written with
-`entmake`. If geometry links are required, the next step is a
-`(command "_.DIMREASSOCIATE" ...)` pass, at the cost of depending on the
-command line.
+The 0.6 gate asks for associative dimensions. The DIMENSION objects above are
+editable dimensions (grips, style, override, a value that follows its
+definition points), and the first check confirmed that. On top of that, each
+dimension is now tied to the geometry it measures (`DIMASSOC` 2), so moving or
+stretching the part updates it.
+
+`entmake` cannot write that link: AutoCAD keeps it in an AcDbDimAssoc object
+that only its dimension commands create. So the command makes every
+dimension with `entmake` as before, keeps it in a local from `(entlast)`, and
+once everything is drawn runs `DIMREASSOCIATE` on it, answering the prompts
+with object snaps at the points the spec already gives:
+
+- `dim-linear`: `_end` at `from` and `to` when a line end, arc end or
+  polyline vertex is there; `_cen`, picked on the curve, when a circle or arc
+  centre is.
+- `dim-diameter`, `dim-radius`: a pick on the circle or arc with that centre
+  and radius, a quarter turn away from the dimension's own line (inside the
+  arc's span for an arc).
+
+`src/autolisp/spec/attach.nim` finds that geometry in the spec: top-level
+lines, polylines, arcs and circles, and those inside inserts of blocks the
+spec defines (placed by the insert's point, base, scale and rotation). A
+point with nothing drawn under it is the warning `dim.unattached`; that
+dimension is still drawn, but left out of the pass, so a snap that cannot
+find anything never reaches the command line. The sheet's border and
+anything already in the drawing do not count.
+
+The pass (`src/autolisp/dimassoc.nim`) depends on the command line, so it is
+written defensively:
+
+- Object snaps only see what is on screen: `ZOOM W` to the picks first,
+  `ZOOM P` after.
+- `OSMODE` 0 so running snaps do not add to the explicit ones, `OSOPTIONS`
+  bit 1 so snaps ignore the hatch, which shares the section's corners, and
+  `CMDECHO` 0. A local `*error*` puts all three back if the command is
+  cancelled.
+- Points go through `(trans pt 0 1)`: command input is in the current UCS.
+- After each `DIMREASSOCIATE`, Enter until `CMDACTIVE` is 0. Enter means
+  "<next>" at every one of its prompts, so a snap that finds nothing leaves
+  that dimension as it was instead of feeding the rest of the input to the
+  wrong prompt.
+
+The preview and the grader read only the `entmake` records, so they do not
+change. If the command line is ever unwanted, dropping the pass leaves the
+same drawing with free-standing dimensions.
 
 ## Values to verify
 
@@ -57,6 +96,8 @@ runs past the dimension line (2 mm). The hatch spacing of 3.175 mm on paper is
 ANSI31's; JIS asks only for thin lines, preferably at 45°.
 
 ## Real-machine check (the 0.6 gate)
+
+### First check: passed 2026-12-17
 
 Build `examples/bushing_a3.json` (`./dev examples` writes
 `out/bushing_a3.spec.lsp`), load it in a new drawing, run `BUSHING`, then
@@ -74,3 +115,24 @@ confirm:
   each shows its circle and short centre lines.
 - The title block text shows in MS Gothic without setting the font by hand
   (the fix from the 0.5 check).
+
+All six held.
+
+### Second check: the geometry links
+
+Same drawing and steps, with the new `.lsp`. Confirm:
+
+- No error, the view and the object snap settings (`OSMODE`, `OSOPTIONS`)
+  are as before `BUSHING`, and the command line shows no leftover prompt.
+  Running `BUSHING` a second time gives no error either.
+- `LIST` on each of the seven dimensions says "Associative: Yes" (or
+  `PROPERTIES` → Misc → Associative: Yes).
+- Move the small polyline at x 40 … 50, y 37 … 40 up by 5 with `MOVE`: the
+  ⌀80 dimension reads ⌀85 and the 10 dimension moves up with it. (The hatch
+  is non-associative and stays; undo afterwards.)
+- Scale the ⌀65 pitch circle about its centre to radius 35: the dimension
+  reads ⌀70.
+- The 4-⌀9 dimension follows the hole block at x -37.5 when that insert is
+  moved. Associating to geometry inside a block reference is the step most
+  likely to differ between versions; if it fails, note what `DIMREASSOCIATE`
+  printed.

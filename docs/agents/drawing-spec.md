@@ -92,6 +92,13 @@ the line, closed arrows, sizes scaled with the sheet.
   is a `dim-linear` with `"text": "%%c<>"` (⌀). `dim-diameter` and
   `dim-radius` add ⌀ and R themselves: `"4-<>"` reads 4-⌀11.
 - Dimension each size once, in the view that shows it best.
+- Each dimension is tied to the geometry it measures, so it follows when the
+  part is edited in AutoCAD. For that, `from` and `to` must be exactly a line
+  end, polyline vertex, arc end or circle centre the spec draws, and the
+  `center` and `radius` of a `dim-diameter` or `dim-radius` those of a drawn
+  circle or arc (in an inserted block counts). Otherwise you get the warning
+  `dim.unattached`: the dimension is drawn but stays loose. Copy the
+  coordinates from the geometry rather than retyping them.
 
 ## Hatching
 

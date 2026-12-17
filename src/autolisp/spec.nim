@@ -5,8 +5,8 @@
 
 import std/[json, options]
 import ./[diagnostics, program]
-import ./spec/[model, validate, build, schema]
-export model, validate, build, schema
+import ./spec/[model, validate, build, schema, attach]
+export model, validate, build, schema, attach
 
 type Compiled* = object
   diags*: seq[Diagnostic]

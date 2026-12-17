@@ -4,7 +4,7 @@
 
 import std/[json, math, options, sets, strutils, editdistance]
 import ../[diagnostics, entities, geom, jis]
-import ./model
+import ./[model, attach]
 
 const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "blocks",
                   "entities"]
@@ -435,6 +435,21 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
                     standard: sheet.isSome)
     for i, e in spec["entities"].elems:
       c.checkEntity(at("entities", i), e, top)
+  if not c.diags.hasErrors:
+    for a in dimAttachments(spec):
+      for f in a.loose:
+        let path = join(at("entities", a.index), f)
+        if f == "center":
+          c.warn(path, "dim.unattached",
+                 "the spec draws no circle or arc with this centre and radius, so the " &
+                 "dimension will not follow the geometry",
+                 "give the centre and radius of a circle or arc the spec draws, at the top " &
+                 "level or in an inserted block")
+        else:
+          c.warn(path, "dim.unattached",
+                 "no line end, polyline vertex, arc end or circle centre the spec draws is " &
+                 "here, so the dimension will not follow the geometry",
+                 "measure from a corner or centre of the drawn part, with exactly its coordinates")
   c.diags
 
 proc parseSpec*(text: string, diags: var seq[Diagnostic]): JsonNode =

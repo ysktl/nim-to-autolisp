@@ -1,6 +1,6 @@
 ## Milestone 0.6: DIMENSION with a JIS DIMSTYLE, HATCH, and block definitions.
 
-import std/[json, math, strutils, unittest, xmlparser, xmltree]
+import std/[json, math, options, strutils, unittest, xmlparser, xmltree]
 import autolisp
 import autolisp/readback
 import ./tsexpcheck
@@ -195,7 +195,76 @@ suite "0.6 spec":
       sheet = """{"size": "A3"}"""))
     check ds.codes(sevError).len == 0
     check ds.codes(sevWarning) == @{"entities[0].block": "ref.unknown_block",
-                                    "entities[1].layer": "jis.layer_use"}
+                                    "entities[1].layer": "jis.layer_use",
+                                    "entities[1].center": "dim.unattached"}
+
+suite "dimensions tied to geometry":
+  proc lsp(s: string): string = render(buildSpec(parseJson(s)), rsCompact)
+  proc links(s: string): seq[DimAttachment] = dimAttachments(parseJson(s))
+
+  test "a dimension on drawn corners is kept and reassociated with endpoint snaps":
+    let s = lsp(spec("""
+      {"type": "polyline", "closed": true, "vertices": [[0, 0], [40, 0], [40, 20], [0, 20]]},
+      {"type": "dim-linear", "from": [0, 0], "to": [40, 0], "at": [20, -10], "direction": "horizontal"}"""))
+    check s.startsWith("(defun c:T (/ *error* ntaSaved ntaDim1)")
+    check "(100 . \"AcDbRotatedDimension\"))) (setq ntaDim1 (entlast))" in s
+    check "(command \"_.DIMREASSOCIATE\" ntaDim1 \"\" \"_end\" (trans '(0.0 0.0 0.0) 0 1) " &
+          "\"_end\" (trans '(40.0 0.0 0.0) 0 1)) (while (> (getvar \"CMDACTIVE\") 0) (command \"\"))" in s
+    for want in ["(setvar \"OSMODE\" 0)", "(command \"_.ZOOM\" \"_W\" ", "(command \"_.ZOOM\" \"_P\")",
+                 "(foreach v ntaSaved (setvar (car v) (cdr v))) (princ))"]:
+      checkpoint want
+      check want in s
+    assertWellFormed(s)
+
+  test "a centre is snapped with _cen, picked on the circle":
+    let a = links(spec("""
+      {"type": "circle", "center": [10, 0], "radius": 4},
+      {"type": "line", "from": [0, -5], "to": [0, 5]},
+      {"type": "dim-linear", "from": [0, 5], "to": [10, 0], "at": [5, 15], "direction": "horizontal"}"""))
+    check a.len == 1 and a[0].index == 2
+    let l = a[0].link.get
+    check l.ext1 == Snap(mode: snapEnd, pick: o(0, 5))
+    check l.ext2.mode == snapCen
+    check abs(distance(l.ext2.pick, o(10, 0)) - 4) < 1e-9
+
+  test "a diameter of a circle in a rotated, scaled insert picks it a quarter turn off the dimension":
+    let a = links(spec("""
+      {"type": "insert", "block": "H", "at": [100, 50], "scale": 2, "rotation": {"deg": 90}},
+      {"type": "dim-diameter", "center": [100, 50], "radius": 6, "angle": {"deg": 45}}""",
+      blocks = """[{"name": "H", "base": [1, 0], "entities": [{"type": "circle", "center": [1, 0], "radius": 3}]}]"""))
+    let p = a[0].link.get.onCurve
+    check abs(distance(p, o(100, 50)) - 6) < 1e-9
+    check abs(arctan2(p.y - 50, p.x - 100) - degToRad(135.0)) < 1e-9
+
+  test "a radius of an arc picks a point on the arc, not past its ends":
+    let a = links(spec("""
+      {"type": "arc", "center": [0, 0], "radius": 10, "start": {"deg": 0}, "end": {"deg": 60}},
+      {"type": "dim-radius", "center": [0, 0], "radius": 10, "angle": {"deg": 30}},
+      {"type": "dim-linear", "from": [10, 0], "to": [0, 0], "at": [5, -5], "direction": "horizontal"}"""))
+    let p = a[0].link.get.onCurve
+    let ang = radToDeg(arctan2(p.y, p.x))
+    check ang > 0.0 and ang < 60.0 and abs(ang - 30.0) > 1.0
+    check a[1].link.get.ext1.mode == snapEnd
+    check a[1].link.get.ext2.mode == snapCen
+
+  test "a dimension with nothing drawn under it warns and stays out of the pass":
+    let s = spec("""
+      {"type": "line", "from": [0, 0], "to": [10, 0]},
+      {"type": "dim-linear", "from": [0, 0], "to": [9, 0], "at": [5, 5], "direction": "horizontal"},
+      {"type": "dim-radius", "center": [0, 0], "radius": 10},
+      {"type": "circle", "center": [0, 0], "radius": 5},
+      {"type": "dim-diameter", "center": [0, 0], "radius": 5}""")
+    check diagnose(s).codes(sevWarning) == @{"entities[1].to": "dim.unattached",
+                                             "entities[2].center": "dim.unattached"}
+    let text = lsp(s)
+    check text.startsWith("(defun c:T (/ *error* ntaSaved ntaDim1)")
+    check text.count("_.DIMREASSOCIATE") == 1
+    check text.count("(entlast)") == 1
+
+  test "no dimension to tie, no pass and no locals":
+    let text = lsp(spec("""{"type": "dim-radius", "center": [0, 0], "radius": 10}"""))
+    check text.startsWith("(defun c:T ()")
+    check "command" notin text
 
 suite "0.6 preview":
   proc svg(s: string): XmlNode = parseXml(previewSvg(buildSpec(parseJson(s))))
