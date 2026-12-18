@@ -1,7 +1,8 @@
 # 0003: JIS sheet, linetypes, text style and standard layers
 
-Status: implemented for milestone 0.5 (see `docs/roadmap.md`); the real-machine
-check is pending.
+Status: implemented for milestone 0.5 (see `docs/roadmap.md`). The
+real-machine check passed on 2026-12-16, with one caveat: the Japanese text
+showed only after the font of the `JIS` style was set by hand in AutoCAD.
 
 ## Decision
 
@@ -41,6 +42,20 @@ lettering heights (JIS Z 8313), the full list of recommended scales, how far a
 centre mark reaches inside the border, and the title block layout (ISO 7200
 limits its width to 180 mm; ours is 140 mm). The third-angle projection
 symbol is written as text until its geometry is verified.
+
+## The text style's font
+
+The first version wrote only the font file, `(3 . "msgothic.ttc")`. A `.ttc`
+holds several faces (MS Gothic, MS PGothic, MS UI Gothic), and AutoCAD stores
+the face of a TrueType style as the family name in the style's `ACAD` xdata,
+`(1000 . family)` and `(1071 . flags)` (bold `0x2000000`, italic `0x1000000`,
+charset in bits 8–15, pitch and family in bits 0–7). Without it the 0.5 check
+needed the font set by hand. The style now carries
+`(-3 ("ACAD" (1000 . "MS Gothic") (1071 . 32817)))`: Shift-JIS charset
+(128), fixed pitch, modern family. Whether AutoCAD matches the English
+family name or needs the localised `ＭＳ ゴシック` is to be confirmed on the
+next real-machine check. A drawing that already has a `JIS` style keeps it:
+purge or rename it before checking.
 
 ## Choices that may change
 

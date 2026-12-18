@@ -39,3 +39,9 @@ suite "pair rendering":
 
   test "an out-of-range integer value raises when it becomes Lisp":
     expect AutoLispError: discard toLisp(pair(gcFlags, 3_000_000_000))
+
+suite "extended data":
+  test "xdata nests its pairs under the application name":
+    golden c(xdata("ACAD", [pair(gcXdString, "MS Gothic"), pair(gcXdLong, 32817)])),
+      "(-3 (\"ACAD\" (1000 . \"MS Gothic\") (1071 . 32817)))"
+    expect AutoLispError: discard xdata("", [])

@@ -52,6 +52,13 @@ suite "table records":
     check "(100 . \"AcDbTextStyleTableRecord\")" in s
     check "(3 . \"msgothic.ttc\")" in s
     check "(4 . \"\")" in s
+    check "-3" notin s
+
+  test "the JIS style names MS Gothic in its ACAD xdata, after the font file":
+    let s = render(toLisp(toDxf(newTextStyle(styleName, styleFont, typeface = styleTypeface,
+                                             typefaceFlags = styleTypefaceFlags))), rsCompact)
+    check s.endsWith("(3 . \"msgothic.ttc\") (4 . \"\") " &
+                     "(-3 (\"ACAD\" (1000 . \"MS Gothic\") (1071 . 32817))))")
 
   test "a layer lineweight is written only when given":
     check "370" notin render(toLisp(toDxf(newLayer("A"))), rsCompact)

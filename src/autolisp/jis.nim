@@ -56,6 +56,10 @@ const
   # dash 12d, gap 3d, long dash 24d, dot ~0 (drawn as an AutoCAD dot).
   styleName* = "JIS"
   styleFont* = "msgothic.ttc"      ## [choice] MS Gothic: present on Japanese Windows
+  # [to verify on a real machine] The family AutoCAD picks inside msgothic.ttc,
+  # and its flags: SHIFTJIS_CHARSET (128) << 8 | FIXED_PITCH (1) | FF_MODERN (0x30).
+  styleTypeface* = "MS Gothic"
+  styleTypefaceFlags* = 128 shl 8 or 0x31
   # The title block (ISO 7200 [to verify]: at most 180 mm wide, bottom right).
   titleWidth* = 140.0
   titleRowHeight* = 10.0
@@ -133,7 +137,9 @@ proc addStandards*(p: var Program, s: Sheet) =
   ## LTSCALE, the JIS linetypes, the text style and the standard layers.
   p.add call("setvar", str("LTSCALE"), real(factor(s.scale)))
   for lt in linetypes(): p.add ensureLinetype(lt)
-  p.add ensureTextStyle(newTextStyle(styleName, styleFont))
+  p.add ensureTextStyle(newTextStyle(styleName, styleFont,
+                                         typeface = styleTypeface,
+                                         typefaceFlags = styleTypefaceFlags))
   for l in standardLayers:
     p.add ensureLayer(newLayer(l.name, l.color, l.linetype, lineweight = some(l.lineweight)))
 
