@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/drawing-spec.schema.json",
+  "specVersion": 1,
+  "command": "BUSHING",
+  "comment": "bushing_a3: a flanged bushing on a JIS A3 sheet at 1:1, front view and section, with dimensions, hatching and a hole block. Load it, then run BUSHING.",
+  "sheet": {
+    "size": "A3",
+    "scale": "1:1",
+    "title": {"name": "フランジ付きブッシュ", "number": "NTA-0002", "material": "S45C",
+              "drawnBy": "nim-to-autolisp", "date": "2026-12-16"}
+  },
+  "blocks": [
+    {"name": "HOLE9", "base": [0, 0], "entities": [
+      {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 4.5},
+      {"type": "line", "layer": "CENTER", "from": [-7, 0], "to": [7, 0]},
+      {"type": "line", "layer": "CENTER", "from": [0, -7], "to": [0, 7]}
+    ]}
+  ],
+  "entities": [
+    {"type": "circle", "layer": "OUTLINE", "center": [-70, 0], "radius": 40},
+    {"type": "circle", "layer": "OUTLINE", "center": [-70, 0], "radius": 25},
+    {"type": "circle", "layer": "OUTLINE", "center": [-70, 0], "radius": 15},
+    {"type": "circle", "layer": "CENTER", "center": [-70, 0], "radius": 32.5},
+    {"type": "line", "layer": "CENTER", "from": [-116, 0], "to": [-24, 0]},
+    {"type": "line", "layer": "CENTER", "from": [-70, -46], "to": [-70, 46]},
+    {"type": "insert", "layer": "OUTLINE", "block": "HOLE9", "at": [-37.5, 0]},
+    {"type": "insert", "layer": "OUTLINE", "block": "HOLE9", "at": [-70, 32.5]},
+    {"type": "insert", "layer": "OUTLINE", "block": "HOLE9", "at": [-102.5, 0]},
+    {"type": "insert", "layer": "OUTLINE", "block": "HOLE9", "at": [-70, -32.5]},
+
+    {"type": "polyline", "layer": "OUTLINE", "closed": true,
+     "vertices": [[40, 15], [40, 28], [50, 28], [50, 25], [80, 25], [80, 15]]},
+    {"type": "polyline", "layer": "OUTLINE", "closed": true,
+     "vertices": [[40, 37], [40, 40], [50, 40], [50, 37]]},
+    {"type": "polyline", "layer": "OUTLINE", "closed": true,
+     "vertices": [[40, -15], [80, -15], [80, -25], [50, -25], [50, -28], [40, -28]]},
+    {"type": "polyline", "layer": "OUTLINE", "closed": true,
+     "vertices": [[40, -37], [50, -37], [50, -40], [40, -40]]},
+    {"type": "hatch", "layer": "THIN", "boundaries": [
+      [[40, 15], [40, 28], [50, 28], [50, 25], [80, 25], [80, 15]],
+      [[40, 37], [40, 40], [50, 40], [50, 37]],
+      [[40, -15], [80, -15], [80, -25], [50, -25], [50, -28], [40, -28]],
+      [[40, -37], [50, -37], [50, -40], [40, -40]]]},
+    {"type": "line", "layer": "CENTER", "from": [34, 0], "to": [86, 0]},
+    {"type": "line", "layer": "CENTER", "from": [35, 32.5], "to": [55, 32.5]},
+    {"type": "line", "layer": "CENTER", "from": [35, -32.5], "to": [55, -32.5]},
+
+    {"type": "dim-diameter", "layer": "THIN", "center": [-37.5, 0], "radius": 4.5,
+     "angle": {"deg": 45}, "text": "4-<>"},
+    {"type": "dim-diameter", "layer": "THIN", "center": [-70, 0], "radius": 32.5,
+     "angle": {"deg": 225}},
+    {"type": "dim-linear", "layer": "THIN", "from": [40, 40], "to": [40, -40], "at": [15, 0],
+     "direction": "vertical", "text": "%%c<>"},
+    {"type": "dim-linear", "layer": "THIN", "from": [40, 15], "to": [40, -15], "at": [27, 0],
+     "direction": "vertical", "text": "%%c<>"},
+    {"type": "dim-linear", "layer": "THIN", "from": [80, 25], "to": [80, -25], "at": [95, 0],
+     "direction": "vertical", "text": "%%c<>"},
+    {"type": "dim-linear", "layer": "THIN", "from": [40, 40], "to": [50, 40], "at": [45, 52],
+     "direction": "horizontal"},
+    {"type": "dim-linear", "layer": "THIN", "from": [40, -40], "to": [80, -25], "at": [60, -54],
+     "direction": "horizontal"}
+  ]
+}

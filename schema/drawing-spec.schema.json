@@ -28,6 +28,12 @@
         "$ref": "#/$defs/layer"
       }
     },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
     "entities": {
       "type": "array",
       "items": {
@@ -55,6 +61,18 @@
           },
           {
             "$ref": "#/$defs/insert"
+          },
+          {
+            "$ref": "#/$defs/dim-linear"
+          },
+          {
+            "$ref": "#/$defs/dim-diameter"
+          },
+          {
+            "$ref": "#/$defs/dim-radius"
+          },
+          {
+            "$ref": "#/$defs/hatch"
           }
         ]
       }
@@ -576,7 +594,7 @@
     },
     "insert": {
       "type": "object",
-      "description": "An INSERT of a block already defined in the drawing.",
+      "description": "An INSERT of a block: one defined in `blocks`, or one the drawing already has.",
       "properties": {
         "type": {
           "const": "insert"
@@ -627,6 +645,303 @@
         "type",
         "block",
         "at"
+      ],
+      "additionalProperties": false
+    },
+    "dim-linear": {
+      "type": "object",
+      "description": "A linear DIMENSION between two points. AutoCAD draws the extension lines, arrows and the measured value; editing the points updates the value.",
+      "properties": {
+        "type": {
+          "const": "dim-linear"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "from": {
+          "$ref": "#/$defs/point",
+          "description": "First point measured, on the part."
+        },
+        "to": {
+          "$ref": "#/$defs/point",
+          "description": "Second point measured, on the part."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Any point the dimension line passes through, away from the part (about 10 mm on paper)."
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "aligned"
+          ],
+          "description": "Measure the X distance (horizontal), the Y distance (vertical), or the true distance along from-to (aligned)."
+        },
+        "text": {
+          "type": "string",
+          "description": "Override text. \"<>\" stands for the measured value: \"%%c<>\" prefixes a diameter sign. Omit to show the value."
+        },
+        "dimstyle": {
+          "$ref": "#/$defs/name",
+          "description": "Dimension style. With a `sheet` it defaults to \"JIS\"; otherwise omit it to use the current style."
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to",
+        "at",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "dim-diameter": {
+      "type": "object",
+      "description": "A diameter DIMENSION of a circle, drawn across it; the value gets the diameter sign.",
+      "properties": {
+        "type": {
+          "const": "dim-diameter"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre of the circle."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Radius of the circle (half the diameter)."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction of the dimension line across the circle.",
+          "default": {
+            "deg": 45
+          }
+        },
+        "text": {
+          "type": "string",
+          "description": "Override text. \"<>\" stands for the measured value, e.g. \"6-<> キリ\"."
+        },
+        "dimstyle": {
+          "$ref": "#/$defs/name",
+          "description": "Dimension style. With a `sheet` it defaults to \"JIS\"."
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "dim-radius": {
+      "type": "object",
+      "description": "A radius DIMENSION of a circle or arc, drawn from the centre; the value gets an R.",
+      "properties": {
+        "type": {
+          "const": "dim-radius"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre of the arc."
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Radius of the arc."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction from the centre to the arc.",
+          "default": {
+            "deg": 45
+          }
+        },
+        "text": {
+          "type": "string",
+          "description": "Override text. \"<>\" stands for the measured value."
+        },
+        "dimstyle": {
+          "$ref": "#/$defs/name",
+          "description": "Dimension style. With a `sheet` it defaults to \"JIS\"."
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "hatch": {
+      "type": "object",
+      "description": "Section lining (the ANSI31 pattern: thin lines at 45°) inside closed boundaries.",
+      "properties": {
+        "type": {
+          "const": "hatch"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "boundaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "$ref": "#/$defs/point2"
+            }
+          },
+          "description": "Closed boundaries as lists of [x, y] vertices, without repeating the first vertex. The first is the outline of the cut face; each further one is a hole left unhatched."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Pattern scale: lines are 3.175 × scale apart. With a `sheet` it defaults to the scale factor (3.175 mm on paper); otherwise 1."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Added to the pattern's 45°: {\"deg\": 90} gives 135°, for an adjacent part.",
+          "default": {
+            "deg": 0
+          }
+        }
+      },
+      "required": [
+        "type",
+        "boundaries"
+      ],
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "description": "A block the command defines if the drawing does not have it yet; `insert` places it. Entity coordinates are relative to the block.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name",
+          "description": "Block name."
+        },
+        "base": {
+          "$ref": "#/$defs/point",
+          "description": "Insertion base point, in block coordinates.",
+          "default": [
+            0,
+            0
+          ]
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/line"
+              },
+              {
+                "$ref": "#/$defs/circle"
+              },
+              {
+                "$ref": "#/$defs/arc"
+              },
+              {
+                "$ref": "#/$defs/polyline"
+              },
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/mtext"
+              },
+              {
+                "$ref": "#/$defs/point"
+              },
+              {
+                "$ref": "#/$defs/hatch"
+              }
+            ]
+          },
+          "description": "What the block draws, in block coordinates."
+        }
+      },
+      "required": [
+        "name",
+        "entities"
       ],
       "additionalProperties": false
     }

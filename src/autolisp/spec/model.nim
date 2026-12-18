@@ -10,7 +10,10 @@
 ##
 ## With `"sheet": {"size": "A3", "scale": "1:2", ...}` the drawing follows the
 ## JIS conventions in `jis.nim`: standard layers, linetypes, a text style, and
-## a border with a title block.
+## a border with a title block, and a JIS dimension style.
+##
+## `"blocks": [{"name": "BOLT", "base": [0, 0], "entities": [...]}]` defines
+## blocks that `insert` entities place.
 
 import std/json
 
@@ -18,6 +21,7 @@ type
   FieldKind* = enum
     fkPoint      ## [x, y] or [x, y, z]; z defaults to 0
     fkPoints2    ## at least two [x, y] vertices
+    fkLoops      ## at least one closed loop of at least three [x, y] vertices
     fkNumber     ## finite JSON number, constrained by `rule`
     fkAngle      ## {"deg": n} or {"rad": n}: the unit is never implied
     fkString     ## any text
@@ -116,11 +120,62 @@ let entityDescs* = @[
                   "otherwise omit it to use the current style.")]),
   ItemDesc(typeName: "point", doc: "A POINT.",
     fields: @[req("at", fkPoint, "Location.")]),
-  ItemDesc(typeName: "insert", doc: "An INSERT of a block already defined in the drawing.",
+  ItemDesc(typeName: "insert",
+    doc: "An INSERT of a block: one defined in `blocks`, or one the drawing already has.",
     fields: @[req("block", fkName, "Block name."),
               req("at", fkPoint, "Insertion point."),
               opt("scale", fkNumber, "Uniform scale.", default = "1", rule = nrPositive),
-              opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}")])]
+              opt("rotation", fkAngle, "Rotation.", default = "{\"deg\": 0}")]),
+  ItemDesc(typeName: "dim-linear",
+    doc: "A linear DIMENSION between two points. AutoCAD draws the extension lines, " &
+         "arrows and the measured value; editing the points updates the value.",
+    fields: @[req("from", fkPoint, "First point measured, on the part."),
+              req("to", fkPoint, "Second point measured, on the part."),
+              req("at", fkPoint, "Any point the dimension line passes through, " &
+                  "away from the part (about 10 mm on paper)."),
+              FieldDesc(name: "direction", kind: fkEnum, required: true,
+                        choices: @["horizontal", "vertical", "aligned"],
+                        doc: "Measure the X distance (horizontal), the Y distance (vertical), " &
+                             "or the true distance along from-to (aligned)."),
+              opt("text", fkString, "Override text. \"<>\" stands for the measured value: " &
+                  "\"%%c<>\" prefixes a diameter sign. Omit to show the value."),
+              opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\"; " &
+                  "otherwise omit it to use the current style.")]),
+  ItemDesc(typeName: "dim-diameter",
+    doc: "A diameter DIMENSION of a circle, drawn across it; the value gets the diameter sign.",
+    fields: @[req("center", fkPoint, "Centre of the circle."),
+              req("radius", fkNumber, "Radius of the circle (half the diameter).", nrPositive),
+              opt("angle", fkAngle, "Direction of the dimension line across the circle.",
+                  default = "{\"deg\": 45}"),
+              opt("text", fkString, "Override text. \"<>\" stands for the measured value, " &
+                  "e.g. \"6-<> キリ\"."),
+              opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\".")]),
+  ItemDesc(typeName: "dim-radius",
+    doc: "A radius DIMENSION of a circle or arc, drawn from the centre; the value gets an R.",
+    fields: @[req("center", fkPoint, "Centre of the arc."),
+              req("radius", fkNumber, "Radius of the arc.", nrPositive),
+              opt("angle", fkAngle, "Direction from the centre to the arc.",
+                  default = "{\"deg\": 45}"),
+              opt("text", fkString, "Override text. \"<>\" stands for the measured value."),
+              opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\".")]),
+  ItemDesc(typeName: "hatch",
+    doc: "Section lining (the ANSI31 pattern: thin lines at 45°) inside closed boundaries.",
+    fields: @[req("boundaries", fkLoops, "Closed boundaries as lists of [x, y] vertices, " &
+                  "without repeating the first vertex. The first is the outline of the cut " &
+                  "face; each further one is a hole left unhatched."),
+              opt("scale", fkNumber, "Pattern scale: lines are 3.175 × scale apart. With a " &
+                  "`sheet` it defaults to the scale factor (3.175 mm on paper); otherwise 1.",
+                  rule = nrPositive),
+              opt("angle", fkAngle, "Added to the pattern's 45°: {\"deg\": 90} gives 135°, " &
+                  "for an adjacent part.", default = "{\"deg\": 0}")])]
+
+const blockEntityTypes* = ["line", "circle", "arc", "polyline", "text", "mtext", "point", "hatch"]
+
+let blockDesc* = ItemDesc(typeName: "block",
+  doc: "A block the command defines if the drawing does not have it yet; " &
+       "`insert` places it. Entity coordinates are relative to the block.",
+  fields: @[req("name", fkName, "Block name."),
+            opt("base", fkPoint, "Insertion base point, in block coordinates.", default = "[0, 0]")])
 
 let titleDesc* = ItemDesc(typeName: "title",
   doc: "The title block's entries. Any of them may be left out.",

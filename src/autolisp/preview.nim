@@ -3,18 +3,41 @@
 ## the `.lsp` draws, whether the program came from a JSON spec or Nim code.
 ##
 ## It is a check for people and agents, not a plot: text uses a generic font
-## and its width is estimated, INSERT shows a marker (block contents live in
-## the drawing), and linetypes are drawn by name (HIDDEN/DASHED dashed,
-## CENTER/DASHDOT dash-dot, PHANTOM long-dash-double-dot).
+## and its width is estimated, and linetypes are drawn by name (HIDDEN/DASHED
+## dashed, CENTER/DASHDOT dash-dot, PHANTOM long-dash-double-dot). A block
+## defined in the program is drawn at each INSERT; any other INSERT shows a
+## marker. DIMENSION and HATCH are drawn the way AutoCAD would draw them with
+## their DIMSTYLE, approximately: AutoCAD makes the real graphics itself.
 
-import std/[math, strutils, tables]
+import std/[math, strutils, tables, unicode]
 import ./[program, dxf, readback]
 
-type Box = object
-  lo, hi: (float, float)
-  empty: bool
+type
+  Box = object
+    lo, hi: (float, float)
+    empty: bool
+  Layer = object
+    color: int
+    linetype: string
+    lineweight: float                ## 1/100 mm, or -1 for the default
+  DimLook = object                   ## a DIMSTYLE's sizes, already multiplied by DIMSCALE
+    text, arrow, extOffset, extExtend, gap: float
+    decimals: int
+  Block = object
+    records: seq[Record]             ## the entities between BLOCK and ENDBLK
+    base: (float, float)
+  Canvas = object
+    layers: Table[string, Layer]
+    dimStyles: Table[string, DimLook]
+    blocks: Table[string, Block]
+    defs: seq[string]                ## <pattern> elements for hatches
 
-const glyphWidthRatio = 0.6          ## estimated advance of one character / height
+const
+  glyphWidthRatio = 0.6              ## estimated advance of one character / height
+  defaultLayer = Layer(color: 7, linetype: "Continuous", lineweight: -1.0)
+  # AutoCAD's metric STANDARD-style sizes, for a dimension without a known DIMSTYLE.
+  defaultDim = DimLook(text: 2.5, arrow: 2.5, extOffset: 0.625, extExtend: 1.25, gap: 0.625,
+                       decimals: 2)
 
 proc aciColor(aci: int): string =
   ## ACI 1..7 as on a white sheet: colour 7 is black, yellow is darkened to stay legible.
@@ -54,131 +77,279 @@ proc grow(b: var Box, x, y: float) =
 proc escapeXml(s: string): string =
   s.multiReplace(("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("\"", "&quot;"))
 
-type Layer = object
-  color: int
-  linetype: string
-  lineweight: float                ## 1/100 mm, or -1 for the default
+proc measuredText(value: float, override: string, decimals: int, prefix = ""): string =
+  ## The dimension text AutoCAD shows: the value with trailing zeros dropped
+  ## (DIMZIN 8), put in place of "<>" in an override; %%c is the diameter sign.
+  var v = formatFloat(value, ffDecimal, decimals)
+  if '.' in v: v = v.strip(leading = false, chars = {'0'}).strip(leading = false, chars = {'.'})
+  let shown = prefix & v
+  let t = if override.len == 0: shown
+          elif "<>" in override: override.replace("<>", shown)
+          else: override
+  t.replace("%%c", "⌀").replace("%%C", "⌀").replace("%%d", "°").replace("%%p", "±")
+
+proc textElement(tag, color: string, x, y, h, rotDeg: float, s: string,
+                 anchor = "start"): string =
+  result = "<text" & tag & " x=\"" & n(x) & "\" y=\"" & n(-y) & "\" font-size=\"" & n(h) &
+           "\" fill=\"" & color & "\" font-family=\"sans-serif\" text-anchor=\"" & anchor & "\""
+  if rotDeg != 0.0: result.add " transform=\"rotate(" & n(-rotDeg) & " " & n(x) & " " & n(-y) & ")\""
+  result.add ">" & escapeXml(s) & "</text>"
+
+proc drawDimension(c: Canvas, a: Record, tag, color, stroke: string,
+                   body: var seq[string], box: var Box) =
+  let look = c.dimStyles.getOrDefault(a.str(gcDimStyleName), defaultDim)
+  template ln(p, q: (float, float)) =
+    box.grow(p[0], p[1]); box.grow(q[0], q[1])
+    body.add "<line" & tag & " x1=\"" & n(p[0]) & "\" y1=\"" & n(-p[1]) & "\" x2=\"" & n(q[0]) &
+             "\" y2=\"" & n(-q[1]) & "\" " & stroke & "/>"
+  template arrow(tip, dir: (float, float)) =
+    ## A filled arrowhead at `tip`, pointing along `dir` (a unit vector).
+    let (bx, by) = (tip[0] - dir[0] * look.arrow, tip[1] - dir[1] * look.arrow)
+    let (wx, wy) = (-dir[1] * look.arrow / 6, dir[0] * look.arrow / 6)
+    box.grow(tip[0], tip[1])
+    body.add "<polygon" & tag & " points=\"" & n(tip[0]) & "," & n(-tip[1]) & " " &
+             n(bx + wx) & "," & n(-(by + wy)) & " " & n(bx - wx) & "," & n(-(by - wy)) &
+             "\" fill=\"" & color & "\" stroke=\"none\"/>"
+  template label(p, q: (float, float), s: string) =
+    ## Text above the segment p-q at its middle, turned to read from below or the right.
+    var ang = arctan2(q[1] - p[1], q[0] - p[0])
+    if ang > PI / 2 + 1e-9 or ang <= -PI / 2 + 1e-9: ang += PI
+    let (ux, uy) = (cos(ang), sin(ang))
+    let (mx, my) = ((p[0] + q[0]) / 2 - uy * look.gap, (p[1] + q[1]) / 2 + ux * look.gap)
+    let w = float(s.runeLen) * look.text * glyphWidthRatio
+    for (du, dv) in [(-w / 2, 0.0), (w / 2, 0.0), (-w / 2, look.text), (w / 2, look.text)]:
+      box.grow(mx + du * ux - dv * uy, my + du * uy + dv * ux)
+    body.add textElement(tag, color, mx, my, look.text, ang * 180 / PI, s, "middle")
+
+  let kind = int(a.num(gcDimType)) and 0x0f
+  let text = a.str(gcText)
+  let def = a.point(gcPoint)
+  case kind
+  of 0, 1:
+    let (e1, e2) = (a.point(gcDimExt1), a.point(gcDimExt2))
+    var u = if kind == 0: (cos(a.num(gcRotation)), sin(a.num(gcRotation)))
+            else: (e2[0] - e1[0], e2[1] - e1[1])
+    let len = hypot(u[0], u[1])
+    if len <= 0: return
+    u = (u[0] / len, u[1] / len)
+    proc onLine(p: (float, float)): (float, float) =
+      let t = (p[0] - def[0]) * u[0] + (p[1] - def[1]) * u[1]
+      (def[0] + u[0] * t, def[1] + u[1] * t)
+    let (d1, d2) = (onLine(e1), onLine(e2))
+    for (e, d) in [(e1, d1), (e2, d2)]:
+      let (vx, vy) = (d[0] - e[0], d[1] - e[1])
+      let vl = hypot(vx, vy)
+      if vl > look.extOffset:
+        let (wx, wy) = (vx / vl, vy / vl)
+        ln((e[0] + wx * look.extOffset, e[1] + wy * look.extOffset),
+           (d[0] + wx * look.extExtend, d[1] + wy * look.extExtend))
+    ln(d1, d2)
+    let dl = hypot(d2[0] - d1[0], d2[1] - d1[1])
+    if dl > 0:
+      let w = ((d2[0] - d1[0]) / dl, (d2[1] - d1[1]) / dl)
+      arrow(d1, (-w[0], -w[1])); arrow(d2, w)
+    label(d1, d2, measuredText(dl, text, look.decimals))
+  of 3, 4:
+    let p = a.point(gcDimArcPoint)
+    let r = hypot(p[0] - def[0], p[1] - def[1])
+    if r <= 0: return
+    let w = ((p[0] - def[0]) / r, (p[1] - def[1]) / r)
+    ln(def, p)
+    arrow(p, w)
+    if kind == 3: arrow(def, (-w[0], -w[1]))
+    let mid = if kind == 3: ((def[0] + p[0]) / 2, (def[1] + p[1]) / 2) else: def
+    label(mid, p, measuredText(r, text, look.decimals, if kind == 3: "⌀" else: "R"))
+  else:
+    body.add "<!-- DIMENSION type " & $kind & " is not previewed -->"
+
+proc drawHatch(c: var Canvas, a: Record, tag, color: string,
+               body: var seq[string], box: var Box) =
+  ## The boundaries filled with 45° lines through an SVG pattern; even-odd
+  ## filling leaves the islands empty, as AutoCAD's normal hatch style does.
+  let spacing = 3.175 * a.num(gcPatternScale, 1.0)
+  let angle = a.num(gcLineAngle, PI / 4) * 180 / PI
+  let id = "hatch" & $c.defs.len
+  c.defs.add "<pattern id=\"" & id & "\" patternUnits=\"userSpaceOnUse\" width=\"" & n(spacing) &
+             "\" height=\"" & n(spacing) & "\" patternTransform=\"rotate(" & n(-angle) &
+             ")\"><line x1=\"0\" y1=\"0\" x2=\"" & n(spacing) & "\" y2=\"0\" stroke=\"" & color &
+             "\" stroke-width=\"" & n(spacing / 12) & "\"/></pattern>"
+  var d: seq[string]
+  var ps = a.points(gcPoint)
+  ps = ps[1 .. ^1]                     # the first 10 is the elevation point
+  var i = 0
+  for (code, v) in a:
+    if code == gcPathVertices:
+      let count = int(v.intVal)
+      var part: seq[string]
+      for k in 0 ..< count:
+        let (x, y) = ps[i + k]
+        box.grow(x, y)
+        part.add n(x) & " " & n(-y)
+      d.add "M " & part.join(" L ") & " Z"
+      i += count
+  body.add "<path" & tag & " d=\"" & d.join(" ") & "\" fill=\"url(#" & id &
+           ")\" fill-rule=\"evenodd\" stroke=\"none\"/>"
+
+proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box: var Box)
+
+proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box: var Box) =
+  ## One entity record as SVG. `inherit` is the layer that entities on layer
+  ## "0" take (an INSERT's layer, inside a block), or "".
+  let kind = a.str(gcType)
+  var layerName = a.str(gcLayer, "0")
+  if layerName == "0" and inherit.len > 0: layerName = inherit
+  let layer = c.layers.getOrDefault(layerName, defaultLayer)
+  var aci = int(a.num(gcColor, 256.0))
+  if aci == 256 or aci == 0: aci = layer.color
+  let linetype = a.str(gcLinetype, layer.linetype)
+  let color = aciColor(aci)
+  var lw = a.num(gcLineweight, -1.0)
+  if lw < 0: lw = layer.lineweight
+  let width = if lw > 0: max(1.0, lw / 25.0) else: 1.0
+  var stroke = "stroke=\"" & color & "\" stroke-width=\"" & n(width) &
+               "\" fill=\"none\" vector-effect=\"non-scaling-stroke\""
+  let d = dashes(linetype)
+  if d.len > 0: stroke.add " stroke-dasharray=\"" & d & "\""
+  let tag = " data-layer=\"" & escapeXml(layerName) & "\""
+
+  case kind
+  of "LINE":
+    let (x1, y1) = a.point(gcPoint)
+    let (x2, y2) = a.point(gcPoint2)
+    box.grow(x1, y1); box.grow(x2, y2)
+    body.add "<line" & tag & " x1=\"" & n(x1) & "\" y1=\"" & n(-y1) & "\" x2=\"" & n(x2) &
+             "\" y2=\"" & n(-y2) & "\" " & stroke & "/>"
+  of "CIRCLE":
+    let (cx, cy) = a.point(gcPoint)
+    let r = a.num(gcRadius)
+    box.grow(cx - r, cy - r); box.grow(cx + r, cy + r)
+    body.add "<circle" & tag & " cx=\"" & n(cx) & "\" cy=\"" & n(-cy) & "\" r=\"" & n(r) &
+             "\" " & stroke & "/>"
+  of "ARC":
+    let (cx, cy) = a.point(gcPoint)
+    let r = a.num(gcRadius)
+    let a0 = a.num(gcStartAngle)
+    var span = (a.num(gcEndAngle) - a0) mod (2 * PI)
+    if span <= 0: span += 2 * PI
+    let (sx, sy) = (cx + r * cos(a0), cy + r * sin(a0))
+    let (ex, ey) = (cx + r * cos(a0 + span), cy + r * sin(a0 + span))
+    box.grow(sx, sy); box.grow(ex, ey)
+    for q in 0 .. 3:                 # the quadrant extremes the arc passes through
+      let t = float(q) * PI / 2
+      if ((t - a0) mod (2 * PI) + 2 * PI) mod (2 * PI) <= span:
+        box.grow(cx + r * cos(t), cy + r * sin(t))
+    body.add "<path" & tag & " d=\"M " & n(sx) & " " & n(-sy) & " A " & n(r) & " " & n(r) &
+             " 0 " & (if span > PI: "1" else: "0") & " 0 " & n(ex) & " " & n(-ey) & "\" " &
+             stroke & "/>"
+  of "LWPOLYLINE":
+    var pts: seq[string]
+    for (x, y) in a.points(gcPoint):
+      box.grow(x, y)
+      pts.add n(x) & "," & n(-y)
+    let closed = int(a.num(gcFlags)) == 1
+    body.add "<" & (if closed: "polygon" else: "polyline") & tag & " points=\"" &
+             pts.join(" ") & "\" " & stroke & "/>"
+  of "TEXT", "MTEXT":
+    let (x, y) = a.point(gcPoint)
+    let h = a.num(gcTextHeight)
+    let rot = a.num(gcRotation) * 180.0 / PI
+    let lines = a.str(gcText).replace("\\P", "\n").splitLines
+    var longest = 0
+    for l in lines: longest = max(longest, l.len)
+    var anchor = "start"
+    var dy = 0.0                     # baseline shift for the first line, in drawing units
+    if kind == "MTEXT":
+      let att = int(a.num(gcAttachment, 1.0))
+      anchor = ["start", "middle", "end"][(att - 1) mod 3]
+      let total = float(lines.len) * h * 1.4
+      dy = case (att - 1) div 3
+           of 0: h
+           of 1: h - total / 2
+           else: h - total
+    # The estimated text box, rotated about the insertion point.
+    let w = float(longest) * h * glyphWidthRatio
+    let left = case anchor
+               of "middle": -w / 2
+               of "end": -w
+               else: 0.0
+    let top = h - dy
+    let bottom = top - float(lines.len) * h * 1.4
+    let (c, s) = (cos(rot * PI / 180.0), sin(rot * PI / 180.0))
+    for (u, v) in [(left, bottom), (left + w, bottom), (left, top), (left + w, top)]:
+      box.grow(x + u * c - v * s, y + u * s + v * c)
+    var t = "<text" & tag & " x=\"" & n(x) & "\" y=\"" & n(-y) & "\" font-size=\"" & n(h) &
+            "\" fill=\"" & color & "\" font-family=\"sans-serif\" text-anchor=\"" & anchor & "\""
+    if rot != 0.0: t.add " transform=\"rotate(" & n(-rot) & " " & n(x) & " " & n(-y) & ")\""
+    t.add ">"
+    for i, l in lines:
+      let shift = if i == 0: dy else: h * 1.4
+      t.add "<tspan x=\"" & n(x) & "\" dy=\"" & n(shift) & "\">" & escapeXml(l) & "</tspan>"
+    body.add t & "</text>"
+  of "POINT":
+    let (x, y) = a.point(gcPoint)
+    box.grow(x, y)
+    body.add "<circle" & tag & " cx=\"" & n(x) & "\" cy=\"" & n(-y) &
+             "\" r=\"2\" fill=\"" & color & "\" vector-effect=\"non-scaling-stroke\"/>"
+  of "INSERT":
+    let (x, y) = a.point(gcPoint)
+    let name = a.str(gcName)
+    let btag = tag & " data-block=\"" & escapeXml(name) & "\""
+    if name notin c.blocks:
+      box.grow(x, y)
+      body.add "<g" & btag & "><path d=\"M " & n(x - 5) & " " & n(-y) & " H " & n(x + 5) &
+               " M " & n(x) & " " & n(-y - 5) & " V " & n(-y + 5) & "\" " & stroke & "/></g>"
+    else:
+      # Draw the block's records on this INSERT's layer, so its layer-0
+      # entities inherit it, then place them: base → origin, scale, rotate, move.
+      let blk = c.blocks[name]
+      var inner: seq[string]
+      var local = Box(empty: true)
+      for r in blk.records: c.draw(r, layerName, inner, local)
+      let k = a.num(gcScaleX, 1.0)
+      let rot = a.num(gcRotation)
+      if not local.empty:
+        let (cr, sr) = (cos(rot), sin(rot))
+        for (u0, v0) in [local.lo, local.hi, (local.lo[0], local.hi[1]), (local.hi[0], local.lo[1])]:
+          let (u, v) = (u0 - blk.base[0], v0 - blk.base[1])
+          box.grow(x + k * (u * cr - v * sr), y + k * (u * sr + v * cr))
+      body.add "<g" & btag & " transform=\"translate(" & n(x) & " " & n(-y) & ") rotate(" &
+               n(-rot * 180 / PI) & ") scale(" & n(k) & ") translate(" & n(-blk.base[0]) & " " &
+               n(blk.base[1]) & ")\">"
+      body.add inner
+      body.add "</g>"
+  of "DIMENSION": c.drawDimension(a, tag, color, stroke, body, box)
+  of "HATCH": c.drawHatch(a, tag, color, body, box)
+  else:
+    body.add "<!-- " & escapeXml(kind) & " is not previewed -->"
 
 proc previewSvg*(p: Program): string =
   ## A standalone SVG document. Drawing units become SVG user units with +Y up;
   ## stroke widths stay constant on screen.
-  let lists = records(p)
-
-  var layers = initTable[string, Layer]()
-  layers["0"] = Layer(color: 7, linetype: "Continuous", lineweight: -1.0)
+  var c = Canvas(layers: {"0": defaultLayer}.toTable)
   var body: seq[string]
   var box = Box(empty: true)
-
-  for a in lists:
+  var inBlock = ""                   # the block being defined, between BLOCK and ENDBLK
+  for a in records(p):
     let kind = a.str(gcType)
-    if kind == "LAYER":
-      layers[a.str(gcName)] = Layer(color: int(a.num(gcColor, 7.0)),
-                                    linetype: a.str(gcLinetype, "Continuous"),
-                                    lineweight: a.num(gcLineweight, -1.0))
-      continue
-    if kind in ["LTYPE", "STYLE"]: continue  # table records draw nothing
-    let layerName = a.str(gcLayer, "0")
-    let layer = layers.getOrDefault(layerName, Layer(color: 7, linetype: "Continuous", lineweight: -1.0))
-    var aci = int(a.num(gcColor, 256.0))
-    if aci == 256 or aci == 0: aci = layer.color
-    let linetype = a.str(gcLinetype, layer.linetype)
-    let color = aciColor(aci)
-    var lw = a.num(gcLineweight, -1.0)
-    if lw < 0: lw = layer.lineweight
-    let width = if lw > 0: max(1.0, lw / 25.0) else: 1.0
-    var stroke = "stroke=\"" & color & "\" stroke-width=\"" & n(width) &
-                 "\" fill=\"none\" vector-effect=\"non-scaling-stroke\""
-    let d = dashes(linetype)
-    if d.len > 0: stroke.add " stroke-dasharray=\"" & d & "\""
-    let tag = " data-layer=\"" & escapeXml(layerName) & "\""
-
     case kind
-    of "LINE":
-      let (x1, y1) = a.point(gcPoint)
-      let (x2, y2) = a.point(gcPoint2)
-      box.grow(x1, y1); box.grow(x2, y2)
-      body.add "<line" & tag & " x1=\"" & n(x1) & "\" y1=\"" & n(-y1) & "\" x2=\"" & n(x2) &
-               "\" y2=\"" & n(-y2) & "\" " & stroke & "/>"
-    of "CIRCLE":
-      let (cx, cy) = a.point(gcPoint)
-      let r = a.num(gcRadius)
-      box.grow(cx - r, cy - r); box.grow(cx + r, cy + r)
-      body.add "<circle" & tag & " cx=\"" & n(cx) & "\" cy=\"" & n(-cy) & "\" r=\"" & n(r) &
-               "\" " & stroke & "/>"
-    of "ARC":
-      let (cx, cy) = a.point(gcPoint)
-      let r = a.num(gcRadius)
-      let a0 = a.num(gcStartAngle)
-      var span = (a.num(gcEndAngle) - a0) mod (2 * PI)
-      if span <= 0: span += 2 * PI
-      let (sx, sy) = (cx + r * cos(a0), cy + r * sin(a0))
-      let (ex, ey) = (cx + r * cos(a0 + span), cy + r * sin(a0 + span))
-      box.grow(sx, sy); box.grow(ex, ey)
-      for q in 0 .. 3:                 # the quadrant extremes the arc passes through
-        let t = float(q) * PI / 2
-        if ((t - a0) mod (2 * PI) + 2 * PI) mod (2 * PI) <= span:
-          box.grow(cx + r * cos(t), cy + r * sin(t))
-      body.add "<path" & tag & " d=\"M " & n(sx) & " " & n(-sy) & " A " & n(r) & " " & n(r) &
-               " 0 " & (if span > PI: "1" else: "0") & " 0 " & n(ex) & " " & n(-ey) & "\" " &
-               stroke & "/>"
-    of "LWPOLYLINE":
-      let ps = a.points(gcPoint)
-      var pts: seq[string]
-      for (x, y) in ps:
-        box.grow(x, y)
-        pts.add n(x) & "," & n(-y)
-      let closed = int(a.num(gcFlags)) == 1
-      body.add "<" & (if closed: "polygon" else: "polyline") & tag & " points=\"" &
-               pts.join(" ") & "\" " & stroke & "/>"
-    of "TEXT", "MTEXT":
-      let (x, y) = a.point(gcPoint)
-      let h = a.num(gcTextHeight)
-      let rot = a.num(gcRotation) * 180.0 / PI
-      let lines = a.str(gcText).replace("\\P", "\n").splitLines
-      var longest = 0
-      for l in lines: longest = max(longest, l.len)
-      var anchor = "start"
-      var dy = 0.0                     # baseline shift for the first line, in drawing units
-      if kind == "MTEXT":
-        let att = int(a.num(gcAttachment, 1.0))
-        anchor = ["start", "middle", "end"][(att - 1) mod 3]
-        let total = float(lines.len) * h * 1.4
-        dy = case (att - 1) div 3
-             of 0: h
-             of 1: h - total / 2
-             else: h - total
-      # The estimated text box, rotated about the insertion point.
-      let w = float(longest) * h * glyphWidthRatio
-      let left = case anchor
-                 of "middle": -w / 2
-                 of "end": -w
-                 else: 0.0
-      let top = h - dy
-      let bottom = top - float(lines.len) * h * 1.4
-      let (c, s) = (cos(rot * PI / 180.0), sin(rot * PI / 180.0))
-      for (u, v) in [(left, bottom), (left + w, bottom), (left, top), (left + w, top)]:
-        box.grow(x + u * c - v * s, y + u * s + v * c)
-      var t = "<text" & tag & " x=\"" & n(x) & "\" y=\"" & n(-y) & "\" font-size=\"" & n(h) &
-              "\" fill=\"" & color & "\" font-family=\"sans-serif\" text-anchor=\"" & anchor & "\""
-      if rot != 0.0: t.add " transform=\"rotate(" & n(-rot) & " " & n(x) & " " & n(-y) & ")\""
-      t.add ">"
-      for i, l in lines:
-        let shift = if i == 0: dy else: h * 1.4
-        t.add "<tspan x=\"" & n(x) & "\" dy=\"" & n(shift) & "\">" & escapeXml(l) & "</tspan>"
-      body.add t & "</text>"
-    of "POINT":
-      let (x, y) = a.point(gcPoint)
-      box.grow(x, y)
-      body.add "<circle" & tag & " cx=\"" & n(x) & "\" cy=\"" & n(-y) &
-               "\" r=\"2\" fill=\"" & color & "\" vector-effect=\"non-scaling-stroke\"/>"
-    of "INSERT":
-      let (x, y) = a.point(gcPoint)
-      box.grow(x, y)
-      body.add "<g" & tag & " data-block=\"" & escapeXml(a.str(gcName)) & "\"><path d=\"M " &
-               n(x - 5) & " " & n(-y) & " H " & n(x + 5) & " M " & n(x) & " " & n(-y - 5) &
-               " V " & n(-y + 5) & "\" " & stroke & "/></g>"
+    of "LAYER":
+      c.layers[a.str(gcName)] = Layer(color: int(a.num(gcColor, 7.0)),
+                                      linetype: a.str(gcLinetype, "Continuous"),
+                                      lineweight: a.num(gcLineweight, -1.0))
+    of "DIMSTYLE":
+      let k = a.num(40, 1.0)           # DIMSCALE
+      c.dimStyles[a.str(gcName)] = DimLook(
+        text: a.num(140, 2.5) * k, arrow: a.num(41, 2.5) * k, extOffset: a.num(42, 0.625) * k,
+        extExtend: a.num(44, 1.25) * k, gap: a.num(147, 0.625) * k,
+        decimals: int(a.num(271, 2.0)))
+    of "LTYPE", "STYLE": discard       # table records draw nothing
+    of "BLOCK":
+      inBlock = a.str(gcName)
+      c.blocks[inBlock] = Block(base: a.point(gcPoint))
+    of "ENDBLK": inBlock = ""
     else:
-      body.add "<!-- " & escapeXml(kind) & " is not previewed -->"
+      if inBlock.len > 0: c.blocks[inBlock].records.add a
+      else: c.draw(a, "", body, box)
 
   if box.empty: box = Box(lo: (0.0, 0.0), hi: (100.0, 100.0))
   let pad = max(max(box.hi[0] - box.lo[0], box.hi[1] - box.lo[1]) * 0.05, 1.0)
@@ -188,5 +359,6 @@ proc previewSvg*(p: Program): string =
            n(vw) & " " & n(vh) & "\" width=\"800\" height=\"" & n(800 * vh / vw) & "\">\n" &
            "<rect x=\"" & n(vx) & "\" y=\"" & n(vy) & "\" width=\"" & n(vw) & "\" height=\"" &
            n(vh) & "\" fill=\"#ffffff\"/>\n"
+  if c.defs.len > 0: result.add "<defs>" & c.defs.join("") & "</defs>\n"
   for line in body: result.add line & "\n"
   result.add "</svg>\n"

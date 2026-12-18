@@ -67,15 +67,80 @@ For a part drawing, add a `sheet`. It gives you the JIS conventions for free:
 - Warnings (`jis.*`) do not block the build, but a finished drawing should
   have none.
 
+## Dimensions
+
+Dimension the part with dimension objects, not lines and text. Put them on
+`THIN`. With a `sheet` they use the `JIS` dimension style: 3.5 mm text above
+the line, closed arrows, sizes scaled with the sheet.
+
+```json
+{"type": "dim-linear", "layer": "THIN", "from": [0, 0], "to": [60, 0], "at": [30, -15],
+ "direction": "horizontal"},
+{"type": "dim-linear", "layer": "THIN", "from": [60, 20], "to": [60, -20], "at": [75, 0],
+ "direction": "vertical", "text": "%%c<>"},
+{"type": "dim-diameter", "layer": "THIN", "center": [0, 0], "radius": 5.5, "text": "4-<>"},
+{"type": "dim-radius", "layer": "THIN", "center": [20, 0], "radius": 3, "angle": {"deg": 135}}
+```
+
+- `from` and `to` are points on the part; `at` is any point the dimension
+  line should pass through, about 10 mm (on paper) away from the outline.
+  Keep a dimension out of the views and away from other dimensions: place
+  the smaller ones nearer the part.
+- `direction` is required: `horizontal` measures X, `vertical` measures Y,
+  `aligned` measures the true distance.
+- `text` replaces the value; `<>` stands for it. In a side view a diameter
+  is a `dim-linear` with `"text": "%%c<>"` (⌀). `dim-diameter` and
+  `dim-radius` add ⌀ and R themselves: `"4-<>"` reads 4-⌀11.
+- Dimension each size once, in the view that shows it best.
+- Each dimension is tied to the geometry it measures, so it follows when the
+  part is edited in AutoCAD. For that, `from` and `to` must be exactly a line
+  end, polyline vertex, arc end or circle centre the spec draws, and the
+  `center` and `radius` of a `dim-diameter` or `dim-radius` those of a drawn
+  circle or arc (in an inserted block counts). Otherwise you get the warning
+  `dim.unattached`: the dimension is drawn but stays loose. Copy the
+  coordinates from the geometry rather than retyping them.
+
+## Hatching
+
+A cut face in a section gets a `hatch` on `THIN`, plus its outline on
+`OUTLINE`:
+
+```json
+{"type": "hatch", "layer": "THIN", "boundaries": [[[40, 15], [40, 28], [50, 28], [50, 25], [80, 25], [80, 15]]]}
+```
+
+- Each boundary is the list of corners, without repeating the first. Loops
+  fill by odd parity: a loop inside another is a hole; separate loops are all
+  filled. Leave bores, holes and the space between two cut faces out.
+- `angle` turns the 45° lines: use `{"deg": 90}` for an adjacent part.
+
+## Blocks
+
+A feature repeated several times (a hole with its centre lines) can be a
+block, defined once in `blocks` and placed with `insert`:
+
+```json
+"blocks": [{"name": "HOLE9", "entities": [
+  {"type": "circle", "layer": "OUTLINE", "center": [0, 0], "radius": 4.5},
+  {"type": "line", "layer": "CENTER", "from": [-7, 0], "to": [7, 0]}]}],
+"entities": [{"type": "insert", "layer": "OUTLINE", "block": "HOLE9", "at": [45, 0]}]
+```
+
+Block entities are in block coordinates around `base` (default `[0, 0]`).
+A block holds geometry, text and hatches; dimensions and inserts go in the
+top-level `entities`.
+
 ## Limits today
 
 - Without a `sheet`, only `Continuous` is safe as a linetype: other
   linetypes must already be loaded in the drawing, or AutoCAD will not
   create the layer. With a `sheet`, the standard layers bring their own
   linetypes.
-- There are no dimension objects, hatches or block definitions yet. Draw a
-  dimension as a line plus a `text` value if the task needs one.
-- `insert` places a block that must already exist in the drawing.
+- Dimensions are linear, aligned, diameter and radius; there are no angular
+  dimensions, leaders, tolerances or surface symbols yet. Write those as
+  `text`.
+- The only hatch pattern is ANSI31 (section lining).
+- An `insert` of a block not in `blocks` warns: the drawing must already have it.
 
 ## Common mistakes
 
@@ -85,3 +150,6 @@ For a part drawing, add a `sheet`. It gives you the JIS conventions for free:
 - A real where an integer is required (`"color": 3.0`): write `3`.
 - Placing a mirrored or rotated copy by hand and slipping a sign: check the
   preview, and keep features symmetric about the origin when the part is.
+- A `dim-linear` without `direction`, or `horizontal` between two points
+  with the same X: it measures 0.
+- Hatching the bore of a section: the hollow is not a cut face.
