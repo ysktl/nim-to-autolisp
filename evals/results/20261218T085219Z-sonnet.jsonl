@@ -1,0 +1,21 @@
+{"task": "01-base-plate", "model": "sonnet", "passed": true, "graded": true, "score": "6/6", "corrections": 1}
+{"task": "02-washer", "model": "sonnet", "passed": true, "graded": true, "score": "5/5", "corrections": 1}
+{"task": "03-flange", "model": "sonnet", "passed": true, "graded": true, "score": "4/4", "corrections": 0}
+{"task": "04-l-bracket", "model": "sonnet", "passed": true, "graded": true, "score": "2/2", "corrections": 1}
+{"task": "05-stepped-shaft", "model": "sonnet", "passed": true, "graded": true, "score": "5/5", "corrections": 1}
+{"task": "06-plate-dims", "model": "sonnet", "passed": true, "graded": true, "score": "5/5", "corrections": 0}
+{"task": "07-washer-2to1", "model": "sonnet", "passed": true, "graded": true, "score": "8/8", "corrections": 0}
+{"task": "08-collar-section", "model": "sonnet", "passed": true, "graded": true, "score": "8/8", "corrections": 0}
+{"task": "09-counterbore-plate", "model": "sonnet", "passed": true, "graded": true, "score": "10/10", "corrections": 0}
+{"task": "10-tapped-pcd", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 0}
+{"task": "11-keyseat-section", "model": "sonnet", "passed": true, "graded": true, "score": "6/6", "corrections": 0}
+{"task": "12-hub-keyway", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 0}
+{"task": "13-threaded-stud", "model": "sonnet", "passed": true, "graded": true, "score": "9/9", "corrections": 0}
+{"task": "14-fit-spindle", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 0}
+{"task": "15-surface-symbols", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 1}
+{"task": "16-datum-perpendicularity", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 0}
+{"task": "17-position-tolerance", "model": "sonnet", "passed": true, "graded": true, "score": "7/7", "corrections": 0}
+{"task": "18-flange-section", "model": "sonnet", "passed": true, "graded": true, "score": "10/10", "corrections": 0}
+{"task": "19-countersink-cover", "model": "sonnet", "passed": true, "graded": true, "score": "9/9", "corrections": 0}
+{"task": "20-gear-blank", "model": "sonnet", "passed": true, "graded": true, "score": "9/9", "corrections": 0}
+{"summary": true, "model": "sonnet", "passed": 20, "total": 20}

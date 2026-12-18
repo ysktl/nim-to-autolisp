@@ -6,14 +6,14 @@ proc gradeFile(checks, spec: string): JsonNode =
   grade(buildSpec(parseJson(spec)), parseFile(checks))
 
 suite "eval tasks":
-  test "there are five tasks, each with a prompt, checks and a reference":
+  test "there are twenty tasks, each with a prompt, checks and a reference":
     var n = 0
     for dir in walkDirs("evals/tasks/*"):
       inc n
       for f in ["prompt.md", "checks.json", "reference.json"]:
         checkpoint dir / f
         check fileExists(dir / f)
-    check n == 5
+    check n == 20
 
   test "every reference spec passes every check of its task":
     for dir in walkDirs("evals/tasks/*"):
@@ -52,3 +52,17 @@ suite "grade checks":
     check not one(%*{"type": "LINE", "layer": "B"})
     check one(%*{"type": "LAYER", "name": "A"})
     check not one(%*{"type": "LWPOLYLINE", "closed": false})
+
+  test "measures reads what a dimension shows, whatever its kind":
+    let dims = """{"specVersion": 1, "command": "T", "entities": [
+      {"type": "dim-linear", "from": [0, 0], "to": [30, 40], "at": [0, 50], "direction": "horizontal"},
+      {"type": "dim-linear", "from": [0, 0], "to": [30, 40], "at": [-5, 5], "direction": "aligned"},
+      {"type": "dim-diameter", "center": [0, 0], "radius": 6, "text": "M12"},
+      {"type": "dim-radius", "center": [0, 0], "radius": 6}]}"""
+    proc has(c: JsonNode): bool = grade(buildSpec(parseJson(dims)), %*{"checks": [c]})["passed"].getBool
+    check has(%*{"type": "DIMENSION", "measures": 30})
+    check has(%*{"type": "DIMENSION", "measures": 50})
+    check has(%*{"type": "DIMENSION", "measures": 12, "text_contains": "M12"})
+    check has(%*{"type": "DIMENSION", "measures": 6})
+    check not has(%*{"type": "DIMENSION", "measures": 40})
+    check not has(%*{"type": "LINE", "measures": 30})

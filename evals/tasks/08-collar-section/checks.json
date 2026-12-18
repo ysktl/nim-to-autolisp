@@ -1,0 +1,9 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "upper", "what": "上側の切り口", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[0, 10], [30, 10], [30, 20], [0, 20]]},
+  {"id": "lower", "what": "下側の切り口", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[0, -20], [30, -20], [30, -10], [0, -10]]},
+  {"id": "hatch", "what": "ANSI31 のハッチングが THIN にある", "type": "HATCH", "layer": "THIN", "name": "ANSI31"},
+  {"id": "dim-30", "what": "長さ 30", "type": "DIMENSION", "layer": "THIN", "measures": 30},
+  {"id": "dim-40", "what": "⌀40", "type": "DIMENSION", "layer": "THIN", "measures": 40, "text_contains": "%%c"},
+  {"id": "dim-20", "what": "⌀20", "type": "DIMENSION", "layer": "THIN", "measures": 20, "text_contains": "%%c"},
+  {"id": "sheet-title", "what": "表題欄の図名「カラー」", "type": "TEXT", "layer": "TITLE", "text_contains": "カラー"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-008", "type": "TEXT", "layer": "TITLE", "text_contains": "E-008"}]}

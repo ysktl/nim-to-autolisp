@@ -1,0 +1,130 @@
+{
+ "specVersion": 1,
+ "command": "BRACKET",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "取付板",
+   "number": "E-017",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -50,
+     -35
+    ],
+    [
+     50,
+     -35
+    ],
+    [
+     50,
+     35
+    ],
+    [
+     -50,
+     35
+    ]
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -35,
+    0
+   ],
+   "dia": 10,
+   "callout": {
+    "count": 2,
+    "angle": {
+     "deg": 60
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    35,
+    0
+   ],
+   "dia": 10
+  },
+  {
+   "type": "datum",
+   "at": [
+    20,
+    -35
+   ],
+   "letter": "A"
+  },
+  {
+   "type": "datum",
+   "at": [
+    -50,
+    -20
+   ],
+   "angle": {
+    "deg": 180
+   },
+   "letter": "B"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    -20,
+    47
+   ],
+   "symbol": "position",
+   "diameter": true,
+   "value": "0.1",
+   "datums": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -35,
+    0
+   ],
+   "to": [
+    35,
+    0
+   ],
+   "at": [
+    0,
+    -20
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -50,
+    35
+   ],
+   "to": [
+    50,
+    35
+   ],
+   "at": [
+    0,
+    60
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

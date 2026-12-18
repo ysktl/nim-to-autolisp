@@ -4,6 +4,20 @@ You describe a 2D drawing as JSON. The tool checks it, tells you exactly what
 is wrong, and turns a valid spec into an AutoLISP `.lsp` file that draws it
 in AutoCAD. You never write AutoLISP or Nim.
 
+## A spec at a glance
+
+```json
+{"specVersion": 1, "command": "PLATE",
+ "sheet": {"size": "A4", "scale": "1:1", "title": {"name": "プレート", "number": "A-001"}},
+ "entities": [
+   {"type": "polyline", "layer": "OUTLINE", "closed": true,
+    "vertices": [[-50, -30], [50, -30], [50, 30], [-50, 30]]},
+   {"type": "dim-linear", "layer": "THIN", "from": [-50, -30], "to": [50, -30],
+    "at": [0, -45], "direction": "horizontal"}]}
+```
+
+`specVersion` (always 1), `command` and `entities` are required.
+
 ## Workflow
 
 1. Read the schema (`describe_schema`, or `autolispc schema`).
@@ -219,7 +233,8 @@ To dimension a keyway, the notch corners are at ±b/2 across the keyway, at
   perpendicularity, angularity, position, concentricity, symmetry,
   circular-runout, total-runout. Orientation, run-out, concentricity and
   symmetry need `datums`; form tolerances take none. `leader` draws a line
-  from the frame (first point) to the arrow on the feature (last point).
+  from `at` through its points to the arrow at the last one, on the feature:
+  `"leader": [[40, 30], [30, 10]]`.
 - `leader` is a thin leader line: the arrow at the first point (`dot` when
   it starts inside a face), the `text` at the last.
 

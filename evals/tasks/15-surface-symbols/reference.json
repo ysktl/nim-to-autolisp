@@ -1,0 +1,93 @@
+{
+ "specVersion": 1,
+ "command": "GUIDE",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "ガイドブロック",
+   "number": "E-015",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -40,
+     -20
+    ],
+    [
+     40,
+     -20
+    ],
+    [
+     40,
+     20
+    ],
+    [
+     -40,
+     20
+    ]
+   ]
+  },
+  {
+   "type": "surface",
+   "at": [
+    0,
+    20
+   ],
+   "value": "Ra 1.6"
+  },
+  {
+   "type": "surface",
+   "at": [
+    40,
+    0
+   ],
+   "angle": {
+    "deg": 0
+   },
+   "value": "Ra 6.3"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    -20
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    0,
+    -35
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    -20
+   ],
+   "to": [
+    -40,
+    20
+   ],
+   "at": [
+    -55,
+    0
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

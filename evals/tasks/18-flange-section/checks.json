@@ -1,0 +1,11 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 100", "type": "CIRCLE", "layer": "OUTLINE", "radius": 50, "centers": [[-80, 0]]},
+  {"id": "holes", "what": "⌀11 の穴 4 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5.5, "count": 4, "centers": [[-42.5, 0], [-80, 37.5], [-117.5, 0], [-80, -37.5]]},
+  {"id": "region", "what": "断面の切り口（y = 20〜32）", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[50, 20], [65, 20], [65, 32], [50, 32]]},
+  {"id": "region-outer", "what": "断面の切り口（y = 43〜50）", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[50, 43], [65, 43], [65, 50], [50, 50]]},
+  {"id": "hatch", "what": "断面のハッチング", "type": "HATCH", "layer": "THIN", "name": "ANSI31"},
+  {"id": "callout", "what": "4×⌀11 キリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "キリ", "measures": 11},
+  {"id": "dim-15", "what": "厚さ 15", "type": "DIMENSION", "layer": "THIN", "measures": 15},
+  {"id": "dim-40", "what": "穴径 ⌀40", "type": "DIMENSION", "layer": "THIN", "measures": 40},
+  {"id": "sheet-title", "what": "表題欄の図名「フランジ」", "type": "TEXT", "layer": "TITLE", "text_contains": "フランジ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-018", "type": "TEXT", "layer": "TITLE", "text_contains": "E-018"}]}

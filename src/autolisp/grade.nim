@@ -4,21 +4,40 @@
 ##
 ## A checks file is `{"tolerance": 0.01, "checks": [CHECK, ...]}`. A CHECK
 ## selects records by `type` (DXF name: "LINE", "CIRCLE", "ARC",
-## "LWPOLYLINE", "TEXT", "MTEXT", "LAYER") and optional filters, then asserts:
+## "LWPOLYLINE", "TEXT", "MTEXT", "LAYER", "DIMENSION", "HATCH", "TOLERANCE",
+## "INSERT") and optional filters, then asserts:
 ##
-##   filters:  layer, radius, closed, text_contains, name (LAYER only)
+##   filters:  layer, radius, closed, text_contains (group 1: also a
+##             dimension's override or a frame's codes), name (group 2: a
+##             LAYER's name, a HATCH's pattern, an INSERT's block),
+##             measures (DIMENSION: the value it shows, before any override)
 ##   asserts:  count (exact; default "at least one"),
 ##             centers   every listed point is the centre of a distinct match,
 ##             vertices  some match has exactly these vertices, in any order,
 ##             endpoints some LINE match runs between these two points, either way
 
-import std/[json, strutils]
+import std/[json, math, strutils]
 import ./[program, dxf, readback]
 
 proc near(a, b, tol: float): bool = abs(a - b) <= tol
 proc near(a, b: Pt, tol: float): bool = near(a[0], b[0], tol) and near(a[1], b[1], tol)
 
 proc pt(n: JsonNode): Pt = (n[0].getFloat, n[1].getFloat)
+
+proc measured(r: Record): float =
+  ## What a DIMENSION measures: along its rotation, between its points, or
+  ## across / out to its circle.
+  case int(r.num(gcDimType)) and 0x0f
+  of 0:
+    let (a, b) = (r.point(gcDimExt1), r.point(gcDimExt2))
+    let t = r.num(gcRotation)
+    abs((b[0] - a[0]) * cos(t) + (b[1] - a[1]) * sin(t))
+  of 1:
+    let (a, b) = (r.point(gcDimExt1), r.point(gcDimExt2))
+    hypot(b[0] - a[0], b[1] - a[1])
+  else:
+    let (a, b) = (r.point(gcPoint), r.point(gcDimArcPoint))
+    hypot(b[0] - a[0], b[1] - a[1])
 
 proc matches(r: Record, c: JsonNode, tol: float): bool =
   if r.str(gcType) != c["type"].getStr: return false
@@ -27,6 +46,9 @@ proc matches(r: Record, c: JsonNode, tol: float): bool =
   if c.hasKey("radius") and not near(r.num(gcRadius), c["radius"].getFloat, tol): return false
   if c.hasKey("closed") and (int(r.num(gcFlags)) == 1) != c["closed"].getBool: return false
   if c.hasKey("text_contains") and c["text_contains"].getStr notin r.str(gcText): return false
+  if c.hasKey("measures") and
+     (r.str(gcType) != "DIMENSION" or not near(measured(r), c["measures"].getFloat, tol)):
+    return false
   true
 
 proc sameVertices(have: seq[Pt], want: JsonNode, tol: float): bool =

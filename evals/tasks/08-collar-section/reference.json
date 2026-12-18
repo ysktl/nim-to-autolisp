@@ -1,0 +1,176 @@
+{
+ "specVersion": 1,
+ "command": "COLLAR",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "カラー",
+   "number": "E-008",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     0,
+     10
+    ],
+    [
+     30,
+     10
+    ],
+    [
+     30,
+     20
+    ],
+    [
+     0,
+     20
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     0,
+     -20
+    ],
+    [
+     30,
+     -20
+    ],
+    [
+     30,
+     -10
+    ],
+    [
+     0,
+     -10
+    ]
+   ]
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      0,
+      10
+     ],
+     [
+      30,
+      10
+     ],
+     [
+      30,
+      20
+     ],
+     [
+      0,
+      20
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      0,
+      -20
+     ],
+     [
+      30,
+      -20
+     ],
+     [
+      30,
+      -10
+     ],
+     [
+      0,
+      -10
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -3,
+    0
+   ],
+   "to": [
+    33,
+    0
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -20
+   ],
+   "to": [
+    30,
+    -20
+   ],
+   "at": [
+    15,
+    -32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    30,
+    20
+   ],
+   "to": [
+    30,
+    -20
+   ],
+   "at": [
+    50,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    30,
+    10
+   ],
+   "to": [
+    30,
+    -10
+   ],
+   "at": [
+    40,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  }
+ ]
+}

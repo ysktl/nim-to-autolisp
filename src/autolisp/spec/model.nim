@@ -24,7 +24,7 @@ import std/json
 type
   FieldKind* = enum
     fkPoint      ## [x, y] or [x, y, z]; z defaults to 0
-    fkPoints2    ## at least two [x, y] vertices
+    fkPoints2    ## at least `lo` (default two) [x, y] vertices
     fkLoops      ## at least one closed loop of at least three [x, y] vertices
     fkNumber     ## finite JSON number, constrained by `rule`
     fkAngle      ## {"deg": n} or {"rad": n}: the unit is never implied
@@ -212,8 +212,10 @@ let entityDescs* = @[
               FieldDesc(name: "diameter", kind: fkBool, default: "false",
                         doc: "Put ⌀ before the value: the zone is a cylinder (position of a hole)."),
               opt("datums", fkLabels, "Datum letters, primary first, e.g. [\"A\", \"B\"]."),
-              opt("leader", fkPoints2, "A leader from the frame to the feature: points from " &
-                  "the frame's edge to the arrow tip on the feature or its extension line.")]),
+              FieldDesc(name: "leader", kind: fkPoints2, lo: 1,
+                        doc: "A leader from the frame to the feature: it starts at `at`, runs " &
+                             "through these points and ends with the arrow at the last one, " &
+                             "on the feature or its extension line.")]),
   ItemDesc(typeName: "leader", part: true, needsSheet: true,
     doc: "A leader line (THIN) from a feature to a note: the arrow at the first point.",
     fields: @[req("points", fkPoints2, "From the tip on the feature to the end of the line."),

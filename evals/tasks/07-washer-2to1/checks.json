@@ -1,0 +1,9 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 20", "type": "CIRCLE", "layer": "OUTLINE", "radius": 10, "centers": [[0, 0]]},
+  {"id": "inner", "what": "内径 10.5", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5.25, "centers": [[0, 0]]},
+  {"id": "centre-h", "what": "横の中心線", "type": "LINE", "layer": "CENTER", "endpoints": [[-13, 0], [13, 0]]},
+  {"id": "dim-20", "what": "⌀20 の寸法", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "dim-10.5", "what": "⌀10.5 の寸法", "type": "DIMENSION", "layer": "THIN", "measures": 10.5},
+  {"id": "scale", "what": "表題欄の尺度 2:1", "type": "TEXT", "layer": "TITLE", "text_contains": "2:1"},
+  {"id": "sheet-title", "what": "表題欄の図名「平座金」", "type": "TEXT", "layer": "TITLE", "text_contains": "平座金"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-007", "type": "TEXT", "layer": "TITLE", "text_contains": "E-007"}]}
