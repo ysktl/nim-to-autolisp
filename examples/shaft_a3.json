@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/drawing-spec.schema.json",
+  "specVersion": 1,
+  "command": "SHAFT",
+  "comment": "shaft_a3: a stepped shaft on a JIS A3 sheet at 1:1 with an M16 thread, a keyseat section, fits and a surface symbol. Load it, then run SHAFT.",
+  "sheet": {
+    "size": "A3",
+    "scale": "1:1",
+    "title": {"name": "段付き軸", "number": "NTA-0004", "material": "S45C",
+              "drawnBy": "nim-to-autolisp", "date": "2026-12-18"}
+  },
+  "entities": [
+    {"type": "polyline", "layer": "OUTLINE", "closed": true,
+     "vertices": [[-60, -8], [-60, 8], [-40, 8], [-40, 15], [40, 15], [40, 12.5], [80, 12.5],
+                  [80, -12.5], [40, -12.5], [40, -15], [-40, -15], [-40, -8]]},
+    {"type": "line", "layer": "OUTLINE", "from": [-40, 8], "to": [-40, -8]},
+    {"type": "line", "layer": "OUTLINE", "from": [40, 12.5], "to": [40, -12.5]},
+    {"type": "line", "layer": "CENTER", "from": [-65, 0], "to": [85, 0]},
+    {"type": "thread", "from": [-60, 0], "to": [-43, 0], "size": "M16"},
+    {"type": "keyway", "center": [150, 0], "dia": 25, "on": "shaft", "hatch": true},
+
+    {"type": "dim-linear", "layer": "THIN", "from": [-60, 8], "to": [-60, -8], "at": [-75, 0],
+     "direction": "vertical", "text": "M16"},
+    {"type": "dim-linear", "layer": "THIN", "from": [40, 15], "to": [40, -15], "at": [105, 0],
+     "direction": "vertical", "text": "%%c<>", "tolerance": {"upper": 0, "lower": -0.021}},
+    {"type": "dim-linear", "layer": "THIN", "from": [80, 12.5], "to": [80, -12.5], "at": [93, 0],
+     "direction": "vertical", "text": "%%c<>", "tolerance": {"fit": "h7"}},
+    {"type": "dim-linear", "layer": "THIN", "from": [-40, -15], "to": [40, -15], "at": [0, -27],
+     "direction": "horizontal"},
+    {"type": "dim-linear", "layer": "THIN", "from": [-60, -8], "to": [80, -12.5], "at": [0, -40],
+     "direction": "horizontal"},
+    {"type": "dim-linear", "layer": "THIN", "from": [146, 8.5], "to": [154, 8.5], "at": [150, 25],
+     "direction": "horizontal", "tolerance": {"fit": "N9"}},
+
+    {"type": "surface", "at": [0, 15], "value": "Ra 1.6"},
+    {"type": "text", "layer": "THIN", "text": "A-A", "at": [143, -30], "height": 5}
+  ]
+}
