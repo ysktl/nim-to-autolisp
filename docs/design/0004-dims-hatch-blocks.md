@@ -118,7 +118,7 @@ confirm:
 
 All six held.
 
-### Second check: the geometry links
+### Second check: the geometry links, passed 2026-12-18
 
 Same drawing and steps, with the new `.lsp`. Confirm:
 
@@ -136,3 +136,6 @@ Same drawing and steps, with the new `.lsp`. Confirm:
   moved. Associating to geometry inside a block reference is the step most
   likely to differ between versions; if it fails, note what `DIMREASSOCIATE`
   printed.
+
+All five held, with no error, including the 4-⌀9 link into the HOLE9
+block reference. The 0.6 gate is met.
