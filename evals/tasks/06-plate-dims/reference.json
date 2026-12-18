@@ -1,0 +1,74 @@
+{
+ "specVersion": 1,
+ "command": "PLATE",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "プレート",
+   "number": "E-006",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -50,
+     -30
+    ],
+    [
+     50,
+     -30
+    ],
+    [
+     50,
+     30
+    ],
+    [
+     -50,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -50,
+    -30
+   ],
+   "to": [
+    50,
+    -30
+   ],
+   "at": [
+    0,
+    -45
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    50,
+    -30
+   ],
+   "to": [
+    50,
+    30
+   ],
+   "at": [
+    65,
+    0
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

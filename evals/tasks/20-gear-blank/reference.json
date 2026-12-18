@@ -1,0 +1,115 @@
+{
+ "specVersion": 1,
+ "command": "GEARBLANK",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "歯車素材",
+   "number": "E-020",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 40
+  },
+  {
+   "type": "keyway",
+   "center": [
+    0,
+    0
+   ],
+   "dia": 30,
+   "on": "hub"
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 40,
+   "angle": {
+    "deg": 210
+   },
+   "tolerance": {
+    "fit": "h8"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -4,
+    18.3
+   ],
+   "to": [
+    4,
+    18.3
+   ],
+   "at": [
+    0,
+    30
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "fit": "Js9"
+   }
+  },
+  {
+   "type": "datum",
+   "at": [
+    0,
+    -15
+   ],
+   "angle": {
+    "deg": 90
+   },
+   "letter": "A"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    45,
+    50
+   ],
+   "symbol": "circular-runout",
+   "value": "0.03",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     45,
+     50
+    ],
+    [
+     28.284271,
+     28.284271
+    ]
+   ]
+  },
+  {
+   "type": "surface",
+   "at": [
+    -20,
+    34.641016
+   ],
+   "angle": {
+    "deg": 120
+   },
+   "value": "Ra 3.2"
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "specVersion": 1,
+ "command": "SPINDLE",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "スピンドル",
+   "number": "E-014",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     0,
+     -12.5
+    ],
+    [
+     0,
+     12.5
+    ],
+    [
+     40,
+     12.5
+    ],
+    [
+     40,
+     17.5
+    ],
+    [
+     70,
+     17.5
+    ],
+    [
+     70,
+     12.5
+    ],
+    [
+     110,
+     12.5
+    ],
+    [
+     110,
+     -12.5
+    ],
+    [
+     70,
+     -12.5
+    ],
+    [
+     70,
+     -17.5
+    ],
+    [
+     40,
+     -17.5
+    ],
+    [
+     40,
+     -12.5
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    40,
+    12.5
+   ],
+   "to": [
+    40,
+    -12.5
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    70,
+    12.5
+   ],
+   "to": [
+    70,
+    -12.5
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -3,
+    0
+   ],
+   "to": [
+    113,
+    0
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    12.5
+   ],
+   "to": [
+    0,
+    -12.5
+   ],
+   "at": [
+    -15,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "fit": "k6"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    110,
+    12.5
+   ],
+   "to": [
+    110,
+    -12.5
+   ],
+   "at": [
+    125,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "fit": "k6"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    17.5
+   ],
+   "to": [
+    40,
+    -17.5
+   ],
+   "at": [
+    55,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "upper": 0,
+    "lower": -0.1
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -12.5
+   ],
+   "to": [
+    110,
+    -12.5
+   ],
+   "at": [
+    55,
+    -40
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "plusMinus": 0.2
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    -17.5
+   ],
+   "to": [
+    70,
+    -17.5
+   ],
+   "at": [
+    55,
+    -28
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

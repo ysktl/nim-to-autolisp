@@ -1,0 +1,116 @@
+{
+ "specVersion": 1,
+ "command": "STUD",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "植込みボルト",
+   "number": "E-013",
+   "material": "SCM435",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     0,
+     -6
+    ],
+    [
+     50,
+     -6
+    ],
+    [
+     50,
+     6
+    ],
+    [
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -3,
+    0
+   ],
+   "to": [
+    53,
+    0
+   ]
+  },
+  {
+   "type": "thread",
+   "from": [
+    0,
+    0
+   ],
+   "to": [
+    20,
+    0
+   ],
+   "size": "M12"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    -6
+   ],
+   "at": [
+    -15,
+    0
+   ],
+   "direction": "vertical",
+   "text": "M12"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    20,
+    6
+   ],
+   "at": [
+    10,
+    18
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -6
+   ],
+   "to": [
+    50,
+    -6
+   ],
+   "at": [
+    25,
+    -20
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

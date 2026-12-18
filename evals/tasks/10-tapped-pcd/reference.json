@@ -1,0 +1,104 @@
+{
+ "specVersion": 1,
+ "command": "ENDCAP",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "エンドキャップ",
+   "number": "E-010",
+   "material": "A5052",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 40
+  },
+  {
+   "type": "circle",
+   "layer": "CENTER",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 30
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -43,
+    0
+   ],
+   "to": [
+    43,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    0,
+    -43
+   ],
+   "to": [
+    0,
+    43
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    0.0,
+    30.0
+   ],
+   "thread": "M6",
+   "depth": 10,
+   "callout": {
+    "count": 3,
+    "angle": {
+     "deg": 135
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -25.980762,
+    -15.0
+   ],
+   "thread": "M6",
+   "depth": 10
+  },
+  {
+   "type": "hole",
+   "center": [
+    25.980762,
+    -15.0
+   ],
+   "thread": "M6",
+   "depth": 10
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 40,
+   "angle": {
+    "deg": 20
+   }
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "specVersion": 1,
+ "command": "ANGLEBLK",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "直角ブロック",
+   "number": "E-016",
+   "material": "FC250",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -30,
+     -20
+    ],
+    [
+     30,
+     -20
+    ],
+    [
+     30,
+     20
+    ],
+    [
+     -30,
+     20
+    ]
+   ]
+  },
+  {
+   "type": "datum",
+   "at": [
+    0,
+    -20
+   ],
+   "letter": "A"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    45,
+    30
+   ],
+   "symbol": "perpendicularity",
+   "value": "0.05",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     45,
+     30
+    ],
+    [
+     40,
+     30
+    ],
+    [
+     30,
+     10
+    ]
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -30,
+    20
+   ],
+   "to": [
+    30,
+    20
+   ],
+   "at": [
+    0,
+    32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -30,
+    -20
+   ],
+   "to": [
+    -30,
+    20
+   ],
+   "at": [
+    -45,
+    0
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

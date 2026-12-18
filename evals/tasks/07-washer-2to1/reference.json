@@ -1,0 +1,83 @@
+{
+ "specVersion": 1,
+ "command": "WASHER",
+ "sheet": {
+  "size": "A4",
+  "scale": "2:1",
+  "title": {
+   "name": "平座金",
+   "number": "E-007",
+   "material": "SPCC",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 10
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 5.25
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -13,
+    0
+   ],
+   "to": [
+    13,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    0,
+    -13
+   ],
+   "to": [
+    0,
+    13
+   ]
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 10,
+   "angle": {
+    "deg": 30
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 5.25,
+   "angle": {
+    "deg": 135
+   }
+  }
+ ]
+}

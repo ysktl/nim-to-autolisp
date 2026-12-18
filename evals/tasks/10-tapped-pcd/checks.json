@@ -1,0 +1,8 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "minor", "what": "めねじの内径（太い円 ⌀4.917）3 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 2.4585, "count": 3, "centers": [[0.0, 30.0], [-25.980762, -15.0], [25.980762, -15.0]]},
+  {"id": "major", "what": "めねじの谷の径（細い 3/4 円 ⌀6）3 個", "type": "ARC", "layer": "THIN", "radius": 3, "count": 3},
+  {"id": "pcd", "what": "ピッチ円 ⌀60", "type": "CIRCLE", "layer": "CENTER", "radius": 30, "centers": [[0, 0]]},
+  {"id": "callout", "what": "3×M6 の指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "M6"},
+  {"id": "dim-80", "what": "⌀80", "type": "DIMENSION", "layer": "THIN", "measures": 80},
+  {"id": "sheet-title", "what": "表題欄の図名「エンドキャップ」", "type": "TEXT", "layer": "TITLE", "text_contains": "エンドキャップ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-010", "type": "TEXT", "layer": "TITLE", "text_contains": "E-010"}]}

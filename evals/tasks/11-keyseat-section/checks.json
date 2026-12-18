@@ -1,0 +1,7 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "arc", "what": "軸の外形の円弧 R20", "type": "ARC", "layer": "OUTLINE", "radius": 20},
+  {"id": "keyseat", "what": "幅 12、底が y = 15 のキー溝", "type": "LWPOLYLINE", "layer": "OUTLINE", "vertices": [[-6, 19.078784], [-6, 15], [6, 15], [6, 19.078784]]},
+  {"id": "hatch", "what": "断面のハッチング", "type": "HATCH", "layer": "THIN", "name": "ANSI31"},
+  {"id": "dim-12", "what": "溝幅 12N9", "type": "DIMENSION", "layer": "THIN", "measures": 12, "text_contains": "N9"},
+  {"id": "sheet-title", "what": "表題欄の図名「軸の断面」", "type": "TEXT", "layer": "TITLE", "text_contains": "軸の断面"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-011", "type": "TEXT", "layer": "TITLE", "text_contains": "E-011"}]}
