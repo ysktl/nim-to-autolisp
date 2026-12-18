@@ -280,7 +280,7 @@ proc expandEntity*(n: JsonNode, k: float, fields: var seq[string]): seq[JsonNode
     fields.add ""
     result.add frame
     if n.hasKey("leader"):
-      var pts = points(n["leader"])
+      var pts = xy(n["at"]) & points(n["leader"])
       pts.reverse
       for e in leaderEntities(pts, "filled", "", k):
         result.add e
@@ -407,7 +407,7 @@ proc partProblems*(n: JsonNode): seq[Problem] =
       result.add problem("datums", "jis.gtol_datum", s.name & " is a form tolerance and takes no datum",
         "remove `datums`", warning = true)
     if n.hasKey("leader"):
-      let pts = points(n["leader"])
+      let pts = xy(n["at"]) & points(n["leader"])
       if pts[^1] == pts[^2]:
         result.add problem("leader", "geom.degenerate", "the last two leader points coincide",
           "the last segment gives the arrow its direction")

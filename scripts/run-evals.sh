@@ -55,7 +55,8 @@ validate_spec が ok を返すまで直し、最後に仕様 JSON をこのデ�
   else
     echo '{"valid": false, "passed": false, "score": "no spec.json"}' > "$out/grade.json"
   fi
-  graded=$(grep -q '"passed": true' "$out/grade.json" && echo true || echo false)
+  # The first "passed" is the task's; the later ones are each check's.
+  graded=$(grep -m1 '"passed"' "$out/grade.json" | grep -q 'true' && echo true || echo false)
   score=$(sed -n 's/.*"score": "\([^"]*\)".*/\1/p' "$out/grade.json" | head -1)
   ok=false
   if [[ "$graded" == true && "$corrections" -le $MAX_CORRECTIONS ]]; then ok=true; passed=$((passed + 1)); fi

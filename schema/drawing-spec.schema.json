@@ -1064,11 +1064,11 @@
         },
         "leader": {
           "type": "array",
-          "minItems": 2,
+          "minItems": 1,
           "items": {
             "$ref": "#/$defs/point2"
           },
-          "description": "A leader from the frame to the feature: points from the frame's edge to the arrow tip on the feature or its extension line."
+          "description": "A leader from the frame to the feature: it starts at `at`, runs through these points and ends with the arrow at the last one, on the feature or its extension line."
         }
       },
       "required": [
