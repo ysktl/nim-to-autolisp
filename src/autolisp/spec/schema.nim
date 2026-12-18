@@ -27,6 +27,8 @@ proc fieldSchema(f: FieldDesc): JsonNode =
     of fkEnum: %*{"enum": f.choices}
     of fkScale: %*{"type": "string", "pattern": "^[0-9]+:[0-9]+$"}
     of fkObject: fieldsSchema(f.fields, f.doc)
+    of fkLabels: %*{"type": "array", "minItems": 1, "maxItems": 3,
+                    "items": {"type": "string", "minLength": 1}}
   if f.doc.len > 0: result["description"] = %f.doc
   if f.default.len > 0: result["default"] = parseJson(f.default)
 
@@ -60,7 +62,8 @@ proc specSchema*(): JsonNode =
   defs["sheet"] = fieldsSchema(sheetDesc.fields, sheetDesc.doc)
   var entityRefs, blockEntityRefs = newJArray()
   for d in entityDescs:
-    defs[d.typeName] = fieldsSchema(commonFields & d.fields, d.doc, typeTag = d.typeName)
+    let fields = if d.part: d.fields else: commonFields & d.fields
+    defs[d.typeName] = fieldsSchema(fields, d.doc, typeTag = d.typeName)
     entityRefs.add %*{"$ref": "#/$defs/" & d.typeName}
     if d.typeName in blockEntityTypes: blockEntityRefs.add %*{"$ref": "#/$defs/" & d.typeName}
   var blockSchema = fieldsSchema(blockDesc.fields, blockDesc.doc)

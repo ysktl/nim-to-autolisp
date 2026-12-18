@@ -35,7 +35,7 @@ proc tools(): JsonNode =
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false},
      "annotations": {"readOnlyHint": true}},
     {"name": "list_parts", "title": "List placeable items",
-     "description": "Every item type a spec can place (entity types today), with its fields, defaults and meaning.",
+     "description": "Every item type a spec can place (entities, JIS parts and symbols), with its fields, defaults and meaning.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false},
      "annotations": {"readOnlyHint": true}},
     {"name": "validate_spec", "title": "Validate a drawing spec",
@@ -94,7 +94,7 @@ proc callTool*(name: string, args: JsonNode): JsonNode =
     var items = newJArray()
     for d in entityDescs:
       var fields = newJArray()
-      for f in commonFields & d.fields:
+      for f in (if d.part: d.fields else: commonFields & d.fields):
         var fj = %*{"name": f.name, "required": f.required, "doc": f.doc}
         if f.default.len > 0: fj["default"] = parseJson(f.default)
         fields.add fj

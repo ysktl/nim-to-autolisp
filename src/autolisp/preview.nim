@@ -6,11 +6,12 @@
 ## and its width is estimated, and linetypes are drawn by name (HIDDEN/DASHED
 ## dashed, CENTER/DASHDOT dash-dot, PHANTOM long-dash-double-dot). A block
 ## defined in the program is drawn at each INSERT; any other INSERT shows a
-## marker. DIMENSION and HATCH are drawn the way AutoCAD would draw them with
-## their DIMSTYLE, approximately: AutoCAD makes the real graphics itself.
+## marker. DIMENSION, HATCH and TOLERANCE are drawn the way AutoCAD would draw
+## them with their DIMSTYLE, approximately: AutoCAD makes the real graphics
+## itself. A tolerance frame's symbols are Unicode stand-ins.
 
 import std/[math, strutils, tables, unicode]
-import ./[program, dxf, readback]
+import ./[program, dxf, readback, jisparts]
 
 type
   Box = object
@@ -77,6 +78,18 @@ proc grow(b: var Box, x, y: float) =
 proc escapeXml(s: string): string =
   s.multiReplace(("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("\"", "&quot;"))
 
+proc plainText(t: string): string =
+  ## Text codes as the reader sees them: %%c is ⌀, a stacked tolerance
+  ## {\H0.7x;\S+0.1^-0.05;} reads " +0.1/-0.05".
+  var t = t
+  while true:
+    let a = t.find("{\\H0.7x;\\S")
+    if a < 0: break
+    let b = t.find(";}", a)
+    if b < 0: break
+    t = t[0 ..< a] & " " & t[a + 10 ..< b].replace("^", "/") & t[b + 2 .. ^1]
+  t.replace("%%c", "⌀").replace("%%C", "⌀").replace("%%d", "°").replace("%%p", "±")
+
 proc measuredText(value: float, override: string, decimals: int, prefix = ""): string =
   ## The dimension text AutoCAD shows: the value with trailing zeros dropped
   ## (DIMZIN 8), put in place of "<>" in an override; %%c is the diameter sign.
@@ -86,7 +99,7 @@ proc measuredText(value: float, override: string, decimals: int, prefix = ""): s
   let t = if override.len == 0: shown
           elif "<>" in override: override.replace("<>", shown)
           else: override
-  t.replace("%%c", "⌀").replace("%%C", "⌀").replace("%%d", "°").replace("%%p", "±")
+  plainText(t)
 
 proc textElement(tag, color: string, x, y, h, rotDeg: float, s: string,
                  anchor = "start"): string =
@@ -164,15 +177,19 @@ proc drawDimension(c: Canvas, a: Record, tag, color, stroke: string,
 
 proc drawHatch(c: var Canvas, a: Record, tag, color: string,
                body: var seq[string], box: var Box) =
-  ## The boundaries filled with 45° lines through an SVG pattern; even-odd
-  ## filling leaves the islands empty, as AutoCAD's normal hatch style does.
-  let spacing = 3.175 * a.num(gcPatternScale, 1.0)
-  let angle = a.num(gcLineAngle, PI / 4) * 180 / PI
-  let id = "hatch" & $c.defs.len
-  c.defs.add "<pattern id=\"" & id & "\" patternUnits=\"userSpaceOnUse\" width=\"" & n(spacing) &
-             "\" height=\"" & n(spacing) & "\" patternTransform=\"rotate(" & n(-angle) &
-             ")\"><line x1=\"0\" y1=\"0\" x2=\"" & n(spacing) & "\" y2=\"0\" stroke=\"" & color &
-             "\" stroke-width=\"" & n(spacing / 12) & "\"/></pattern>"
+  ## The boundaries filled with 45° lines through an SVG pattern, or solid;
+  ## even-odd filling leaves the islands empty, as AutoCAD's normal hatch
+  ## style does.
+  var paint = color
+  if a.str(gcHatchPattern) != "SOLID":
+    let spacing = 3.175 * a.num(gcPatternScale, 1.0)
+    let angle = a.num(gcLineAngle, PI / 4) * 180 / PI
+    let id = "hatch" & $c.defs.len
+    c.defs.add "<pattern id=\"" & id & "\" patternUnits=\"userSpaceOnUse\" width=\"" & n(spacing) &
+               "\" height=\"" & n(spacing) & "\" patternTransform=\"rotate(" & n(-angle) &
+               ")\"><line x1=\"0\" y1=\"0\" x2=\"" & n(spacing) & "\" y2=\"0\" stroke=\"" & color &
+               "\" stroke-width=\"" & n(spacing / 12) & "\"/></pattern>"
+    paint = "url(#" & id & ")"
   var d: seq[string]
   var ps = a.points(gcPoint)
   ps = ps[1 .. ^1]                     # the first 10 is the elevation point
@@ -187,8 +204,30 @@ proc drawHatch(c: var Canvas, a: Record, tag, color: string,
         part.add n(x) & " " & n(-y)
       d.add "M " & part.join(" L ") & " Z"
       i += count
-  body.add "<path" & tag & " d=\"" & d.join(" ") & "\" fill=\"url(#" & id &
-           ")\" fill-rule=\"evenodd\" stroke=\"none\"/>"
+  body.add "<path" & tag & " d=\"" & d.join(" ") & "\" fill=\"" & paint &
+           "\" fill-rule=\"evenodd\" stroke=\"none\"/>"
+
+proc drawTolerance(c: Canvas, a: Record, tag, color, stroke: string,
+                   body: var seq[string], box: var Box) =
+  ## A row of boxes, as high as two text heights, from the middle of the left
+  ## edge: the symbol, the value, then each datum.
+  let look = c.dimStyles.getOrDefault(a.str(gcDimStyleName), defaultDim)
+  let h = look.text
+  let (x0, y0) = a.point(gcPoint)
+  var cells: seq[string]
+  for cell in a.str(gcText).split("%%v"):
+    var t = cell
+    for s in gtolSymbols: t = t.replace("{\\Fgdt;" & s.gdt & "}", s.glyph)
+    cells.add t.replace("{\\Fgdt;" & gdtDiameter & "}", "⌀")
+  var x = x0
+  let (top, bottom) = (y0 + h, y0 - h)
+  for i, t in cells:
+    let w = if i == 0: 2 * h else: max(2 * h, float(t.runeLen) * h * glyphWidthRatio + h)
+    body.add "<rect" & tag & " x=\"" & n(x) & "\" y=\"" & n(-top) & "\" width=\"" & n(w) &
+             "\" height=\"" & n(2 * h) & "\" " & stroke & "/>"
+    body.add textElement(tag, color, x + w / 2, y0 - h / 2, h, 0.0, t, "middle")
+    x += w
+  box.grow(x0, bottom); box.grow(x, top)
 
 proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box: var Box)
 
@@ -253,7 +292,7 @@ proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box:
     let (x, y) = a.point(gcPoint)
     let h = a.num(gcTextHeight)
     let rot = a.num(gcRotation) * 180.0 / PI
-    let lines = a.str(gcText).replace("\\P", "\n").splitLines
+    let lines = plainText(a.str(gcText)).replace("\\P", "\n").splitLines
     var longest = 0
     for l in lines: longest = max(longest, l.len)
     var anchor = "start"
@@ -319,6 +358,7 @@ proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box:
       body.add "</g>"
   of "DIMENSION": c.drawDimension(a, tag, color, stroke, body, box)
   of "HATCH": c.drawHatch(a, tag, color, body, box)
+  of "TOLERANCE": c.drawTolerance(a, tag, color, stroke, body, box)
   else:
     body.add "<!-- " & escapeXml(kind) & " is not previewed -->"
 

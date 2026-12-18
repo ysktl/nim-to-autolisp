@@ -6,8 +6,8 @@
 ## and tied to that geometry at the end (`dimassoc`).
 
 import std/[json, options, tables]
-import ../[errors, geom, entities, program, sexp, forms, diagnostics, jis, dimassoc]
-import ./[model, validate, attach]
+import ../[errors, geom, entities, program, sexp, forms, diagnostics, jis, jisparts, dimassoc]
+import ./[model, validate, attach, parts]
 
 proc flt(n: JsonNode): float = n.getFloat
 
@@ -41,6 +41,7 @@ proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
   let p = props(n)
   let style = n{"style"}.getStr(defaults.textStyle)
   let dimStyle = n{"dimstyle"}.getStr(defaults.dimStyle)
+  let dimText = toleranceText(n)
   case d.typeName
   of "line": body.draw newLine(point3(f"from"), point3(f"to"), p)
   of "circle": body.draw newCircle(point3(f"center"), f"radius".flt, p)
@@ -60,7 +61,7 @@ proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
     body.draw newInsert(f"block".str, point3(f"at"), f"scale".flt, angle(f"rotation"), p)
   of "dim-linear":
     let (a, b, at) = (point3(f"from"), point3(f"to"), point3(f"at"))
-    let text = n{"text"}.getStr
+    let text = dimText
     body.draw:
       case f"direction".str
       of "horizontal": newLinearDim(a, b, at, rad(0.0), text, dimStyle, p)
@@ -68,17 +69,24 @@ proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
       else: newAlignedDim(a, b, at, text, dimStyle, p)
   of "dim-diameter":
     body.draw newDiameterDim(point3(f"center"), f"radius".flt, angle(f"angle"),
-                             n{"text"}.getStr, dimStyle, p)
+                             dimText, dimStyle, p)
   of "dim-radius":
     body.draw newRadiusDim(point3(f"center"), f"radius".flt, angle(f"angle"),
-                           n{"text"}.getStr, dimStyle, p)
+                           dimText, dimStyle, p)
   of "hatch":
     var loops: seq[seq[Point2d]]
     for loop in f"boundaries":
       var vs: seq[Point2d]
       for v in loop: vs.add point2(v)
       loops.add vs
-    body.draw newHatch(loops, n{"scale"}.getFloat(defaults.hatchScale), angle(f"angle"), p)
+    body.draw newHatch(loops, n{"scale"}.getFloat(defaults.hatchScale), angle(f"angle"), p,
+                       solid = f"pattern".str == "SOLID")
+  of "gtol":
+    var datums: seq[string]
+    for d in n{"datums"}.getElems: datums.add d.str
+    body.draw newTolerance(point3(f"at"),
+                           gtolText(gtolSymbol(f"symbol".str).get, f"value".str,
+                                    f"diameter".getBool, datums), dimStyle, p)
   else: raiseAutoLisp("no builder for entity type " & d.typeName)
 
 proc buildSpec*(spec: JsonNode): Program =
@@ -86,6 +94,7 @@ proc buildSpec*(spec: JsonNode): Program =
   ## `AutoLispError` on a spec it would reject.
   if validateSpec(spec).hasErrors:
     raiseAutoLisp("the spec has errors; run validateSpec for the details")
+  let spec = expandParts(spec).spec
   var body: Program
   let sheet = if spec.hasKey("sheet"): some(sheetFrom(spec["sheet"])) else: none(Sheet)
   if sheet.isSome: body.addStandards(sheet.get)

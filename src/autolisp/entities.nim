@@ -90,21 +90,27 @@ type
     rotation*: Radians             ## dkRotated only
     text*: string                  ## "" is the measured value; "<>" stands for it in an override
     style*: string                 ## DIMSTYLE name; "" means the current one
-  Hatch* = object                  ## a HATCH of closed polyline boundaries, ANSI31 only
+  Hatch* = object                  ## a HATCH of closed polyline boundaries: ANSI31 or a solid fill
     props*: CommonProps
     boundaries*: seq[seq[Point2d]] ## the first is the outer one; the rest are islands
+    solid*: bool                   ## SOLID fill; `scale` and `angle` are then unused
     scale*: float
     angle*: Radians                ## added to the pattern's own 45°
+  Tolerance* = object              ## a TOLERANCE: a geometric tolerance frame
+    props*: CommonProps
+    at*: Point3d                   ## the middle of the frame's left edge
+    text*: string                  ## gdt.shx codes, boxes separated by %%v (`jisparts.gtolText`)
+    style*: string                 ## DIMSTYLE giving the text height; "" means the current one
   DimStyleDef* = object            ## a DIMSTYLE record; sizes are on paper, `scale` enlarges them
     name*, textStyle*: string
     scale*, textHeight*, arrowSize*, extOffset*, extExtend*, baselineSpacing*, textGap*: float
     decimals*: int
 
   Entity* = Line | Circle | Arc | Polyline | TextEnt | MTextEnt | PointEnt |
-            Insert | LayerDef | LinetypeDef | TextStyleDef | Dimension | Hatch
+            Insert | LayerDef | LinetypeDef | TextStyleDef | Dimension | Hatch | Tolerance
 
   EntityKind = enum ekLine, ekCircle, ekArc, ekPolyline, ekText, ekMText,
-                    ekPoint, ekInsert, ekLayer, ekLinetype, ekStyle, ekDimension, ekHatch
+                    ekPoint, ekInsert, ekLayer, ekLinetype, ekStyle, ekDimension, ekHatch, ekTolerance
   EntitySpec = object
     dxfName: string
     entityMarker: bool
@@ -123,7 +129,8 @@ const specs: array[EntityKind, EntitySpec] = [
   ekLinetype: EntitySpec(dxfName: "LTYPE"),
   ekStyle:    EntitySpec(dxfName: "STYLE"),
   ekDimension: EntitySpec(dxfName: "DIMENSION", entityMarker: true, subclass: some("AcDbDimension")),
-  ekHatch:    EntitySpec(dxfName: "HATCH", entityMarker: true, subclass: some("AcDbHatch"))]
+  ekHatch:    EntitySpec(dxfName: "HATCH", entityMarker: true, subclass: some("AcDbHatch")),
+  ekTolerance: EntitySpec(dxfName: "TOLERANCE", entityMarker: true, subclass: some("AcDbFcf"))]
 
 const
   ansi31Angle* = 45.0              ## ANSI31 in acadiso.pat: one family of lines at 45°,
@@ -292,16 +299,23 @@ proc loopArea*(vs: openArray[Point2d]): float =
   result / 2
 
 proc newHatch*(boundaries: openArray[seq[Point2d]], scale = 1.0, angle = rad(0.0),
-               props = CommonProps()): Hatch =
-  ## ANSI31 section lining inside closed boundaries. The first boundary is the
-  ## outline; each further one is an island (a hole) left unhatched.
+               props = CommonProps(), solid = false): Hatch =
+  ## ANSI31 section lining, or with `solid` a solid fill, inside closed
+  ## boundaries. The first boundary is the outline; each further one is an
+  ## island (a hole) left unfilled.
   checkProps props
   positive("hatch scale", scale)
   if boundaries.len == 0: raiseAutoLisp("a hatch needs at least one boundary")
   for b in boundaries:
     if b.len < 3: raiseAutoLisp("a hatch boundary needs at least three vertices")
     if abs(loopArea(b)) <= 1e-9: raiseAutoLisp("a hatch boundary encloses no area")
-  Hatch(props: props, boundaries: @boundaries, scale: scale, angle: angle)
+  Hatch(props: props, boundaries: @boundaries, solid: solid, scale: scale, angle: angle)
+
+proc newTolerance*(at: Point3d, text: string, style = "", props = CommonProps()): Tolerance =
+  checkProps props
+  if text.len == 0: raiseAutoLisp("a tolerance frame needs its text")
+  if style.len > 0: checkName("dimension style", style)
+  Tolerance(props: props, at: at, text: text, style: style)
 
 proc newDimStyle*(name, textStyle: string, scale, textHeight, arrowSize, extOffset,
                   extExtend, baselineSpacing, textGap: float, decimals: int): DimStyleDef =
@@ -451,8 +465,8 @@ proc toDxf*(e: Hatch): seq[DxfPair] =
   result = header(ekHatch, e.props)
   result.add pair(gcPoint, pt(0.0, 0.0, 0.0))
   result.add pair(gcExtrusion, pt(0.0, 0.0, 1.0))
-  result.add pair(gcHatchPattern, "ANSI31")
-  result.add pair(gcHatchSolid, 0)
+  result.add pair(gcHatchPattern, if e.solid: "SOLID" else: "ANSI31")
+  result.add pair(gcHatchSolid, if e.solid: 1 else: 0)
   result.add pair(gcHatchAssoc, 0)
   result.add pair(gcHatchPaths, e.boundaries.len)
   for i, b in e.boundaries:
@@ -462,6 +476,11 @@ proc toDxf*(e: Hatch): seq[DxfPair] =
     result.add pair(gcPathVertices, b.len)
     for v in b: result.add pair(gcPoint, v)
     result.add pair(gcPathSources, 0)
+  if e.solid:
+    result.add pair(gcHatchStyle, 0)
+    result.add pair(gcPatternType, 1)
+    result.add pair(gcSeedCount, 0)
+    return
   let lineAngle = float(toRadians(deg(ansi31Angle))) + float(e.angle)
   let spacing = ansi31Spacing * e.scale
   result.add pair(gcHatchStyle, 0)
@@ -477,6 +496,14 @@ proc toDxf*(e: Hatch): seq[DxfPair] =
   result.add pair(gcLineOffsetY, spacing * cos(lineAngle))
   result.add pair(gcLineDashes, 0)
   result.add pair(gcSeedCount, 0)
+
+proc toDxf*(e: Tolerance): seq[DxfPair] =
+  result = header(ekTolerance, e.props)
+  if e.style.len > 0: result.add pair(gcDimStyleName, e.style)
+  result.add pair(gcPoint, e.at)
+  result.add pair(gcText, e.text)
+  result.add pair(gcExtrusion, pt(0.0, 0.0, 1.0))
+  result.add pair(gcPoint2, pt(1.0, 0.0, 0.0))     # the frame's X direction
 
 proc toDxf*(e: DimStyleDef): seq[DxfPair] =
   ## Everything but the text style, which is a handle (group 340) that only

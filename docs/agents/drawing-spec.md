@@ -130,16 +130,111 @@ Block entities are in block coordinates around `base` (default `[0, 0]`).
 A block holds geometry, text and hatches; dimensions and inserts go in the
 top-level `entities`.
 
+## Tolerances on dimensions
+
+Any dimension takes a `tolerance`, written after the value:
+
+```json
+{"type": "dim-linear", "layer": "THIN", "from": [40, 15], "to": [40, -15], "at": [105, 0],
+ "direction": "vertical", "text": "%%c<>", "tolerance": {"upper": 0, "lower": -0.021}}
+```
+
+- `{"upper": 0.1, "lower": -0.05}` stacks the deviations (write `0` for a
+  zero one), `{"plusMinus": 0.05}` reads ±0.05, `{"fit": "H7"}` appends a
+  fit class: upper case for a hole, lower case for a shaft.
+- Give exactly one of the three.
+
+## JIS parts
+
+Parts draw a feature the JIS way from a few numbers, on the right layers,
+with centre lines. They need a `sheet` and take no `layer`, `color` or
+`linetype`. Use them instead of drawing the circles yourself.
+
+```json
+{"type": "hole", "center": [-45, 25], "bolt": "M8", "counterbore": {},
+ "callout": {"count": 4, "angle": {"deg": 135}}},
+{"type": "hole", "center": [0, 0], "thread": "M10", "depth": 15, "callout": {}},
+{"type": "keyway", "center": [150, 0], "dia": 25, "on": "shaft", "hatch": true},
+{"type": "thread", "from": [-60, 0], "to": [-43, 0], "size": "M16"}
+```
+
+- `hole` is a hole seen end-on. Give exactly one size:
+  - `dia`: a drilled hole of that diameter;
+  - `bolt`: a clearance hole for that bolt (M8 gives ⌀9);
+  - `thread`: a tapped hole, drawn as a thick minor-diameter circle and a
+    thin 3/4 circle at the major diameter.
+
+  `counterbore` (`{}` with `bolt` takes the cap-screw sizes: M8 gives ⌀14
+  deep 8.6; with `dia` give `{"dia": ..., "depth": ...}`) or `countersink`
+  (`{"dia": ...}`) add the seat. `callout` writes the JIS note on a diameter
+  dimension: `{"count": 4}` reads 4×⌀9キリ ⌀14深ザグリ深さ8.6. Draw one
+  `hole` per hole and put the callout on one of them.
+- `thread` is an external thread seen from the side: thin lines at the minor
+  diameter from `from` (the shaft end, on the axis) to `to`, and a thick line
+  across the major diameter at `to`. Draw the shaft outline at the major
+  diameter yourself.
+- `keyway` is a shaft section (`"on": "shaft"`) or a hub bore (`"on": "hub"`)
+  with the JIS B 1301 parallel-key keyway, sized from `dia`, facing `angle`
+  (default up). `"hatch": true` hatches the shaft section.
+
+Sizes the parts use (mm; JIS values still to be checked against the
+standard text):
+
+| Thread | M3 | M4 | M5 | M6 | M8 | M10 | M12 | M16 | M20 | M24 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pitch | 0.5 | 0.7 | 0.8 | 1 | 1.25 | 1.5 | 1.75 | 2 | 2.5 | 3 |
+| Minor ⌀ | 2.459 | 3.242 | 4.134 | 4.917 | 6.647 | 8.376 | 10.106 | 13.835 | 17.294 | 20.752 |
+| Bolt hole ⌀ | 3.4 | 4.5 | 5.5 | 6.6 | 9 | 11 | 13.5 | 17.5 | 22 | 26 |
+| Counterbore ⌀ × depth | 6.5 × 3.3 | 8 × 4.4 | 9.5 × 5.4 | 11 × 6.5 | 14 × 8.6 | 17.5 × 10.8 | 20 × 13 | 26 × 17.5 | 32 × 21.5 | 39 × 25.5 |
+
+| Shaft ⌀ over … up to | 6–8 | 8–10 | 10–12 | 12–17 | 17–22 | 22–30 | 30–38 | 38–44 | 44–50 | 50–58 | 58–65 | 65–75 | 75–85 | 85–95 | 95–110 | 110–130 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Key b × h | 2×2 | 3×3 | 4×4 | 5×5 | 6×6 | 8×7 | 10×8 | 12×8 | 14×9 | 16×10 | 18×11 | 20×12 | 22×14 | 25×14 | 28×16 | 32×18 |
+| t1 (shaft) | 1.2 | 1.8 | 2.5 | 3 | 3.5 | 4 | 5 | 5 | 5.5 | 6 | 7 | 7.5 | 9 | 9 | 10 | 11 |
+| t2 (hub) | 1 | 1.4 | 1.8 | 2.3 | 2.8 | 3.3 | 3.3 | 3.3 | 3.8 | 4.3 | 4.4 | 4.9 | 5.4 | 5.4 | 6.4 | 7.4 |
+
+To dimension a keyway, the notch corners are at ±b/2 across the keyway, at
+`dia/2 - t1` from the centre (shaft) or `dia/2 + t2` (hub): a shaft ⌀25 at
+`[150, 0]` facing up has its keyseat floor from `[146, 8.5]` to `[154, 8.5]`.
+
+## Symbols
+
+```json
+{"type": "surface", "at": [0, 15], "value": "Ra 1.6"},
+{"type": "datum", "at": [-20, -40], "letter": "A"},
+{"type": "gtol", "layer": "THIN", "at": [-30, -60], "symbol": "position",
+ "diameter": true, "value": "0.2", "datums": ["A"]},
+{"type": "leader", "points": [[10, 0], [25, 12], [35, 12]], "arrow": "dot", "text": "焼入れ"}
+```
+
+- `surface` is the surface texture symbol with its point on the surface;
+  `angle` is the direction it stands out (default 90, up from a top face;
+  0 for a right-hand face). `process` is `removal` (default, the bar),
+  `any`, or `no-removal` (the circle).
+- `datum` puts a filled triangle on the feature at `at` and the letter in a
+  square in the direction `angle` (default -90, below a bottom face).
+- `gtol` is a geometric tolerance frame (an AutoCAD TOLERANCE): `at` is the
+  middle of its left edge. `symbol` is one of straightness, flatness,
+  circularity, cylindricity, line-profile, surface-profile, parallelism,
+  perpendicularity, angularity, position, concentricity, symmetry,
+  circular-runout, total-runout. Orientation, run-out, concentricity and
+  symmetry need `datums`; form tolerances take none. `leader` draws a line
+  from the frame (first point) to the arrow on the feature (last point).
+- `leader` is a thin leader line: the arrow at the first point (`dot` when
+  it starts inside a face), the `text` at the last.
+
 ## Limits today
 
 - Without a `sheet`, only `Continuous` is safe as a linetype: other
   linetypes must already be loaded in the drawing, or AutoCAD will not
   create the layer. With a `sheet`, the standard layers bring their own
-  linetypes.
+  linetypes. Parts and symbols need a `sheet`.
 - Dimensions are linear, aligned, diameter and radius; there are no angular
-  dimensions, leaders, tolerances or surface symbols yet. Write those as
-  `text`.
-- The only hatch pattern is ANSI31 (section lining).
+  or chamfer dimensions yet.
+- Hatch patterns are ANSI31 (section lining) and SOLID.
+- Parts are seen end-on (holes, keyways) or from the side (external
+  threads). A hole or internal thread in a section view, a keyseat seen
+  from the side, and chamfers are drawn with lines.
 - An `insert` of a block not in `blocks` warns: the drawing must already have it.
 
 ## Common mistakes
@@ -153,3 +248,8 @@ top-level `entities`.
 - A `dim-linear` without `direction`, or `horizontal` between two points
   with the same X: it measures 0.
 - Hatching the bore of a section: the hollow is not a cut face.
+- Drawing a hole's circles and centre lines by hand when a `hole` part does
+  it: the part gets the JIS sizes, layers and callout right.
+- A callout on every hole of a pattern: put `"callout": {"count": 4}` on one.
+- Retyping a thread's minor diameter or a keyway's size: they come from the
+  tables above.
