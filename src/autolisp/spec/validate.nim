@@ -4,7 +4,7 @@
 
 import std/[json, math, options, sets, strutils, editdistance]
 import ../[diagnostics, entities, geom, jis]
-import ./[model, attach]
+import ./[model, attach, parts]
 
 const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "blocks",
                   "entities"]
@@ -80,9 +80,10 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
       c.err(path, "schema.type", "expected an array of [x, y] vertices, got " & jsonKind(n),
             "write the vertices as [[x1, y1], [x2, y2], ...]")
       return
-    if n.len < 2:
-      c.err(path, "geom.too_few_vertices", "a polyline needs at least two vertices, got " & $n.len,
-            "add vertices, or use a point entity for a single location")
+    let least = if f.lo > 0: f.lo else: 2
+    if n.len < least:
+      c.err(path, "geom.too_few_vertices", "needs at least " & $least & " points, got " & $n.len,
+            "add points" & (if least == 2: ", or use a point entity for a single location" else: ""))
     for i, v in n.elems: c.point(at(path, i), v, 2 .. 2)
   of fkLoops:
     if n.kind != JArray or n.len == 0:
@@ -168,6 +169,15 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
     elif n.str notin recommendedScales:
       c.warn(path, "jis.scale_not_recommended", n.str & " is not a recommended scale (JIS Z 8314)",
              "prefer one of " & recommendedScales.join(", "))
+  of fkLabels:
+    if n.kind != JArray or n.len notin 1 .. 3:
+      c.err(path, "schema.type", "expected 1 to 3 strings, got " &
+            (if n.kind == JArray: "an array of " & $n.len else: jsonKind(n)),
+            "write the letters as [\"A\"] or [\"A\", \"B\"]")
+      return
+    for i, v in n.elems:
+      if v.kind != JString or v.str.len == 0:
+        c.err(at(path, i), "schema.type", "expected a non-empty string", "write a letter such as \"A\"")
   of fkObject:
     if n.kind != JObject:
       c.err(path, "schema.type", "expected an object, got " & jsonKind(n),
@@ -206,9 +216,13 @@ proc sheetFrom*(n: JsonNode): Sheet =
                       material: t{"material"}.getStr, drawnBy: t{"drawnBy"}.getStr,
                       date: t{"date"}.getStr))
 
-proc extent(n: JsonNode): seq[(float, float)] =
+proc extent(n: JsonNode, k: float): seq[(float, float)] =
   ## The points that bound a validated entity, for the outside-the-border check.
   proc p(j: JsonNode): (float, float) = (j[0].getFloat, j[1].getFloat)
+  if isPart(n["type"].str):
+    var fields: seq[string]
+    for e in expandEntity(n, k, fields): result.add extent(e, k)
+    return
   case n["type"].str
   of "line": @[p(n["from"]), p(n["to"])]
   of "circle", "arc":
@@ -229,19 +243,26 @@ proc extent(n: JsonNode): seq[(float, float)] =
     for loop in n["boundaries"]:
       for v in loop: ps.add p(v)
     ps
+  of "gtol":
+    var ps = @[p(n["at"])]
+    for v in n{"leader"}.getElems: ps.add p(v)
+    ps
   else: @[p(n["at"])]
 
 proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
   ## Warnings for a well-formed entity on a JIS sheet.
   let k = factor(sheet.scale)
-  if not n.hasKey("layer"):
+  let kind = n["type"].str
+  if not isPart(kind) and not n.hasKey("layer"):
     c.warn(path, "jis.no_layer", "the entity has no layer, so it lands on the current layer",
            "put it on a standard layer: OUTLINE for outlines, THIN, HIDDEN, CENTER or PHANTOM")
-  let kind = n["type"].str
   if n.hasKey("layer") and n["layer"].str != "THIN" and
-     (kind.startsWith("dim-") or kind == "hatch"):
+     (kind.startsWith("dim-") or kind in ["hatch", "gtol"]):
     c.warn(join(path, "layer"), "jis.layer_use",
-           (if kind == "hatch": "hatching" else: "a dimension") & " belongs on a thin line, not on " &
+           (case kind
+            of "hatch": "hatching"
+            of "gtol": "a tolerance frame"
+            else: "a dimension") & " belongs on a thin line, not on " &
            n["layer"].str, "put it on the THIN layer")
   if kind in ["text", "mtext"]:
     let paper = n["height"].getFloat / k
@@ -255,7 +276,7 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
              "use " & $(best * k) & " (" & $best & " mm on paper at " & $sheet.scale &
              "); heights are 2.5, 3.5, 5, 7, 10, 14, 20 mm on paper")
   let (lo, hi) = interior(sheet)
-  for (x, y) in extent(n):
+  for (x, y) in extent(n, k):
     if x < lo.x or x > hi.x or y < lo.y or y > hi.y:
       c.warn(path, "jis.outside_frame", "the entity reaches outside the sheet border",
              "keep x within " & $lo.x & ".." & $hi.x & " and y within " & $lo.y & ".." & $hi.y &
@@ -301,8 +322,14 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
           (if guess.len > 0: "did you mean \"" & guess & "\"? " else: "") &
           "one of " & types.join(", "))
     return
+  let desc = entityDescs[idx]
+  if desc.needsSheet and scope.sheet.isNone:
+    c.err(join(path, "type"), "part.needs_sheet",
+          "a \"" & desc.typeName & "\" is sized for a JIS sheet, and the spec has no `sheet`",
+          "add \"sheet\": {\"size\": \"A3\"} (with the scale you draw at)")
+    return
   let errorsBefore = c.diags.len
-  c.checkFields(path, n, commonFields & entityDescs[idx].fields, ["type"])
+  c.checkFields(path, n, (if desc.part: desc.fields else: commonFields & desc.fields), ["type"])
   let fieldsOk = c.diags.len == errorsBefore
   if n.hasKey("layer") and n["layer"].kind == JString:
     let layer = n["layer"].str
@@ -311,6 +338,10 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
             "add {\"name\": \"" & layer & "\"} to `layers`, or draw on layer \"0\"" &
             (if scope.standard: ", or use a standard layer (OUTLINE, THIN, HIDDEN, CENTER, PHANTOM)" else: ""))
   if not fieldsOk: return
+  for q in partProblems(n):
+    if q.warning: c.warn(join(path, q.field), q.code, q.message, q.hint)
+    else: c.err(join(path, q.field), q.code, q.message, q.hint)
+  if c.diags[errorsBefore .. ^1].hasErrors: return
   case n["type"].str
   of "line":
     if pointsEqual(n["from"], n["to"]):
@@ -436,9 +467,12 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
     for i, e in spec["entities"].elems:
       c.checkEntity(at("entities", i), e, top)
   if not c.diags.hasErrors:
-    for a in dimAttachments(spec):
+    let ex = expandParts(spec)
+    for a in dimAttachments(ex.spec):
+      let o = ex.origin[a.index]
       for f in a.loose:
-        let path = join(at("entities", a.index), f)
+        let base = at("entities", o.index)
+        let path = join(if o.field.len > 0: join(base, o.field) else: base, f)
         if f == "center":
           c.warn(path, "dim.unattached",
                  "the spec draws no circle or arc with this centre and radius, so the " &

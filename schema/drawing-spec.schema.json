@@ -73,6 +73,27 @@
           },
           {
             "$ref": "#/$defs/hatch"
+          },
+          {
+            "$ref": "#/$defs/gtol"
+          },
+          {
+            "$ref": "#/$defs/leader"
+          },
+          {
+            "$ref": "#/$defs/hole"
+          },
+          {
+            "$ref": "#/$defs/thread"
+          },
+          {
+            "$ref": "#/$defs/keyway"
+          },
+          {
+            "$ref": "#/$defs/surface"
+          },
+          {
+            "$ref": "#/$defs/datum"
           }
         ]
       }
@@ -702,6 +723,31 @@
         "dimstyle": {
           "$ref": "#/$defs/name",
           "description": "Dimension style. With a `sheet` it defaults to \"JIS\"; otherwise omit it to use the current style."
+        },
+        "tolerance": {
+          "type": "object",
+          "description": "A tolerance written after the value. Give `upper` and `lower` (stacked deviations, e.g. +0.1 / -0.05), or `plusMinus` (±), or `fit` (a fit class such as \"H7\").",
+          "properties": {
+            "upper": {
+              "type": "number",
+              "description": "Upper deviation, e.g. 0.1 or 0."
+            },
+            "lower": {
+              "type": "number",
+              "description": "Lower deviation, e.g. -0.05 or 0; not above `upper`."
+            },
+            "plusMinus": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Symmetric deviation: 0.05 reads ±0.05."
+            },
+            "fit": {
+              "type": "string",
+              "description": "ISO fit class: a hole is upper case (\"H7\"), a shaft lower (\"g6\")."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -763,6 +809,31 @@
         "dimstyle": {
           "$ref": "#/$defs/name",
           "description": "Dimension style. With a `sheet` it defaults to \"JIS\"."
+        },
+        "tolerance": {
+          "type": "object",
+          "description": "A tolerance written after the value. Give `upper` and `lower` (stacked deviations, e.g. +0.1 / -0.05), or `plusMinus` (±), or `fit` (a fit class such as \"H7\").",
+          "properties": {
+            "upper": {
+              "type": "number",
+              "description": "Upper deviation, e.g. 0.1 or 0."
+            },
+            "lower": {
+              "type": "number",
+              "description": "Lower deviation, e.g. -0.05 or 0; not above `upper`."
+            },
+            "plusMinus": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Symmetric deviation: 0.05 reads ±0.05."
+            },
+            "fit": {
+              "type": "string",
+              "description": "ISO fit class: a hole is upper case (\"H7\"), a shaft lower (\"g6\")."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -822,6 +893,31 @@
         "dimstyle": {
           "$ref": "#/$defs/name",
           "description": "Dimension style. With a `sheet` it defaults to \"JIS\"."
+        },
+        "tolerance": {
+          "type": "object",
+          "description": "A tolerance written after the value. Give `upper` and `lower` (stacked deviations, e.g. +0.1 / -0.05), or `plusMinus` (±), or `fit` (a fit class such as \"H7\").",
+          "properties": {
+            "upper": {
+              "type": "number",
+              "description": "Upper deviation, e.g. 0.1 or 0."
+            },
+            "lower": {
+              "type": "number",
+              "description": "Lower deviation, e.g. -0.05 or 0; not above `upper`."
+            },
+            "plusMinus": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Symmetric deviation: 0.05 reads ±0.05."
+            },
+            "fit": {
+              "type": "string",
+              "description": "ISO fit class: a hole is upper case (\"H7\"), a shaft lower (\"g6\")."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -881,11 +977,414 @@
           "default": {
             "deg": 0
           }
+        },
+        "pattern": {
+          "enum": [
+            "ANSI31",
+            "SOLID"
+          ],
+          "description": "ANSI31 section lining, or SOLID fill.",
+          "default": "ANSI31"
         }
       },
       "required": [
         "type",
         "boundaries"
+      ],
+      "additionalProperties": false
+    },
+    "gtol": {
+      "type": "object",
+      "description": "A geometric tolerance frame (TOLERANCE, JIS B 0021): symbol, value and datums in boxes, sized by the JIS dimension style. Put it on THIN.",
+      "properties": {
+        "type": {
+          "const": "gtol"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "The middle of the frame's left edge."
+        },
+        "symbol": {
+          "enum": [
+            "straightness",
+            "flatness",
+            "circularity",
+            "cylindricity",
+            "line-profile",
+            "surface-profile",
+            "parallelism",
+            "perpendicularity",
+            "angularity",
+            "position",
+            "concentricity",
+            "symmetry",
+            "circular-runout",
+            "total-runout"
+          ],
+          "description": "The geometric characteristic."
+        },
+        "value": {
+          "type": "string",
+          "description": "The tolerance value, e.g. \"0.05\"."
+        },
+        "diameter": {
+          "type": "boolean",
+          "description": "Put ⌀ before the value: the zone is a cylinder (position of a hole).",
+          "default": false
+        },
+        "datums": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Datum letters, primary first, e.g. [\"A\", \"B\"]."
+        },
+        "leader": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "A leader from the frame to the feature: it starts at `at`, runs through these points and ends with the arrow at the last one, on the feature or its extension line."
+        }
+      },
+      "required": [
+        "type",
+        "at",
+        "symbol",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "leader": {
+      "type": "object",
+      "description": "A leader line (THIN) from a feature to a note: the arrow at the first point.",
+      "properties": {
+        "type": {
+          "const": "leader"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "From the tip on the feature to the end of the line."
+        },
+        "arrow": {
+          "enum": [
+            "filled",
+            "dot",
+            "none"
+          ],
+          "description": "A filled arrow on an outline; a dot when the tip is inside a face.",
+          "default": "filled"
+        },
+        "text": {
+          "type": "string",
+          "description": "A note written at the end of the line, 3.5 mm on paper."
+        }
+      },
+      "required": [
+        "type",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "hole": {
+      "type": "object",
+      "description": "A round hole seen end-on, with its centre lines: drilled (`dia`), a clearance hole for a bolt (`bolt`), or tapped (`thread`), optionally counterbored or countersunk, with an optional JIS callout.",
+      "properties": {
+        "type": {
+          "const": "hole"
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre of the hole."
+        },
+        "dia": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Drill diameter."
+        },
+        "bolt": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M8",
+            "M10",
+            "M12",
+            "M16",
+            "M20",
+            "M24"
+          ],
+          "description": "A clearance hole for this bolt (JIS B 1001 class 2): M8 gives ⌀9."
+        },
+        "thread": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M8",
+            "M10",
+            "M12",
+            "M16",
+            "M20",
+            "M24"
+          ],
+          "description": "A tapped hole: the minor diameter thick, the major diameter as a thin 3/4 circle (JIS B 0002)."
+        },
+        "counterbore": {
+          "type": "object",
+          "description": "A counterbore. With `bolt`, omitted sizes are those for a hex socket head cap screw (M8: ⌀14 deep 8.6).",
+          "properties": {
+            "dia": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Counterbore diameter."
+            },
+            "depth": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Counterbore depth."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "countersink": {
+          "type": "object",
+          "description": "A 90° countersink.",
+          "properties": {
+            "dia": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Diameter at the surface."
+            }
+          },
+          "required": [
+            "dia"
+          ],
+          "additionalProperties": false
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Depth of a blind hole or thread, for the callout."
+        },
+        "centerLines": {
+          "type": "boolean",
+          "description": "Draw the two centre lines (CENTER), 3 mm past the hole on paper.",
+          "default": true
+        },
+        "callout": {
+          "type": "object",
+          "description": "Write the JIS note with a diameter dimension, e.g. \"4×⌀9キリ ⌀14深ザグリ深さ8.6\".",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999,
+              "description": "How many such holes the note covers.",
+              "default": 1
+            },
+            "angle": {
+              "$ref": "#/$defs/angle",
+              "description": "Direction of the dimension line.",
+              "default": {
+                "deg": 45
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "center"
+      ],
+      "additionalProperties": false
+    },
+    "thread": {
+      "type": "object",
+      "description": "An external thread seen from the side (JIS B 0002): thin minor-diameter lines and a thick thread-end line. Draw the major diameter in the outline yourself.",
+      "properties": {
+        "type": {
+          "const": "thread"
+        },
+        "from": {
+          "$ref": "#/$defs/point",
+          "description": "Axis point where the thread starts (the shaft end)."
+        },
+        "to": {
+          "$ref": "#/$defs/point",
+          "description": "Axis point where the full thread ends."
+        },
+        "size": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M8",
+            "M10",
+            "M12",
+            "M16",
+            "M20",
+            "M24"
+          ],
+          "description": "Metric coarse thread."
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "keyway": {
+      "type": "object",
+      "description": "A shaft or hub section with a parallel-key keyway (JIS B 1301), sized from the shaft diameter, with centre lines.",
+      "properties": {
+        "type": {
+          "const": "keyway"
+        },
+        "center": {
+          "$ref": "#/$defs/point",
+          "description": "Centre of the shaft or bore."
+        },
+        "dia": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Shaft (or bore) diameter, over 6 up to 130."
+        },
+        "on": {
+          "enum": [
+            "shaft",
+            "hub"
+          ],
+          "description": "A keyseat cut into a shaft, or a keyway in a hub's bore."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction from the centre to the keyway.",
+          "default": {
+            "deg": 90
+          }
+        },
+        "hatch": {
+          "type": "boolean",
+          "description": "Hatch the shaft section (shaft only).",
+          "default": false
+        },
+        "centerLines": {
+          "type": "boolean",
+          "description": "Draw the two centre lines.",
+          "default": true
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "dia",
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    "surface": {
+      "type": "object",
+      "description": "A surface texture symbol (JIS B 0031), its point on the surface or an extension line.",
+      "properties": {
+        "type": {
+          "const": "surface"
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "The symbol's point, on the surface."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction the symbol stands out from the surface: 90 stands up from a top face.",
+          "default": {
+            "deg": 90
+          }
+        },
+        "value": {
+          "type": "string",
+          "description": "The requirement, e.g. \"Ra 1.6\"."
+        },
+        "process": {
+          "enum": [
+            "removal",
+            "any",
+            "no-removal"
+          ],
+          "description": "Material removal required, any process, or removal not allowed.",
+          "default": "removal"
+        }
+      },
+      "required": [
+        "type",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "datum": {
+      "type": "object",
+      "description": "A datum feature symbol (JIS B 0021): a filled triangle on the feature, joined to a square with the letter.",
+      "properties": {
+        "type": {
+          "const": "datum"
+        },
+        "at": {
+          "$ref": "#/$defs/point",
+          "description": "Middle of the triangle's base, on the feature or its extension line."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction from the feature to the letter.",
+          "default": {
+            "deg": -90
+          }
+        },
+        "letter": {
+          "type": "string",
+          "description": "The datum letter, e.g. \"A\"."
+        }
+      },
+      "required": [
+        "type",
+        "at",
+        "letter"
       ],
       "additionalProperties": false
     },

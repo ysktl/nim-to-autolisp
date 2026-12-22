@@ -1,0 +1,150 @@
+{
+ "specVersion": 1,
+ "command": "BASEPLATE",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "ベースプレート",
+   "number": "E-009",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -60,
+     -40
+    ],
+    [
+     60,
+     -40
+    ],
+    [
+     60,
+     40
+    ],
+    [
+     -60,
+     40
+    ]
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -45,
+    25
+   ],
+   "bolt": "M8",
+   "counterbore": {},
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 135
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    45,
+    25
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "hole",
+   "center": [
+    45,
+    -25
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "hole",
+   "center": [
+    -45,
+    -25
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -60,
+    -40
+   ],
+   "to": [
+    60,
+    -40
+   ],
+   "at": [
+    0,
+    -55
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    60,
+    -40
+   ],
+   "to": [
+    60,
+    40
+   ],
+   "at": [
+    80,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -45,
+    25
+   ],
+   "to": [
+    45,
+    25
+   ],
+   "at": [
+    0,
+    52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    45,
+    25
+   ],
+   "to": [
+    45,
+    -25
+   ],
+   "at": [
+    70,
+    0
+   ],
+   "direction": "vertical"
+  }
+ ]
+}
