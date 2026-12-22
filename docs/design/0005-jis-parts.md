@@ -98,3 +98,16 @@ drawing, load `out/shaft_a3.spec.lsp` and run `SHAFT`. Confirm:
 
 The least certain items are the TOLERANCE entity (the `entmake` form and
 the gdt.shx codes) and the stacked tolerance text.
+
+### Cover plate: passed 2026-12-22 (AutoCAD 2027)
+
+`COVERPLATE` drew with no error, and the screenshot showed every cover-plate
+item above: the four counterbored holes with centre lines and the
+`4×⌀9キリ ⌀14深ザグリ深さ8.6` callout, the M10 hole with `M10深さ15`, the
+position frame with the symbol, `⌀0.2` and `A`, the filled datum triangle,
+`120±0.1` and `80±0.1`, the stacked `+0.05`/`-0.02` on 50, `Ra 3.2` on the top
+edge and the `焼入れ` leader. The same session reloaded `bushing_a3` (0.6)
+and it still drew as before.
+
+Not yet seen: the shaft drawing, the frame editor on double-click, and
+`LIST` on the hole callouts.
