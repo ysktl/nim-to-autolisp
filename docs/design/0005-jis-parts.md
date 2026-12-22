@@ -38,7 +38,7 @@ from tables, the layers and the centre lines.
 - **`surface`, `datum`, `leader`** are drawn on `THIN` as lines, polylines,
   text and SOLID hatches. A datum letter is always upright.
 - **`gtol`** is an AutoCAD TOLERANCE entity, so the frame stays editable.
-  Its text uses the gdt.shx codes (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%vA`), and the
+  Its text uses the gdt.shx codes (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`), and the
   JIS dimension style gives its size. Its optional `leader` expands like a
   `leader`, with the arrow at the last point.
 - **Dimension tolerances** are a `tolerance` field on every dimension,
@@ -109,5 +109,26 @@ position frame with the symbol, `⌀0.2` and `A`, the filled datum triangle,
 edge and the `焼入れ` leader. The same session reloaded `bushing_a3` (0.6)
 and it still drew as before.
 
-Not yet seen: the shaft drawing, the frame editor on double-click, and
-`LIST` on the hole callouts.
+### Shaft: passed 2026-12-22 (AutoCAD 2027)
+
+`SHAFT` drew with no error. The screenshot showed the M16 thread with its
+minor-diameter lines and end line, the A-A section hatched with the 8 wide
+keyseat left open, `⌀30` with the stacked `0`/`-0.021`, `⌀25h7`, `8N9`, `M16`,
+`80`, `140`, `Ra 1.6` on the top edge and the title block.
+
+A second and later run of `COVERPLATE` and `SHAFT` gave no error. `LIST` on
+the shaft's `⌀25h7` dimension showed `自動調整: はい` (the Japanese UI's
+"Associative: Yes"), style `JIS` and the override `%%c<>h7`.
+
+`LIST` on the `4×⌀9` hole callout showed `自動調整: はい` and the override
+`4×<>キリ %%c14深ザグリ深さ8.6`.
+
+Double-clicking the position frame opened the 幾何公差 dialog, and it showed
+a bug: `A` sat in 公差 2, not in 1次データム. AutoCAD reads the TOLERANCE
+string as fixed `%%v` fields (symbol, tolerance 1, tolerance 2, datums 1 to
+3), and the string skipped tolerance 2. The frame looked right because an
+empty field draws no box. Fixed by writing an empty tolerance 2 before the
+datums (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`). With the new `.lsp` the dialog
+shows `⌀ 0.2` in 公差 1, 公差 2 empty and `A` in 1次データム.
+
+Every item of the check has now held.

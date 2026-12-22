@@ -138,9 +138,12 @@ proc signed*(x: float): string =
 
 proc gtolText*(symbol: GtolSymbol, value: string, diameter: bool,
                datums: openArray[string]): string =
-  ## The TOLERANCE string: symbol, then the value, then each datum, in boxes
-  ## separated by %%v.
+  ## The TOLERANCE string. AutoCAD reads it as fixed fields separated by %%v:
+  ## symbol, tolerance 1, tolerance 2, then the primary, secondary and
+  ## tertiary datum. A frame never uses tolerance 2, so the datums follow an
+  ## empty field; without it the first datum lands in tolerance 2.
   result = "{\\Fgdt;" & symbol.gdt & "}%%v"
   if diameter: result.add "{\\Fgdt;" & gdtDiameter & "}"
   result.add value
+  if datums.len > 0: result.add "%%v"
   for d in datums: result.add "%%v" & d

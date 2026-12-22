@@ -1,6 +1,6 @@
 {"tolerance": 0.01, "checks": [
   {"id": "holes", "what": "⌀10 の穴 2 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5, "count": 2, "centers": [[-35, 0], [35, 0]]},
-  {"id": "frame", "what": "位置度 ⌀0.1 A B の枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;j}%%v{\\Fgdt;n}0.1%%vA%%vB"},
+  {"id": "frame", "what": "位置度 ⌀0.1 A B の枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;j}%%v{\\Fgdt;n}0.1%%v%%vA%%vB"},
   {"id": "datum-b", "what": "データム文字 B", "type": "MTEXT", "text_contains": "B"},
   {"id": "callout", "what": "2 個のキリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "キリ"},
   {"id": "dim-70", "what": "穴の間隔 70", "type": "DIMENSION", "layer": "THIN", "measures": 70},

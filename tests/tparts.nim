@@ -63,7 +63,7 @@ suite "JIS tables":
 
   test "a frame's text: symbol, ⌀ and value, then the datums":
     check gtolText(gtolSymbol("position").get, "0.2", true, ["A", "B"]) ==
-      "{\\Fgdt;j}%%v{\\Fgdt;n}0.2%%vA%%vB"
+      "{\\Fgdt;j}%%v{\\Fgdt;n}0.2%%v%%vA%%vB"
     check gtolText(gtolSymbol("flatness").get, "0.05", false, []) == "{\\Fgdt;c}%%v0.05"
 
 suite "TOLERANCE and solid HATCH":
@@ -242,7 +242,7 @@ suite "symbols":
     let rs = built(spec("""{"type": "gtol", "layer": "THIN", "at": [5, 5], "symbol": "position",
                             "value": "0.2", "diameter": true, "datums": ["A"]}"""))
     let t = rs.find("TOLERANCE")[0]
-    check t.str(1) == "{\\Fgdt;j}%%v{\\Fgdt;n}0.2%%vA"
+    check t.str(1) == "{\\Fgdt;j}%%v{\\Fgdt;n}0.2%%v%%vA"
     check t.str(3) == "JIS"
 
 suite "dimension tolerances":
