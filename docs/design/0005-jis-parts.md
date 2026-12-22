@@ -38,7 +38,7 @@ from tables, the layers and the centre lines.
 - **`surface`, `datum`, `leader`** are drawn on `THIN` as lines, polylines,
   text and SOLID hatches. A datum letter is always upright.
 - **`gtol`** is an AutoCAD TOLERANCE entity, so the frame stays editable.
-  Its text uses the gdt.shx codes (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%vA`), and the
+  Its text uses the gdt.shx codes (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`), and the
   JIS dimension style gives its size. Its optional `leader` expands like a
   `leader`, with the arrow at the last point.
 - **Dimension tolerances** are a `tolerance` field on every dimension,
