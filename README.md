@@ -37,6 +37,12 @@ block, dimensions, hole callouts and the tolerance frame.
 
 ## Getting started
 
+**On Windows there is nothing to build.** Unpack
+`autolispc-<version>-windows-x64.zip` from
+[Releases](https://github.com/ysktl/nim-to-autolisp/releases) and follow
+[docs/windows.md](./docs/windows.md) (Japanese) to use `autolispc.exe`. The
+steps below run from source (Linux, macOS, or WSL on Windows).
+
 ### 1. What you need
 
 - [podman](https://podman.io/). The Nim toolchain lives only inside a
@@ -193,6 +199,7 @@ records are in `docs/design/`.
 ./dev test            # tests
 ./dev examples        # build every example; check it against examples/golden/ and the gallery previews
 ./dev check out/*.lsp # check that AutoCAD can read the generated .lsp
+./dev windows         # build the Windows zip into dist/
 ./dev help            # every command
 ```
 
