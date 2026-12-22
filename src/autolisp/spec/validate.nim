@@ -12,12 +12,12 @@ const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "laye
 type Checker = object
   diags: seq[Diagnostic]
 
-proc err(c: var Checker, path, code, message, hint: string) =
+proc err(c: var Checker, path: string, code: DiagCode, message, hint: string) =
   ## Every diagnostic says how to fix it: `hint` is required.
   c.diags.add Diagnostic(severity: sevError, path: path, code: code,
                          message: message, hint: hint)
 
-proc warn(c: var Checker, path, code, message, hint: string) =
+proc warn(c: var Checker, path: string, code: DiagCode, message, hint: string) =
   c.diags.add Diagnostic(severity: sevWarning, path: path, code: code,
                          message: message, hint: hint)
 
@@ -46,24 +46,24 @@ proc unknownKeys(c: var Checker, path: string, n: JsonNode, allowed: openArray[s
   for key in n.keys:
     if key notin allowed:
       let guess = closest(key, allowed)
-      c.err(join(path, key), "schema.unknown_field", "unknown field \"" & key & "\"",
+      c.err(join(path, key), schemaUnknownField, "unknown field \"" & key & "\"",
             (if guess.len > 0: "did you mean \"" & guess & "\"? " else: "") &
             "allowed fields: " & allowed.join(", "))
 
 proc number(c: var Checker, path: string, n: JsonNode): bool =
   if n.kind notin {JInt, JFloat}:
-    c.err(path, "schema.type", "expected a number, got " & jsonKind(n),
+    c.err(path, schemaType, "expected a number, got " & jsonKind(n),
           "write the number without quotes")
     return false
   if classify(n.getFloat) in {fcNan, fcInf, fcNegInf}:
-    c.err(path, "value.not_finite", "the number must be finite", "use a finite number")
+    c.err(path, valueNotFinite, "the number must be finite", "use a finite number")
     return false
   true
 
 proc point(c: var Checker, path: string, n: JsonNode, dims: Slice[int]) =
   let shape = if dims.b == 2: "[x, y]" else: "[x, y] or [x, y, z]"
   if n.kind != JArray or n.len notin dims:
-    c.err(path, "schema.type", "expected a point " & shape & ", got " &
+    c.err(path, schemaType, "expected a point " & shape & ", got " &
           (if n.kind == JArray: "an array of " & $n.len else: jsonKind(n)),
           "write the point as " & shape & " in drawing units")
     return
@@ -77,31 +77,31 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
   of fkPoint: c.point(path, n, 2 .. 3)
   of fkPoints2:
     if n.kind != JArray:
-      c.err(path, "schema.type", "expected an array of [x, y] vertices, got " & jsonKind(n),
+      c.err(path, schemaType, "expected an array of [x, y] vertices, got " & jsonKind(n),
             "write the vertices as [[x1, y1], [x2, y2], ...]")
       return
     let least = if f.lo > 0: f.lo else: 2
     if n.len < least:
-      c.err(path, "geom.too_few_vertices", "needs at least " & $least & " points, got " & $n.len,
+      c.err(path, geomTooFewVertices, "needs at least " & $least & " points, got " & $n.len,
             "add points" & (if least == 2: ", or use a point entity for a single location" else: ""))
     for i, v in n.elems: c.point(at(path, i), v, 2 .. 2)
   of fkLoops:
     if n.kind != JArray or n.len == 0:
-      c.err(path, "schema.type", "expected an array of boundaries, got " &
+      c.err(path, schemaType, "expected an array of boundaries, got " &
             (if n.kind == JArray: "an empty array" else: jsonKind(n)),
             "write [[[x1, y1], [x2, y2], [x3, y3], ...]]: a list of closed vertex lists")
       return
     for i, loop in n.elems:
       let lp = at(path, i)
       if loop.kind != JArray:
-        c.err(lp, "schema.type", "expected a boundary (an array of [x, y]), got " & jsonKind(loop),
+        c.err(lp, schemaType, "expected a boundary (an array of [x, y]), got " & jsonKind(loop),
               "write the boundary as [[x1, y1], [x2, y2], [x3, y3], ...]")
         continue
       let before = c.diags.len
       for j, v in loop.elems: c.point(at(lp, j), v, 2 .. 2)
       if c.diags.len > before: continue
       if loop.len < 3:
-        c.err(lp, "geom.too_few_vertices", "a boundary needs at least three vertices, got " & $loop.len,
+        c.err(lp, geomTooFewVertices, "a boundary needs at least three vertices, got " & $loop.len,
               "list every corner of the closed outline")
         continue
       var area = 0.0
@@ -109,7 +109,7 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
         let (p, q) = (loop[j], loop[(j + 1) mod loop.len])
         area += p[0].getFloat * q[1].getFloat - q[0].getFloat * p[1].getFloat
       if abs(area) <= 1e-9:
-        c.err(lp, "geom.degenerate", "the boundary encloses no area",
+        c.err(lp, geomDegenerate, "the boundary encloses no area",
               "the vertices must go round a face, not along one line")
   of fkNumber:
     if not c.number(path, n): return
@@ -118,69 +118,69 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
     of nrAny: discard
     of nrPositive:
       if not (v > 0.0):
-        c.err(path, "value.not_positive", f.name & " must be greater than 0, got " & $v,
+        c.err(path, valueNotPositive, f.name & " must be greater than 0, got " & $v,
               "use a positive " & f.name)
     of nrNonNegative:
       if v < 0.0:
-        c.err(path, "value.negative", f.name & " must not be negative, got " & $v,
+        c.err(path, valueNegative, f.name & " must not be negative, got " & $v,
               "use 0 or a positive " & f.name)
   of fkAngle:
     if n.kind != JObject or n.len != 1 or not (n.hasKey("deg") or n.hasKey("rad")):
-      c.err(path, "angle.unit", "an angle must be {\"deg\": n} or {\"rad\": n}",
+      c.err(path, angleUnit, "an angle must be {\"deg\": n} or {\"rad\": n}",
             "write the unit explicitly, e.g. {\"deg\": 90}")
       return
     for key, v in n.pairs: discard c.number(join(path, key), v)
   of fkString:
     if n.kind != JString:
-      c.err(path, "schema.type", "expected a string, got " & jsonKind(n),
+      c.err(path, schemaType, "expected a string, got " & jsonKind(n),
             "put the text in double quotes")
   of fkName:
     if n.kind != JString:
-      c.err(path, "schema.type", "expected a name string, got " & jsonKind(n),
+      c.err(path, schemaType, "expected a name string, got " & jsonKind(n),
             "put the name in double quotes")
     elif not isValidTableName(n.str):
-      c.err(path, "name.invalid", "\"" & n.str & "\" is not a name AutoCAD accepts",
+      c.err(path, nameInvalid, "\"" & n.str & "\" is not a name AutoCAD accepts",
             "use a non-empty name without control characters or any of < > / \\ \" : ; ? * | = , `")
   of fkInt:
     if n.kind != JInt:
-      c.err(path, "schema.type", "expected an integer, got " &
+      c.err(path, schemaType, "expected an integer, got " &
             (if n.kind == JFloat: "the real " & $n.fnum else: jsonKind(n)),
             "write a whole number without a decimal point, in " & $f.lo & ".." & $f.hi)
     elif n.num notin f.lo .. f.hi:
-      c.err(path, "value.out_of_range", f.name & " " & $n.num & " is outside " &
+      c.err(path, valueOutOfRange, f.name & " " & $n.num & " is outside " &
             $f.lo & ".." & $f.hi, "use a value in " & $f.lo & ".." & $f.hi)
   of fkBool:
     if n.kind != JBool:
-      c.err(path, "schema.type", "expected true or false, got " & jsonKind(n),
+      c.err(path, schemaType, "expected true or false, got " & jsonKind(n),
             "write true or false without quotes")
   of fkEnum:
     if n.kind != JString or n.str notin f.choices:
-      c.err(path, "schema.enum", "expected one of " & f.choices.join(", "),
+      c.err(path, schemaEnum, "expected one of " & f.choices.join(", "),
             if n.kind == JString and closest(n.str, f.choices).len > 0:
               "did you mean \"" & closest(n.str, f.choices) & "\"?"
             else: "write one of the listed values as a string")
   of fkScale:
     if n.kind != JString:
-      c.err(path, "schema.type", "expected a scale string, got " & jsonKind(n),
+      c.err(path, schemaType, "expected a scale string, got " & jsonKind(n),
             "write the scale as \"1:2\" (drawn:actual)")
     elif parseScale(n.str).isNone:
-      c.err(path, "value.scale", "\"" & n.str & "\" is not a scale",
+      c.err(path, valueScale, "\"" & n.str & "\" is not a scale",
             "write drawn:actual with positive integers, one side 1: \"1:2\", \"2:1\"")
     elif n.str notin recommendedScales:
-      c.warn(path, "jis.scale_not_recommended", n.str & " is not a recommended scale (JIS Z 8314)",
+      c.warn(path, jisScaleNotRecommended, n.str & " is not a recommended scale (JIS Z 8314)",
              "prefer one of " & recommendedScales.join(", "))
   of fkLabels:
     if n.kind != JArray or n.len notin 1 .. 3:
-      c.err(path, "schema.type", "expected 1 to 3 strings, got " &
+      c.err(path, schemaType, "expected 1 to 3 strings, got " &
             (if n.kind == JArray: "an array of " & $n.len else: jsonKind(n)),
             "write the letters as [\"A\"] or [\"A\", \"B\"]")
       return
     for i, v in n.elems:
       if v.kind != JString or v.str.len == 0:
-        c.err(at(path, i), "schema.type", "expected a non-empty string", "write a letter such as \"A\"")
+        c.err(at(path, i), schemaType, "expected a non-empty string", "write a letter such as \"A\"")
   of fkObject:
     if n.kind != JObject:
-      c.err(path, "schema.type", "expected an object, got " & jsonKind(n),
+      c.err(path, schemaType, "expected an object, got " & jsonKind(n),
             "write it as {...} with the fields the schema lists")
     else:
       c.checkFields(path, n, f.fields)
@@ -193,7 +193,7 @@ proc checkFields(c: var Checker, path: string, n: JsonNode, fields: openArray[Fi
   for f in fields:
     if n.hasKey(f.name): c.checkField(join(path, f.name), f, n[f.name])
     elif f.required:
-      c.err(join(path, f.name), "schema.required", "missing required field \"" & f.name & "\"",
+      c.err(join(path, f.name), schemaRequired, "missing required field \"" & f.name & "\"",
             f.doc)
 
 proc pointsEqual(a, b: JsonNode): bool =
@@ -254,11 +254,11 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
   let k = factor(sheet.scale)
   let kind = n["type"].str
   if not isPart(kind) and not n.hasKey("layer"):
-    c.warn(path, "jis.no_layer", "the entity has no layer, so it lands on the current layer",
+    c.warn(path, jisNoLayer, "the entity has no layer, so it lands on the current layer",
            "put it on a standard layer: OUTLINE for outlines, THIN, HIDDEN, CENTER or PHANTOM")
   if n.hasKey("layer") and n["layer"].str != "THIN" and
      (kind.startsWith("dim-") or kind in ["hatch", "gtol"]):
-    c.warn(join(path, "layer"), "jis.layer_use",
+    c.warn(join(path, "layer"), jisLayerUse,
            (case kind
             of "hatch": "hatching"
             of "gtol": "a tolerance frame"
@@ -270,7 +270,7 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
       var best = textHeights[0]
       for h in textHeights:
         if abs(h - paper) < abs(best - paper): best = h
-      c.warn(join(path, "height"), "jis.text_height",
+      c.warn(join(path, "height"), jisTextHeight,
              "text height " & $n["height"].getFloat & " is " & $paper &
              " mm on paper, not a JIS lettering height",
              "use " & $(best * k) & " (" & $best & " mm on paper at " & $sheet.scale &
@@ -278,7 +278,7 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
   let (lo, hi) = interior(sheet)
   for (x, y) in extent(n, k):
     if x < lo.x or x > hi.x or y < lo.y or y > hi.y:
-      c.warn(path, "jis.outside_frame", "the entity reaches outside the sheet border",
+      c.warn(path, jisOutsideFrame, "the entity reaches outside the sheet border",
              "keep x within " & $lo.x & ".." & $hi.x & " and y within " & $lo.y & ".." & $hi.y &
              ", or choose a larger sheet or a smaller scale")
       break
@@ -301,30 +301,30 @@ proc measured(n: JsonNode): float =
 
 proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
   if n.kind != JObject:
-    c.err(path, "schema.type", "expected an entity object, got " & jsonKind(n),
+    c.err(path, schemaType, "expected an entity object, got " & jsonKind(n),
           "write the entity as {\"type\": ..., ...}")
     return
   let types = scope.types
   if not n.hasKey("type") or n["type"].kind != JString:
-    c.err(join(path, "type"), "schema.required", "every entity needs a \"type\" string",
+    c.err(join(path, "type"), schemaRequired, "every entity needs a \"type\" string",
           "one of " & types.join(", "))
     return
   let idx = entityDesc(n["type"].str)
   if idx >= 0 and n["type"].str notin types:
-    c.err(join(path, "type"), "block.unsupported_entity",
+    c.err(join(path, "type"), blockUnsupportedEntity,
           "a block cannot hold a \"" & n["type"].str & "\" entity",
           "inside a block use one of " & types.join(", ") &
           "; put dimensions and inserts in the top-level `entities`")
     return
   if idx < 0:
     let guess = closest(n["type"].str, types)
-    c.err(join(path, "type"), "schema.enum", "unknown entity type \"" & n["type"].str & "\"",
+    c.err(join(path, "type"), schemaEnum, "unknown entity type \"" & n["type"].str & "\"",
           (if guess.len > 0: "did you mean \"" & guess & "\"? " else: "") &
           "one of " & types.join(", "))
     return
   let desc = entityDescs[idx]
   if desc.needsSheet and scope.sheet.isNone:
-    c.err(join(path, "type"), "part.needs_sheet",
+    c.err(join(path, "type"), partNeedsSheet,
           "a \"" & desc.typeName & "\" is sized for a JIS sheet, and the spec has no `sheet`",
           "add \"sheet\": {\"size\": \"A3\"} (with the scale you draw at)")
     return
@@ -334,7 +334,7 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
   if n.hasKey("layer") and n["layer"].kind == JString:
     let layer = n["layer"].str
     if layer != "0" and layer notin scope.layers and isValidTableName(layer):
-      c.err(join(path, "layer"), "ref.unknown_layer", "layer \"" & layer & "\" is not declared",
+      c.err(join(path, "layer"), refUnknownLayer, "layer \"" & layer & "\" is not declared",
             "add {\"name\": \"" & layer & "\"} to `layers`, or draw on layer \"0\"" &
             (if scope.standard: ", or use a standard layer (OUTLINE, THIN, HIDDEN, CENTER, PHANTOM)" else: ""))
   if not fieldsOk: return
@@ -345,18 +345,18 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
   case n["type"].str
   of "line":
     if pointsEqual(n["from"], n["to"]):
-      c.err(join(path, "to"), "geom.degenerate", "a line needs two distinct points",
+      c.err(join(path, "to"), geomDegenerate, "a line needs two distinct points",
             "move `to` away from `from`, or use a point entity")
   of "dim-linear":
     if measured(n) <= 1e-9:
-      c.err(join(path, "to"), "geom.degenerate",
+      c.err(join(path, "to"), geomDegenerate,
             "`from` and `to` are 0 apart " & (if n["direction"].str == "aligned": "" else:
             "in the " & n["direction"].str & " direction"),
             "measure two different points, or pick the direction they differ in")
   of "insert":
     let b = n["block"].str
     if b notin scope.blocks:
-      c.warn(join(path, "block"), "ref.unknown_block", "block \"" & b & "\" is not defined in `blocks`",
+      c.warn(join(path, "block"), refUnknownBlock, "block \"" & b & "\" is not defined in `blocks`",
              "define it in `blocks`, unless the drawing that runs the command already has it")
   else: discard
   if scope.sheet.isSome: c.checkJis(path, n, scope.sheet.get)
@@ -370,30 +370,30 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
   ## will succeed.
   var c: Checker
   if spec.kind != JObject:
-    c.err("", "schema.type", "a spec must be a JSON object, got " & jsonKind(spec),
+    c.err("", schemaType, "a spec must be a JSON object, got " & jsonKind(spec),
           "wrap the spec in {...}; see `autolispc schema`")
     return c.diags
   c.unknownKeys("", spec, rootKeys)
 
   if not spec.hasKey("specVersion"):
-    c.err("specVersion", "schema.required", "missing required field \"specVersion\"",
+    c.err("specVersion", schemaRequired, "missing required field \"specVersion\"",
           "add \"specVersion\": " & $currentSpecVersion)
   elif spec["specVersion"].kind != JInt or spec["specVersion"].num != currentSpecVersion:
-    c.err("specVersion", "spec.version", "unsupported specVersion " & $spec["specVersion"],
+    c.err("specVersion", specUnsupported, "unsupported specVersion " & $spec["specVersion"],
           "this tool reads specVersion " & $currentSpecVersion)
 
   if not spec.hasKey("command"):
-    c.err("command", "schema.required", "missing required field \"command\"",
+    c.err("command", schemaRequired, "missing required field \"command\"",
           "the AutoCAD command that draws the spec, e.g. \"PARTDRAW\"")
   elif spec["command"].kind != JString:
-    c.err("command", "schema.type", "expected a string, got " & jsonKind(spec["command"]),
+    c.err("command", schemaType, "expected a string, got " & jsonKind(spec["command"]),
           "write the command name in double quotes, e.g. \"PARTDRAW\"")
   elif not isCommandName(spec["command"].str):
-    c.err("command", "name.invalid", "\"" & spec["command"].str & "\" cannot be an AutoCAD command name",
+    c.err("command", nameInvalid, "\"" & spec["command"].str & "\" cannot be an AutoCAD command name",
           "use letters, digits, - and _ only, starting with a letter")
 
   if spec.hasKey("comment") and spec["comment"].kind != JString:
-    c.err("comment", "schema.type", "expected a string, got " & jsonKind(spec["comment"]),
+    c.err("comment", schemaType, "expected a string, got " & jsonKind(spec["comment"]),
           "write the comment as one string, or leave it out")
 
   var sheet: Option[Sheet]
@@ -408,30 +408,30 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
   if spec.hasKey("layers"):
     let ls = spec["layers"]
     if ls.kind != JArray:
-      c.err("layers", "schema.type", "expected an array of layers, got " & jsonKind(ls),
+      c.err("layers", schemaType, "expected an array of layers, got " & jsonKind(ls),
             "write [{\"name\": \"...\"}, ...]")
     else:
       for i, l in ls.elems:
         let path = at("layers", i)
         if l.kind != JObject:
-          c.err(path, "schema.type", "expected a layer object, got " & jsonKind(l),
+          c.err(path, schemaType, "expected a layer object, got " & jsonKind(l),
                 "write the layer as {\"name\": \"...\", \"color\": 7}")
           continue
         c.checkFields(path, l, layerDesc.fields)
         if l.hasKey("name") and l["name"].kind == JString:
           if sheet.isSome and isStandardLayer(l["name"].str):
-            c.err(join(path, "name"), "ref.duplicate_layer",
+            c.err(join(path, "name"), refDuplicateLayer,
                   "layer \"" & l["name"].str & "\" is a standard layer the sheet already provides",
                   "remove it from `layers`, or give your layer another name")
           elif l["name"].str in layers:
-            c.err(join(path, "name"), "ref.duplicate_layer",
+            c.err(join(path, "name"), refDuplicateLayer,
                   "layer \"" & l["name"].str & "\" is declared twice", "remove one of them")
           layers.incl l["name"].str
 
   if spec.hasKey("blocks"):
     let bs = spec["blocks"]
     if bs.kind != JArray:
-      c.err("blocks", "schema.type", "expected an array of blocks, got " & jsonKind(bs),
+      c.err("blocks", schemaType, "expected an array of blocks, got " & jsonKind(bs),
             "write [{\"name\": \"...\", \"entities\": [...]}, ...]")
     else:
       let inner = Scope(layers: layers, types: @blockEntityTypes,
@@ -439,27 +439,27 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
       for i, b in bs.elems:
         let path = at("blocks", i)
         if b.kind != JObject:
-          c.err(path, "schema.type", "expected a block object, got " & jsonKind(b),
+          c.err(path, schemaType, "expected a block object, got " & jsonKind(b),
                 "write the block as {\"name\": \"...\", \"entities\": [...]}")
           continue
         c.checkFields(path, b, blockDesc.fields, ["entities"])
         if b.hasKey("name") and b["name"].kind == JString:
           if b["name"].str in blocks:
-            c.err(join(path, "name"), "ref.duplicate_block",
+            c.err(join(path, "name"), refDuplicateBlock,
                   "block \"" & b["name"].str & "\" is defined twice", "remove one of them")
           blocks.incl b["name"].str
         let es = b{"entities"}
         if es.isNil or es.kind != JArray or es.len == 0:
-          c.err(join(path, "entities"), "schema.required", "a block needs a non-empty \"entities\" array",
+          c.err(join(path, "entities"), schemaRequired, "a block needs a non-empty \"entities\" array",
                 "list what the block draws, in block coordinates")
         else:
           for j, e in es.elems: c.checkEntity(at(join(path, "entities"), j), e, inner)
 
   if not spec.hasKey("entities"):
-    c.err("entities", "schema.required", "missing required field \"entities\"",
+    c.err("entities", schemaRequired, "missing required field \"entities\"",
           "an array of entities to draw")
   elif spec["entities"].kind != JArray:
-    c.err("entities", "schema.type", "expected an array of entities, got " &
+    c.err("entities", schemaType, "expected an array of entities, got " &
           jsonKind(spec["entities"]), "write [{\"type\": \"line\", ...}, ...]")
   else:
     let top = Scope(layers: layers, blocks: blocks, sheet: sheet, types: entityTypeNames(),
@@ -474,13 +474,13 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
         let base = at("entities", o.index)
         let path = join(if o.field.len > 0: join(base, o.field) else: base, f)
         if f == "center":
-          c.warn(path, "dim.unattached",
+          c.warn(path, dimUnattached,
                  "the spec draws no circle or arc with this centre and radius, so the " &
                  "dimension will not follow the geometry",
                  "give the centre and radius of a circle or arc the spec draws, at the top " &
                  "level or in an inserted block")
         else:
-          c.warn(path, "dim.unattached",
+          c.warn(path, dimUnattached,
                  "no line end, polyline vertex, arc end or circle centre the spec draws is " &
                  "here, so the dimension will not follow the geometry",
                  "measure from a corner or centre of the drawn part, with exactly its coordinates")
@@ -492,5 +492,5 @@ proc parseSpec*(text: string, diags: var seq[Diagnostic]): JsonNode =
   try:
     result = parseJson(text)
   except JsonParsingError as e:
-    diags.add Diagnostic(severity: sevError, path: "", code: "json.syntax",
+    diags.add Diagnostic(severity: sevError, path: "", code: jsonSyntax,
                          message: e.msg, hint: "the spec must be one valid JSON object")

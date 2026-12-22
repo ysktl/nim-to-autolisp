@@ -8,13 +8,14 @@
 ## factor, which is why a part needs a `sheet`. The tables are in `jisparts`.
 
 import std/[algorithm, json, math, options, strutils, unicode]
-import ../[jis, jisparts]
+import ../[diagnostics, jis, jisparts]
 import ./model
 
 type
   Problem* = object
     ## Something wrong with a part that the field table cannot say.
-    field*, code*, message*, hint*: string
+    field*, message*, hint*: string
+    code*: DiagCode
     warning*: bool
   Origin* = object
     index*: int                  ## the entity in the original `entities`
@@ -302,7 +303,7 @@ proc expandParts*(spec: JsonNode): Expanded =
 
 # --- checks --------------------------------------------------------------------
 
-proc problem(field, code, message, hint: string, warning = false): Problem =
+proc problem(field: string, code: DiagCode, message, hint: string, warning = false): Problem =
   Problem(field: field, code: code, message: message, hint: hint, warning: warning)
 
 proc isFitClass(s: string): bool =
@@ -315,17 +316,17 @@ proc toleranceProblems(t: JsonNode): seq[Problem] =
   let forms = ord(t.hasKey("upper") or t.hasKey("lower")) + ord(t.hasKey("plusMinus")) +
               ord(t.hasKey("fit"))
   if forms != 1:
-    result.add problem("tolerance", "tolerance.form",
+    result.add problem("tolerance", toleranceForm,
       "give exactly one kind of tolerance", "write {\"upper\": 0.1, \"lower\": 0}, " &
       "or {\"plusMinus\": 0.05}, or {\"fit\": \"H7\"}")
   elif t.hasKey("upper") != t.hasKey("lower"):
-    result.add problem("tolerance", "schema.required", "`upper` and `lower` go together",
+    result.add problem("tolerance", schemaRequired, "`upper` and `lower` go together",
       "give both deviations; write 0 for the one that is zero")
   elif t.hasKey("upper") and t["upper"].getFloat < t["lower"].getFloat:
-    result.add problem("tolerance.lower", "value.out_of_range",
+    result.add problem("tolerance.lower", valueOutOfRange,
       "the lower deviation is above the upper one", "swap them: `upper` is the larger")
   elif t.hasKey("fit") and not isFitClass(t["fit"].str):
-    result.add problem("tolerance.fit", "value.fit",
+    result.add problem("tolerance.fit", valueFit,
       "\"" & t["fit"].str & "\" is not a fit class", "write a letter and a grade: \"H7\", \"g6\", \"js6\"")
 
 proc toleranceText*(n: JsonNode): string =
@@ -342,29 +343,29 @@ proc toleranceText*(n: JsonNode): string =
 proc holeProblems(n: JsonNode): seq[Problem] =
   let given = ord(n.hasKey("dia")) + ord(n.hasKey("bolt")) + ord(n.hasKey("thread"))
   if given != 1:
-    return @[problem("dia", "part.size", "give exactly one of `dia`, `bolt` and `thread`",
+    return @[problem("dia", partSize, "give exactly one of `dia`, `bolt` and `thread`",
       "`dia` for a drilled hole, `bolt: \"M8\"` for a clearance hole, `thread: \"M8\"` " &
       "for a tapped hole")]
   if n.hasKey("thread") and (n.hasKey("counterbore") or n.hasKey("countersink")):
-    return @[problem("thread", "part.invalid", "a tapped hole has no counterbore or countersink",
+    return @[problem("thread", partInvalid, "a tapped hole has no counterbore or countersink",
       "remove `counterbore` / `countersink`, or use `bolt` for a clearance hole")]
   if n.hasKey("counterbore") and n.hasKey("countersink"):
-    return @[problem("countersink", "part.invalid", "a hole has a counterbore or a countersink, not both",
+    return @[problem("countersink", partInvalid, "a hole has a counterbore or a countersink, not both",
       "remove one of them")]
   if n.hasKey("dia") and n.hasKey("counterbore"):
     for f in ["dia", "depth"]:
       if not n["counterbore"].hasKey(f):
-        result.add problem("counterbore." & f, "schema.required",
+        result.add problem("counterbore." & f, schemaRequired,
           "with `dia`, the counterbore needs its " & f,
           "give it, or use `bolt` to take the cap-screw sizes from the JIS table")
     if result.len > 0: return
   let s = holeSize(n)
   if s.cbore > 0 and s.cbore <= s.drill:
-    result.add problem("counterbore.dia", "geom.out_of_range",
+    result.add problem("counterbore.dia", geomOutOfRange,
       "the counterbore (⌀" & short(s.cbore) & ") is not larger than the hole (⌀" & short(s.drill) & ")",
       "make the counterbore diameter larger than the hole")
   if s.csink > 0 and s.csink <= s.drill:
-    result.add problem("countersink.dia", "geom.out_of_range",
+    result.add problem("countersink.dia", geomOutOfRange,
       "the countersink (⌀" & short(s.csink) & ") is not larger than the hole (⌀" & short(s.drill) & ")",
       "make the countersink diameter larger than the hole")
 
@@ -378,37 +379,37 @@ proc partProblems*(n: JsonNode): seq[Problem] =
   of "keyway":
     let dia = n["dia"].getFloat
     if keyFor(dia).isNone:
-      result.add problem("dia", "part.out_of_range",
+      result.add problem("dia", partOutOfRange,
         "no JIS B 1301 key for a shaft of ⌀" & short(dia),
         "the table covers shafts over 6 up to 130 mm")
     if n["on"].str == "hub" and n{"hatch"}.getBool:
-      result.add problem("hatch", "part.invalid", "only a shaft section is hatched here",
+      result.add problem("hatch", partInvalid, "only a shaft section is hatched here",
         "remove `hatch`, and hatch the hub with a `hatch` entity")
   of "thread":
     if xy(n["from"]) == xy(n["to"]):
-      result.add problem("to", "geom.degenerate", "the thread has no length",
+      result.add problem("to", geomDegenerate, "the thread has no length",
         "`to` is where the full thread ends, away from `from` along the axis")
   of "leader":
     let pts = points(n["points"])
     if pts[0] == pts[1]:
-      result.add problem("points", "geom.degenerate", "the first two points coincide",
+      result.add problem("points", geomDegenerate, "the first two points coincide",
         "the leader's first segment gives the arrow its direction")
   of "datum":
     if n["letter"].str.len == 0:
-      result.add problem("letter", "value.empty", "the datum needs a letter", "e.g. \"A\"")
+      result.add problem("letter", valueEmpty, "the datum needs a letter", "e.g. \"A\"")
   of "gtol":
     let s = gtolSymbol(n["symbol"].str).get
     let datums = n.hasKey("datums")
     if s.datum and not datums:
-      result.add problem("datums", "jis.gtol_datum", s.name & " is measured from a datum",
+      result.add problem("datums", jisGtolDatum, s.name & " is measured from a datum",
         "add the datum letters, e.g. \"datums\": [\"A\"], and a `datum` symbol on that feature",
         warning = true)
     elif s.name in ["straightness", "flatness", "circularity", "cylindricity"] and datums:
-      result.add problem("datums", "jis.gtol_datum", s.name & " is a form tolerance and takes no datum",
+      result.add problem("datums", jisGtolDatum, s.name & " is a form tolerance and takes no datum",
         "remove `datums`", warning = true)
     if n.hasKey("leader"):
       let pts = xy(n["at"]) & points(n["leader"])
       if pts[^1] == pts[^2]:
-        result.add problem("leader", "geom.degenerate", "the last two leader points coincide",
+        result.add problem("leader", geomDegenerate, "the last two leader points coincide",
           "the last segment gives the arrow its direction")
   else: discard
