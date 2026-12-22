@@ -116,5 +116,10 @@ minor-diameter lines and end line, the A-A section hatched with the 8 wide
 keyseat left open, `⌀30` with the stacked `0`/`-0.021`, `⌀25h7`, `8N9`, `M16`,
 `80`, `140`, `Ra 1.6` on the top edge and the title block.
 
-Not yet seen: the frame editor on double-click, `LIST` on the hole callouts,
-and a second run of each command.
+A second and later run of `COVERPLATE` and `SHAFT` gave no error. `LIST` on
+the shaft's `⌀25h7` dimension showed `自動調整: はい` (the Japanese UI's
+"Associative: Yes"), style `JIS` and the override `%%c<>h7`.
+
+Not yet seen: the editor on double-clicking the position frame (`⊕ ⌀0.2 A`
+under the plate; a double-click on the sheet border opens `PEDIT`, as it
+should for a polyline), and `LIST` on the `4×⌀9` hole callout.
