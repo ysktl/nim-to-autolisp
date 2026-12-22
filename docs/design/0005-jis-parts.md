@@ -128,5 +128,7 @@ a bug: `A` sat in 公差 2, not in 1次データム. AutoCAD reads the TOLERANCE
 string as fixed `%%v` fields (symbol, tolerance 1, tolerance 2, datums 1 to
 3), and the string skipped tolerance 2. The frame looked right because an
 empty field draws no box. Fixed by writing an empty tolerance 2 before the
-datums (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`); the dialog needs one more look
-with the new `.lsp`.
+datums (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`). With the new `.lsp` the dialog
+shows `⌀ 0.2` in 公差 1, 公差 2 empty and `A` in 1次データム.
+
+Every item of the check has now held.
