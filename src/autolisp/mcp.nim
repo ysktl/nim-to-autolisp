@@ -15,7 +15,8 @@ const
   modernVersions = ["2026-07-28"]
   legacyVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
   versionKey = "io.modelcontextprotocol/protocolVersion"
-  guide* = staticRead("../../docs/agents/drawing-spec.md")
+  guide* = staticRead("../../docs/agents/drawing-spec.md") & "\n" &
+    staticRead("../../docs/agents/error-codes.md")
   instructions = "Draws 2D parts for AutoCAD from a JSON spec. Call describe_schema " &
     "first, then validate_spec until it reports ok, then preview_svg to look at the " &
     "result, then build_lsp. Every validation error has a path, code and hint: fix " &
@@ -63,7 +64,7 @@ proc rpcError(id: JsonNode, code: int, message: string, data: JsonNode = nil): J
 proc compileArg(args: JsonNode): Compiled =
   let s = args{"spec"}
   if s.isNil:
-    result.diags.add Diagnostic(severity: sevError, path: "", code: "schema.required",
+    result.diags.add Diagnostic(severity: sevError, path: "", code: schemaRequired,
       message: "the tool call has no \"spec\" argument", hint: "pass the spec as \"spec\"")
   elif s.kind == JString: result = compileSpec(s.str)
   else: result = compileSpec(s)

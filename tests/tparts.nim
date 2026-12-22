@@ -21,7 +21,7 @@ proc diagnose(s: string): seq[Diagnostic] = validateSpec(parseJson(s))
 
 proc codes(ds: seq[Diagnostic], sev = sevError): seq[(string, string)] =
   for d in ds:
-    if d.severity == sev: result.add (d.path, d.code)
+    if d.severity == sev: result.add (d.path, $d.code)
 
 proc expanded(entity: string, sheet = a3): seq[JsonNode] =
   let s = parseJson(spec(entity, sheet))

@@ -79,7 +79,7 @@ suite "spec validation":
         check d.severity == sevError
         check d.message.len > 0
         check d.hint.len > 0
-        got.add (d.path, d.code)
+        got.add (d.path, $d.code)
       check got == c.expected
 
   test "a valid spec has no diagnostics":

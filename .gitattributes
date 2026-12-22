@@ -1,0 +1,3 @@
+# Compared byte for byte by scripts/check-spec-parity.sh: never rewrite line endings.
+examples/golden/*.lsp -text
+docs/gallery/*.svg -text

@@ -7,7 +7,7 @@ proc diagnose(spec: string): seq[Diagnostic] = validateSpec(parseJson(spec))
 
 proc codes(ds: seq[Diagnostic], sev: Severity): seq[(string, string)] =
   for d in ds:
-    if d.severity == sev: result.add (d.path, d.code)
+    if d.severity == sev: result.add (d.path, $d.code)
 
 proc sheetSpec(sheet: string, entities = "", layers = "[]"): string =
   """{"specVersion": 1, "command": "T", "sheet": """ & sheet & """, "layers": """ & layers &
