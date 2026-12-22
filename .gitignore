@@ -6,6 +6,7 @@ nimcache/
 # build output
 bin/
 out/
+dist/
 *.exe
 tests/test_*
 !tests/test_*.nim

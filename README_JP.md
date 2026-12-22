@@ -24,6 +24,9 @@ JSON で書いた図面仕様を検証し、JIS に沿った 2D の機械部品�
 
 ## はじめかた
 
+**Windows なら、ビルドは要りません。** [Releases](https://github.com/ysktl/nim-to-autolisp/releases) の `autolispc-<版>-windows-x64.zip` を展開し、[Windows 版のはじめかた](./docs/windows.md)に沿って `autolispc.exe` を使ってください。
+以下は、ソースから使う手順です（Linux、macOS、Windows の WSL）。
+
 ### 1. 用意するもの
 
 - [podman](https://podman.io/)。Nim のツールチェインはコンテナの中だけにあり、ホストに入れる必要はありません。
@@ -160,6 +163,7 @@ file.writeLspFile("out/hello_line.lsp")
 ./dev test            # テスト
 ./dev examples        # 例をすべて作り、examples/golden/ の .lsp とプレビュー画像との一致を確かめる
 ./dev check out/*.lsp # 生成した .lsp が AutoCAD の読める形か
+./dev windows         # Windows 版の zip を dist/ に作る
 ./dev help            # 全コマンド
 ```
 

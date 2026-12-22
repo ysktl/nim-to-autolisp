@@ -14,6 +14,16 @@ milestones below are recorded by date. Details and the reasons are in
   `docs/agents/error-codes.md` and returned by `describe_schema`.
 - `examples/golden/*.lsp` pins the output of every example.
 
+### Windows build (2026-12-22)
+
+- `autolispc.exe` for 64-bit Windows, cross-compiled with mingw-w64 and
+  linked statically (`./dev windows`, `scripts/build-windows.sh`). CI runs it
+  on a Windows runner and checks it gives the golden `.lsp` bytes; a tag
+  `v<version>` publishes the zip as a GitHub Release.
+- `autolispc version`; the MCP server reports the same version, read from
+  `autolisp.nimble`.
+- `docs/windows.md`: getting started on Windows.
+
 ### Output changes
 
 - TOLERANCE text writes an empty tolerance 2 field before the datums, so

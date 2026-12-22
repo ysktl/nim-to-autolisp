@@ -11,6 +11,7 @@
 #                          examples/*.json and check it matches its .nim twin
 #   ./dev cli <args...>    run autolispc (validate | build | schema)
 #   ./dev check FILE...    check that AutoCAD can read each .lsp (no files: stdin)
+#   ./dev windows          build dist/autolispc-<version>-windows-x64.zip
 #   ./dev shell            interactive shell in the container
 #   ./dev exec <cmd...>    run an arbitrary command in the container
 set -euo pipefail
@@ -79,6 +80,17 @@ case "$cmd" in
     in_container sh -c 'mkdir -p bin
       nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim || exit 2
       exec ./bin/lspcheck "$@"' sh "${args[@]}" ;;
+  windows)
+    # mingw-w64 is installed as root in a throwaway container of the same Nim
+    # image CI uses; the repo is copied in so nothing root-owned lands in it
+    # except dist/.
+    mkdir -p "$REPO/dist"
+    podman run --rm -v "$REPO":/src:ro -v "$REPO/dist":/out docker.io/nimlang/nim:2.4.0 sh -c '
+      set -e
+      apt-get update -qq >/dev/null && apt-get install -y -qq mingw-w64 zip >/dev/null
+      cp -r /src /w && cd /w && rm -rf dist
+      scripts/build-windows.sh
+      cp dist/*.zip dist/*.sha256 /out/' ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
   help|-h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
