@@ -143,7 +143,8 @@ above. AutoCAD LT and compatible CADs are out of scope until after 1.0.
   thread, clearance hole, counterbore and key tables and the callout wording
   are marked in `src/autolisp/jisparts.nim` for that check
   (`docs/design/0005-jis-parts.md`).
-- **Error messages are in English** until 1.0.0; `code` and `path` are stable.
+- **Error messages are in English** until 1.0.0. The codes are stable and
+  listed in [docs/agents/error-codes.md](./docs/agents/error-codes.md).
 - **Encoding.** An old setup that reads `.lsp` in the system ANSI code page may
   garble Japanese text. Add a BOM or convert to Shift-JIS there.
 - The scope is 2D part drawings. Assembly drawings and parts lists come after
@@ -190,7 +191,7 @@ records are in `docs/design/`.
 
 ```sh
 ./dev test            # tests
-./dev examples        # build every example; check JSON and Nim output match, and the gallery previews
+./dev examples        # build every example; check it against examples/golden/ and the gallery previews
 ./dev check out/*.lsp # check that AutoCAD can read the generated .lsp
 ./dev help            # every command
 ```

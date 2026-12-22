@@ -6,6 +6,20 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Compatibility rules (2026-12-22)
+
+- `docs/design/0006-compatibility.md`: what may change within a
+  `specVersion`, in the error codes and in the emitted `.lsp`.
+- Error codes are a closed list (`DiagCode`), published in
+  `docs/agents/error-codes.md` and returned by `describe_schema`.
+- `examples/golden/*.lsp` pins the output of every example.
+
+### Output changes
+
+- TOLERANCE text writes an empty tolerance 2 field before the datums, so
+  AutoCAD's frame editor shows the datum as the primary datum
+  (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`). The drawn frame looks the same.
+
 ### 0.7 JIS parts and symbols (2026-12-18)
 
 - Parts `hole` (drill, clearance, tapped; counterbore, countersink; JIS hole

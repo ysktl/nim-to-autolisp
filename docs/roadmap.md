@@ -141,7 +141,7 @@ JIS の本文は著作物なので、リポジトリには数値と規則だけ�
 - [x] 日本語のはじめかたと、仕様 JSON から図面を出す例。README の軸を機械部品図（`cover_plate_a3`）にした。`floor_plan` は Nim ライブラリの例として残す
 - [x] 作例ギャラリー（仕様、プレビュー画像、.lsp を並べる）。README の「作例」と `docs/gallery/`
 - [x] MCP サーバーの設定例（Claude Code など）。`docs/mcp.md`
-- [ ] CONTRIBUTING、CHANGELOG、互換性の方針（仕様 JSON の版をどう上げるか）。CONTRIBUTING と CHANGELOG は済み。互換性の方針が残り
+- [x] CONTRIBUTING、CHANGELOG、互換性の方針（仕様 JSON の版をどう上げるか）。方針は `docs/design/0006-compatibility.md`。エラーコードは閉じた一覧（`DiagCode` と `docs/agents/error-codes.md`）、例の出力は `examples/golden/` で固定
 - [x] Issue テンプレート（環境と .lsp を添えてもらう）。
 
 ## マイルストーン案

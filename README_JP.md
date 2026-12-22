@@ -116,7 +116,7 @@ LT と互換 CAD は対象外です（1.0 のあと）。
 ## 知っている弱点
 
 - **JIS の表の値は原文で確かめていません。** ねじ・ボルト穴・座ぐり・キーの寸法表と穴の指示の書き方は、`src/autolisp/jisparts.nim` に印をつけてあり、JIS 原文での確認待ちです（`docs/design/0005-jis-parts.md`）。
-- **エラーメッセージは英語です**（1.0.0 まで）。`code` と `path` は変わりません。
+- **エラーメッセージは英語です**（1.0.0 まで）。`code` は変わらず、一覧は [docs/agents/error-codes.md](./docs/agents/error-codes.md) にあります。
 - **文字コード。** `.lsp` をシステムの ANSI コードページで読む古い環境では日本語が化けるかもしれません。その場合は BOM を付けるか Shift-JIS に変換してください。
 - 範囲は 2D の部品図です。組立図と部品表は 1.0 のあとに扱います。
 
@@ -158,7 +158,7 @@ file.writeLspFile("out/hello_line.lsp")
 
 ```sh
 ./dev test            # テスト
-./dev examples        # 例をすべて作り、JSON と Nim の出力の一致、プレビューの一致を確かめる
+./dev examples        # 例をすべて作り、examples/golden/ の .lsp とプレビュー画像との一致を確かめる
 ./dev check out/*.lsp # 生成した .lsp が AutoCAD の読める形か
 ./dev help            # 全コマンド
 ```
