@@ -131,7 +131,7 @@ matches the picture here (CI does too, on every push).
 | --- | --- | --- |
 | 2024 | `hello_line` and `floor_plan` load and run; Japanese text shows | 2026-12-16 |
 | not recorded | `flange_a3` (sheet, line types, title block), `bushing_a3` (dimensions, hatch, blocks, associativity) | 2026-12-16 to 18 |
-| 2027 | `cover_plate_a3` (JIS parts and symbols), `bushing_a3` again | 2026-12-22 |
+| 2027 | `cover_plate_a3` (JIS parts and symbols), `shaft_a3` (thread, keyseat section, fits), `bushing_a3` again | 2026-12-22 |
 | 2018 | not yet (a 1.0 requirement) | — |
 
 Output is UTF-8 without a BOM; Japanese text did not garble in the releases
@@ -139,9 +139,6 @@ above. AutoCAD LT and compatible CADs are out of scope until after 1.0.
 
 ## Known weaknesses
 
-- **`shaft_a3` is not yet checked in AutoCAD.** The thread convention, the
-  keyseat section and the fit notation are checked by the SVG and the tests
-  only.
 - **The JIS table values are not yet checked against the standards.** The
   thread, clearance hole, counterbore and key tables and the callout wording
   are marked in `src/autolisp/jisparts.nim` for that check

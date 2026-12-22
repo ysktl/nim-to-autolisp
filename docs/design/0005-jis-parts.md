@@ -109,5 +109,12 @@ position frame with the symbol, `⌀0.2` and `A`, the filled datum triangle,
 edge and the `焼入れ` leader. The same session reloaded `bushing_a3` (0.6)
 and it still drew as before.
 
-Not yet seen: the shaft drawing, the frame editor on double-click, and
-`LIST` on the hole callouts.
+### Shaft: passed 2026-12-22 (AutoCAD 2027)
+
+`SHAFT` drew with no error. The screenshot showed the M16 thread with its
+minor-diameter lines and end line, the A-A section hatched with the 8 wide
+keyseat left open, `⌀30` with the stacked `0`/`-0.021`, `⌀25h7`, `8N9`, `M16`,
+`80`, `140`, `Ra 1.6` on the top edge and the title block.
+
+Not yet seen: the frame editor on double-click, `LIST` on the hole callouts,
+and a second run of each command.
