@@ -1,0 +1,47 @@
+{
+ "specVersion": 1,
+ "command": "SHAFTSEC",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "軸の断面",
+   "number": "E-011",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "keyway",
+   "center": [
+    0,
+    0
+   ],
+   "dia": 40,
+   "on": "shaft",
+   "hatch": true
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -6,
+    15
+   ],
+   "to": [
+    6,
+    15
+   ],
+   "at": [
+    0,
+    32
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "fit": "N9"
+   }
+  }
+ ]
+}

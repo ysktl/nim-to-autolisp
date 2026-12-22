@@ -1,0 +1,8 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 60", "type": "CIRCLE", "layer": "OUTLINE", "radius": 30, "centers": [[0, 0]]},
+  {"id": "bore", "what": "溝で切れた穴の円弧 R12.5", "type": "ARC", "layer": "OUTLINE", "radius": 12.5},
+  {"id": "keyway", "what": "幅 8、上端 y = 15.8 のキー溝", "type": "LWPOLYLINE", "layer": "OUTLINE", "vertices": [[-4, 11.842719], [-4, 15.8], [4, 15.8], [4, 11.842719]]},
+  {"id": "dim-8", "what": "溝幅 8Js9", "type": "DIMENSION", "layer": "THIN", "measures": 8, "text_contains": "Js9"},
+  {"id": "dim-60", "what": "⌀60", "type": "DIMENSION", "layer": "THIN", "measures": 60},
+  {"id": "sheet-title", "what": "表題欄の図名「ハブ」", "type": "TEXT", "layer": "TITLE", "text_contains": "ハブ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-012", "type": "TEXT", "layer": "TITLE", "text_contains": "E-012"}]}

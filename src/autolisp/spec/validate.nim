@@ -80,9 +80,10 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
       c.err(path, "schema.type", "expected an array of [x, y] vertices, got " & jsonKind(n),
             "write the vertices as [[x1, y1], [x2, y2], ...]")
       return
-    if n.len < 2:
-      c.err(path, "geom.too_few_vertices", "a polyline needs at least two vertices, got " & $n.len,
-            "add vertices, or use a point entity for a single location")
+    let least = if f.lo > 0: f.lo else: 2
+    if n.len < least:
+      c.err(path, "geom.too_few_vertices", "needs at least " & $least & " points, got " & $n.len,
+            "add points" & (if least == 2: ", or use a point entity for a single location" else: ""))
     for i, v in n.elems: c.point(at(path, i), v, 2 .. 2)
   of fkLoops:
     if n.kind != JArray or n.len == 0:

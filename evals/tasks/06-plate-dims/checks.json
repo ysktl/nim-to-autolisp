@@ -1,0 +1,6 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "100 × 60 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-50, -30], [50, -30], [50, 30], [-50, 30]]},
+  {"id": "dim-100", "what": "幅 100 の寸法", "type": "DIMENSION", "layer": "THIN", "measures": 100},
+  {"id": "dim-60", "what": "高さ 60 の寸法", "type": "DIMENSION", "layer": "THIN", "measures": 60},
+  {"id": "sheet-title", "what": "表題欄の図名「プレート」", "type": "TEXT", "layer": "TITLE", "text_contains": "プレート"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-006", "type": "TEXT", "layer": "TITLE", "text_contains": "E-006"}]}

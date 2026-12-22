@@ -1,0 +1,363 @@
+{
+ "specVersion": 1,
+ "command": "FLANGE2",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "フランジ",
+   "number": "E-018",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -80,
+    0
+   ],
+   "radius": 50
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -80,
+    0
+   ],
+   "radius": 20
+  },
+  {
+   "type": "circle",
+   "layer": "CENTER",
+   "center": [
+    -80,
+    0
+   ],
+   "radius": 37.5
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -133,
+    0
+   ],
+   "to": [
+    -27,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -80,
+    -53
+   ],
+   "to": [
+    -80,
+    53
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -42.5,
+    0
+   ],
+   "bolt": "M10",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -80,
+    37.5
+   ],
+   "bolt": "M10",
+   "centerLines": false,
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -117.5,
+    0
+   ],
+   "bolt": "M10",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -80,
+    -37.5
+   ],
+   "bolt": "M10",
+   "centerLines": false
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     50,
+     20
+    ],
+    [
+     65,
+     20
+    ],
+    [
+     65,
+     32
+    ],
+    [
+     50,
+     32
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     50,
+     43
+    ],
+    [
+     65,
+     43
+    ],
+    [
+     65,
+     50
+    ],
+    [
+     50,
+     50
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     50,
+     -32
+    ],
+    [
+     65,
+     -32
+    ],
+    [
+     65,
+     -20
+    ],
+    [
+     50,
+     -20
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     50,
+     -50
+    ],
+    [
+     65,
+     -50
+    ],
+    [
+     65,
+     -43
+    ],
+    [
+     50,
+     -43
+    ]
+   ]
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      50,
+      20
+     ],
+     [
+      65,
+      20
+     ],
+     [
+      65,
+      32
+     ],
+     [
+      50,
+      32
+     ]
+    ],
+    [
+     [
+      50,
+      43
+     ],
+     [
+      65,
+      43
+     ],
+     [
+      65,
+      50
+     ],
+     [
+      50,
+      50
+     ]
+    ],
+    [
+     [
+      50,
+      -32
+     ],
+     [
+      65,
+      -32
+     ],
+     [
+      65,
+      -20
+     ],
+     [
+      50,
+      -20
+     ]
+    ],
+    [
+     [
+      50,
+      -50
+     ],
+     [
+      65,
+      -50
+     ],
+     [
+      65,
+      -43
+     ],
+     [
+      50,
+      -43
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    47,
+    0
+   ],
+   "to": [
+    68,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    47,
+    37.5
+   ],
+   "to": [
+    68,
+    37.5
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    47,
+    -37.5
+   ],
+   "to": [
+    68,
+    -37.5
+   ]
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -80,
+    0
+   ],
+   "radius": 50,
+   "angle": {
+    "deg": 135
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    50,
+    50
+   ],
+   "to": [
+    65,
+    50
+   ],
+   "at": [
+    57.5,
+    62
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    65,
+    20
+   ],
+   "to": [
+    65,
+    -20
+   ],
+   "at": [
+    80,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  }
+ ]
+}

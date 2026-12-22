@@ -1,0 +1,67 @@
+{
+ "specVersion": 1,
+ "command": "HUB",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "ハブ",
+   "number": "E-012",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 30
+  },
+  {
+   "type": "keyway",
+   "center": [
+    0,
+    0
+   ],
+   "dia": 25,
+   "on": "hub"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -4,
+    15.8
+   ],
+   "to": [
+    4,
+    15.8
+   ],
+   "at": [
+    0,
+    40
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "fit": "Js9"
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 30,
+   "angle": {
+    "deg": 30
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "drills", "what": "⌀9 のキリ穴 4 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 4.5, "count": 4, "centers": [[-45, 25], [45, 25], [45, -25], [-45, -25]]},
+  {"id": "cbores", "what": "⌀14 の座ぐり 4 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 7, "count": 4, "centers": [[-45, 25], [45, 25], [45, -25], [-45, -25]]},
+  {"id": "centre-line", "what": "右上の穴の横の中心線", "type": "LINE", "layer": "CENTER", "endpoints": [[35, 25], [55, 25]]},
+  {"id": "callout", "what": "4 個の深ザグリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "深ザグリ"},
+  {"id": "callout-depth", "what": "座ぐり深さ 8.6 の指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "8.6"},
+  {"id": "dim-90", "what": "穴の間隔 90", "type": "DIMENSION", "layer": "THIN", "measures": 90},
+  {"id": "dim-50", "what": "穴の間隔 50", "type": "DIMENSION", "layer": "THIN", "measures": 50},
+  {"id": "dim-120", "what": "幅 120", "type": "DIMENSION", "layer": "THIN", "measures": 120},
+  {"id": "sheet-title", "what": "表題欄の図名「ベースプレート」", "type": "TEXT", "layer": "TITLE", "text_contains": "ベースプレート"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-009", "type": "TEXT", "layer": "TITLE", "text_contains": "E-009"}]}

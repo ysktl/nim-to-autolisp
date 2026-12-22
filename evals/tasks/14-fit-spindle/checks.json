@@ -1,0 +1,8 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "段付きの外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[0, -12.5], [0, 12.5], [40, 12.5], [40, 17.5], [70, 17.5], [70, 12.5], [110, 12.5], [110, -12.5], [70, -12.5], [70, -17.5], [40, -17.5], [40, -12.5]]},
+  {"id": "fits", "what": "⌀25k6 が 2 か所", "type": "DIMENSION", "layer": "THIN", "measures": 25, "text_contains": "k6", "count": 2},
+  {"id": "dim-35", "what": "⌀35 の下の許容差 -0.1", "type": "DIMENSION", "layer": "THIN", "measures": 35, "text_contains": "-0.1"},
+  {"id": "dim-110", "what": "全長 110±0.2", "type": "DIMENSION", "layer": "THIN", "measures": 110, "text_contains": "%%p0.2"},
+  {"id": "dim-30", "what": "段の長さ 30", "type": "DIMENSION", "layer": "THIN", "measures": 30},
+  {"id": "sheet-title", "what": "表題欄の図名「スピンドル」", "type": "TEXT", "layer": "TITLE", "text_contains": "スピンドル"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-014", "type": "TEXT", "layer": "TITLE", "text_contains": "E-014"}]}

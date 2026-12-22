@@ -223,7 +223,7 @@ suite "symbols":
 
   test "a tolerance frame's leader puts the arrow at its last point":
     let es = expanded("""{"type": "gtol", "layer": "THIN", "at": [0, 0], "symbol": "flatness",
-                          "value": "0.05", "leader": [[0, 0], [-10, 0], [-10, -20]]}""")
+                          "value": "0.05", "leader": [[-10, 0], [-10, -20]]}""")
     check es[0]["type"].str == "gtol" and not es[0].hasKey("leader")
     check es.ofType("hatch")[0]["boundaries"][0][0] == %*[-10.0, -20.0]
 

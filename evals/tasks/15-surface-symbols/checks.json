@@ -1,0 +1,8 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "80 × 40 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-40, -20], [40, -20], [40, 20], [-40, 20]]},
+  {"id": "top-symbol", "what": "上面の記号の脚（先端 (0, 20)）", "type": "LWPOLYLINE", "layer": "THIN", "vertices": [[-2.886751, 25.0], [0, 20], [6.062178, 30.5]]},
+  {"id": "top-bar", "what": "上面の記号の除去加工の横線", "type": "LINE", "layer": "THIN", "endpoints": [[-2.886751, 25], [2.886751, 25]]},
+  {"id": "ra16", "what": "Ra 1.6", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 1.6"},
+  {"id": "ra63", "what": "Ra 6.3", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 6.3"},
+  {"id": "sheet-title", "what": "表題欄の図名「ガイドブロック」", "type": "TEXT", "layer": "TITLE", "text_contains": "ガイドブロック"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-015", "type": "TEXT", "layer": "TITLE", "text_contains": "E-015"}]}

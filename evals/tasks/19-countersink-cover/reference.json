@@ -1,0 +1,142 @@
+{
+ "specVersion": 1,
+ "command": "COVER",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "カバー",
+   "number": "E-019",
+   "material": "A5052",
+   "drawnBy": "eval",
+   "date": "2026-12-18"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -40,
+     -40
+    ],
+    [
+     40,
+     -40
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     -40,
+     40
+    ]
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -30,
+    30
+   ],
+   "dia": 5.5,
+   "countersink": {
+    "dia": 11
+   },
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 135
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    30,
+    30
+   ],
+   "dia": 5.5,
+   "countersink": {
+    "dia": 11
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    30,
+    -30
+   ],
+   "dia": 5.5,
+   "countersink": {
+    "dia": 11
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -30,
+    -30
+   ],
+   "dia": 5.5,
+   "countersink": {
+    "dia": 11
+   }
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     40,
+     10
+    ],
+    [
+     55,
+     22
+    ],
+    [
+     65,
+     22
+    ]
+   ],
+   "text": "全周 C0.5"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    -40
+   ],
+   "to": [
+    40,
+    -40
+   ],
+   "at": [
+    0,
+    -55
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    30,
+    30
+   ],
+   "to": [
+    30,
+    -30
+   ],
+   "at": [
+    55,
+    0
+   ],
+   "direction": "vertical"
+  }
+ ]
+}
