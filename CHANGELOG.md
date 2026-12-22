@@ -1,0 +1,54 @@
+# Changelog
+
+The version in `autolisp.nimble` stays 0.1.0 until the first release; the
+milestones below are recorded by date. Details and the reasons are in
+`docs/roadmap.md` (Japanese) and `docs/design/`.
+
+## Unreleased
+
+### 0.7 JIS parts and symbols (2026-12-18)
+
+- Parts `hole` (drill, clearance, tapped; counterbore, countersink; JIS hole
+  callout), `thread` (external thread, side view) and `keyway` (JIS B 1301).
+- Symbols `surface` (surface texture), `datum`, `gtol` (AutoCAD TOLERANCE)
+  and `leader`.
+- `tolerance` on dimensions (limits, ±, fit classes); SOLID hatch.
+- Parts expand into plain entities before the build, so the preview, the
+  dimension links and the grading need no special cases.
+- 20 JIS task drawings; sonnet passed 20/20.
+- Preview gallery in `docs/gallery/`, kept in step with the tool by
+  `./dev examples` and CI.
+
+### 0.6 Dimensions, hatching and blocks (2026-12-18)
+
+- `dim-linear`, `dim-diameter` and `dim-radius` as DIMENSION objects with a
+  JIS DIMSTYLE, tied to the geometry they measure (`DIMREASSOCIATE`).
+- `hatch` (ANSI31) and block definitions in `blocks`.
+
+### 0.5 JIS basics (2026-12-16)
+
+- `sheet`: JIS border, centre marks, title block and scale; line types
+  JIS_HIDDEN, JIS_CENTER and JIS_PHANTOM; text style JIS; standard layers
+  with weights; `jis.*` warnings.
+
+### 0.4 MCP server and evaluation set (2026-12-16)
+
+- `autolispc mcp` with `describe_schema`, `list_parts`, `validate_spec`,
+  `preview_svg` and `build_lsp`.
+- The spec guide for agents, five task drawings and `autolispc grade`.
+
+### 0.3 Validation and preview (2026-12-16)
+
+- Every problem in a spec at once, each with `path`, `code`, `message` and
+  `hint`.
+- SVG preview without AutoCAD (`autolispc preview`).
+
+### 0.2 Spec and CLI (2026-12-15)
+
+- The JSON drawing spec, its JSON Schema, and `autolispc validate`, `build`
+  and `schema`. The JSON examples give the same bytes as the Nim examples.
+
+## 0.1.0 (2026-12-15)
+
+- The typed AutoLISP AST in Nim, `entmake` output for nine entity types,
+  distinct `Degrees` and `Radians`, and `./dev check` for the emitted `.lsp`.

@@ -8,7 +8,7 @@
 | ツール | すること |
 | --- | --- |
 | `describe_schema` | 仕様の書き方（`docs/agents/drawing-spec.md`）と JSON Schema を返す |
-| `list_parts` | 置ける項目（今は図形 8 種）と各フィールドの意味・既定値 |
+| `list_parts` | 置ける項目（図形・寸法・ハッチ・JIS 部品と記号）と各フィールドの意味・既定値 |
 | `validate_spec` | 仕様を検証し、`{ok, errors, warnings}` を返す。エラーは `path` `code` `message` `hint` つきで全件 |
 | `preview_svg` | 仕様を検証して SVG を返す。`output_path` を渡すとファイルにも書く |
 | `build_lsp` | 仕様を検証して .lsp を返す。`output_path` を渡すとファイルにも書く |

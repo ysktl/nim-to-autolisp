@@ -4,213 +4,203 @@
 
 Documentation: <https://ysktl.github.io/nim-to-autolisp/>
 
-Build AutoLISP programs as a typed Nim AST and emit `.lsp` source.
-It is a library for writing drawing automation in a compiled language,
-instead of counting parentheses by hand.
+Turn a JSON drawing spec into an AutoLISP (`.lsp`) file that draws a 2D
+mechanical part drawing to the JIS conventions. A person can write the spec,
+or an AI agent can. Every mistake comes back at once with its JSON path and
+a fix, and an SVG preview shows the drawing before you open AutoCAD.
 
-Floating-point notation, string escaping, symbol character classes,
-the 32-bit range of integers, required DXF group codes, and the units
-of angles. The kinds of mistakes you make when writing AutoLISP by hand
-are caught either by the Nim compiler or by a constructor.
+![Preview of the cover plate](docs/gallery/cover_plate_a3.svg)
 
-## Requirements
+This preview comes from `examples/cover_plate_a3.json`, about 40 lines. The
+`.lsp` built from the same spec draws exactly this in AutoCAD: sheet, title
+block, dimensions, hole callouts and the tolerance frame.
 
-Only podman. You do not need to install Nim on the host.
-The toolchain lives entirely inside the image built from `Dockerfile`.
+## What it does
+
+- **JIS conventions by default.** Add a `sheet` and you get the border,
+  centre marks and title block, standard layers with JIS line types and
+  weights, the text and dimension styles, and the scale. Off-series text
+  heights and scales come back as warnings.
+- **Parts and symbols in one line each.** Counterbored, countersunk and
+  tapped holes with JIS hole callouts, external threads, keyways, surface
+  texture symbols, datums, geometric tolerance frames and leaders.
+- **Real AutoCAD dimensions.** They are associative, so they follow the
+  geometry when you edit the part in AutoCAD. Tolerances and fit classes
+  included.
+- **Checked before it is built.** Errors come back as JSON with `path`,
+  `code`, `message` and `hint`, all of them at once, so an agent can fix them
+  on its own.
+- **Same spec, same bytes.** The output uses `entmake` only, so AutoCAD's own
+  settings do not change the result.
+- **MCP server.** Claude Code and other agents can validate, preview and build
+  as tools.
 
 ## Getting started
 
+### 1. What you need
+
+- [podman](https://podman.io/). The Nim toolchain lives only inside a
+  container; nothing is installed on the host.
+- AutoCAD (2018 or later is the target; see
+  [verified releases](#verified-releases)).
+
 ```sh
-./dev test                     # run the tests
-./dev examples                 # run all examples and write .lsp to out/
-./dev check out/*.lsp          # verify generated .lsp is readable by AutoCAD
-./dev help                     # all commands
+git clone https://github.com/ysktl/nim-to-autolisp.git
+cd nim-to-autolisp
+./dev build        # the first run builds the toolchain image (a few minutes); writes bin/autolispc
 ```
 
-The first `./dev` run builds the image automatically (a few minutes).
+### 2. Validate, preview and build an example
 
-Load the generated `.lsp` into AutoCAD (`APPLOAD`, or `(load "floor_plan.lsp")`),
-then type the command name to draw.
-The `.lsp` files generated in `out/` (`out/hello_line.lsp` and `out/floor_plan.lsp`)
-have been verified to load and run normally in **AutoCAD 2024**.
+```sh
+./dev cli validate examples/cover_plate_a3.json
+./dev cli preview  examples/cover_plate_a3.json -o out/cover_plate.svg
+./dev cli build    examples/cover_plate_a3.json -o out/cover_plate.lsp
+```
 
-## A 30-second example
+`validate` prints `{"ok": true, ...}`. Open `out/cover_plate.svg` in a
+browser to see the picture above.
 
-`examples/hello_line.nim`:
+### 3. Draw it in AutoCAD
+
+In a new drawing, load `out/cover_plate.lsp` with `APPLOAD` and run
+`COVERPLATE`. The command name is the spec's `command`.
+
+### 4. Draw your own part
+
+Copy an example spec, edit it, and repeat `validate` and `preview`. The guide
+is [docs/agents/drawing-spec.md](./docs/agents/drawing-spec.md) (it doubles
+as the guide an agent reads); every field is in the JSON Schema
+[schema/drawing-spec.schema.json](./schema/drawing-spec.schema.json). Put
+`"$schema": "../schema/drawing-spec.schema.json"` at the top of the spec for
+completion in your editor.
+
+A mistake comes back like this:
+
+```json
+{"ok": false, "errors": [{"severity": "error", "path": "entities[0].radius",
+  "code": "value.not_positive", "message": "radius must be greater than 0, got 0.0",
+  "hint": "use a positive radius"}], "warnings": []}
+```
+
+## Using it from an AI agent (MCP)
+
+After `./dev build`, register the server with Claude Code:
+
+```sh
+claude mcp add autolisp -- /absolute/path/nim-to-autolisp/bin/autolispc mcp
+```
+
+Then ask for a part, for example "a 100 × 60 plate with four M8 counterbored
+holes, A4, 1:1". The agent writes the spec, fixes it from the validation and
+the preview, and builds the `.lsp`. Tools and setup:
+[docs/mcp.md](./docs/mcp.md) (Japanese).
+
+Twenty JIS task drawings measure how reliably an agent draws
+([evals/README.md](./evals/README.md), Japanese). On 2026-12-18 sonnet passed
+20/20, with at most one fix per task.
+
+## What a spec can hold
+
+| Group | `type` |
+| --- | --- |
+| Geometry | `line` `circle` `arc` `polyline` `text` `mtext` `point` `insert` |
+| Dimensions | `dim-linear` (horizontal, vertical, aligned) `dim-diameter` `dim-radius`; `tolerance` for limits, ± and fit classes |
+| Sections and blocks | `hatch` (ANSI31, SOLID), block definitions in `blocks` |
+| JIS parts | `hole` (drill, clearance, tapped; counterbore, countersink; callout), `thread` (external), `keyway` (JIS B 1301) |
+| JIS symbols | `surface` (surface texture), `datum`, `gtol` (tolerance frame), `leader` |
+| Sheet | `sheet`: A0 to A4, scale, title block (name, number, material, author, date) |
+
+Parts and symbols expand into plain geometry and dimensions before the build,
+so the drawing stays editable in AutoCAD.
+
+## Gallery
+
+| | Spec | Command |
+| --- | --- | --- |
+| ![Cover plate](docs/gallery/cover_plate_a3.svg) | [cover_plate_a3.json](./examples/cover_plate_a3.json): counterbores, tapped hole, position tolerance, surface texture, tolerances | `COVERPLATE` |
+| ![Shaft](docs/gallery/shaft_a3.svg) | [shaft_a3.json](./examples/shaft_a3.json): external thread, keyseat section, fits | `SHAFT` |
+| ![Flanged bushing](docs/gallery/bushing_a3.svg) | [bushing_a3.json](./examples/bushing_a3.json): section hatching, blocks, associative dimensions | `BUSHING` |
+
+`./dev examples` rebuilds every example and checks that each preview still
+matches the picture here (CI does too, on every push).
+
+## Verified releases
+
+| AutoCAD | Checked | Date |
+| --- | --- | --- |
+| 2024 | `hello_line` and `floor_plan` load and run; Japanese text shows | 2026-12-16 |
+| not recorded | `flange_a3` (sheet, line types, title block), `bushing_a3` (dimensions, hatch, blocks, associativity) | 2026-12-16 to 18 |
+| 2027 | `cover_plate_a3` (JIS parts and symbols), `bushing_a3` again | 2026-12-22 |
+| 2018 | not yet (a 1.0 requirement) | — |
+
+Output is UTF-8 without a BOM; Japanese text did not garble in the releases
+above. AutoCAD LT and compatible CADs are out of scope until after 1.0.
+
+## Known weaknesses
+
+- **`shaft_a3` is not yet checked in AutoCAD.** The thread convention, the
+  keyseat section and the fit notation are checked by the SVG and the tests
+  only.
+- **The JIS table values are not yet checked against the standards.** The
+  thread, clearance hole, counterbore and key tables and the callout wording
+  are marked in `src/autolisp/jisparts.nim` for that check
+  (`docs/design/0005-jis-parts.md`).
+- **Error messages are in English** until 1.0.0; `code` and `path` are stable.
+- **Encoding.** An old setup that reads `.lsp` in the system ANSI code page may
+  garble Japanese text. Add a BOM or convert to Shift-JIS there.
+- The scope is 2D part drawings. Assembly drawings and parts lists come after
+  1.0.
+
+## Using the Nim library
+
+Under the spec sits a Nim library that builds AutoLISP as a typed AST. Use it
+directly to draw what the spec cannot express, or to build your own tool.
 
 ```nim
 import autolisp
 
-const layerName = "HELLO"
-
 var body: Program
-body.add ensureLayer(newLayer(layerName, color = 3))
-body.draw newLine(pt(0.0, 0.0, 0.0), pt(100.0, 50.0, 0.0), onLayer(layerName))
-body.draw newCircle(pt(100.0, 50.0, 0.0), 25.0, onLayer(layerName))
-body.draw newText("Hello AutoCAD", pt(0.0, -20.0, 0.0), 8.0, props = onLayer(layerName))
+body.add ensureLayer(newLayer("HELLO", color = 3))
+body.draw newLine(pt(0.0, 0.0, 0.0), pt(100.0, 50.0, 0.0), onLayer("HELLO"))
+body.draw newArc(pt(0.0, 0.0, 0.0), 25.0, rad(0.0), toRadians(deg(90.0)), onLayer("HELLO"))
 
 var file: Program
-file.add comment("hello_line: generated by nim-to-autolisp. Load it, then run HELLO.")
 file.add body.asCommand("HELLO")
 file.writeLspFile("out/hello_line.lsp")
 ```
 
-`out/hello_line.lsp`:
-
-```lisp
-; hello_line: generated by nim-to-autolisp. Load it, then run HELLO.
-(defun c:HELLO ()
-  (if (not (tblsearch "LAYER" "HELLO"))
-    (entmake '((0 . "LAYER")
-               (100 . "AcDbSymbolTableRecord")
-               (100 . "AcDbLayerTableRecord")
-               (2 . "HELLO")
-               (70 . 0)
-               (62 . 3)
-               (6 . "Continuous"))))
-  (entmake '((0 . "LINE") (8 . "HELLO") (10 0.0 0.0 0.0) (11 100.0 50.0 0.0)))
-  (entmake '((0 . "CIRCLE") (8 . "HELLO") (10 100.0 50.0 0.0) (40 . 25.0)))
-  (entmake '((0 . "TEXT")
-             (8 . "HELLO")
-             (10 0.0 -20.0 0.0)
-             (40 . 8.0)
-             (1 . "Hello AutoCAD")
-             (50 . 0.0)))
-  (princ))
-```
-
-A full-size example is `examples/floor_plan.nim`.
-It draws walls as a single closed LWPOLYLINE, cuts a door opening into
-the south wall, adds the door swing, dimensions and text, and puts room
-names on four separate layers. Change one constant at the top and the
-drawing changes.
-
-## Drawing from a JSON spec (for AI agents)
-
-You can get a `.lsp` and an SVG preview from a JSON drawing spec without writing Nim.
-
-```sh
-./dev cli validate examples/hello_line.json                  # every problem, with path, code and hint
-./dev cli preview examples/hello_line.json -o out/hello.svg  # check it without AutoCAD
-./dev cli build examples/hello_line.json -o out/hello.lsp
-```
-
-- How to write a spec: [docs/agents/drawing-spec.md](./docs/agents/drawing-spec.md); JSON Schema: [schema/drawing-spec.schema.json](./schema/drawing-spec.schema.json)
-- MCP server for Claude Code and other agents: [docs/mcp.md](./docs/mcp.md) (Japanese)
-- Task drawings that measure an agent's pass rate: [evals/README.md](./evals/README.md) (Japanese)
-
-## Angles are always either Degrees or Radians
-
-This is where mistakes are most common, and it is the one unit the
-compiler guards for you.
-
-`entget` and `entmake` pass DXF group codes 50 and 51 as **radians**.
-DXF *files* store the same angles in degrees; the conversion happens at
-the AutoLISP boundary, inside AutoCAD. People think in degrees, while
-the output must be radians, so the two are distinct types.
-
-```nim
-newArc(center, 900.0, rad(0.0), toRadians(deg(90.0)))   # compiles
-newArc(center, 900.0, deg(0.0), deg(90.0))              # compile error
-```
-
-Passing a `Degrees` value to an angle field stops compilation.
-An arc silently rotated off by 57.3x can never be emitted.
-
-## Build stages
+Constructors guard real notation, string escapes, 32-bit integers and the
+required DXF codes. `Degrees` and `Radians` are distinct types, and passing
+degrees to an entity is a compile error (`entmake` takes radians). Reach
+AutoLISP the library does not model with `call("command", str("_.ZOOM"),
+str("_E"))`, or with the unchecked `raw(...)`.
 
 | Stage | What it does |
-|---|---|
-| `sexp` | `LispNode` and constructors that build literals safely. Integers are 32-bit, reals always carry a decimal point, strings are escaped, symbols are checked for valid characters |
-| `forms` | `defun` `setq` `ifx` `progn` `whileLoop` `repeatLoop` `foreachLoop` `princ` |
-| `geom` | `Point2d` `Point3d` `Radians` `Degrees` `polar` `distance` |
-| `dxf` | Named constants for group codes, `DxfValue` `DxfPair` `pair` |
-| `entities` | Typed entities and `entmake` output. Required codes are held in tables |
+| --- | --- |
+| `sexp` `forms` | The S-expression AST and forms such as `defun`, `setq`, `if` |
+| `geom` `dxf` `entities` | Point and angle types, DXF group codes, typed entities emitted with `entmake` |
 | `program` | Collects statements, wraps them as a `c:` command, writes the file |
-| `sexpcheck` | Reads emitted S-expressions back and reports anything AutoCAD cannot read |
+| `spec` `diagnostics` | Reads and validates the JSON spec (every problem, structured) and builds the AST |
+| `readback` `preview` `dimassoc` | Reads back what the `.lsp` draws, the SVG preview, tying dimensions to geometry |
+| `jis` `jisparts` | Sheet, layers, line types, text and dimension styles; expanding JIS parts and symbols |
+| `sexpcheck` | Reads the emitted `.lsp` back and reports what AutoCAD cannot read (`./dev check`) |
 
-## Entities you can draw
+Examples are `examples/hello_line.nim` and `examples/floor_plan.nim`; design
+records are in `docs/design/`.
 
-| Nim | DXF | Required arguments |
-|---|---|---|
-| `newLine(a, b)` | LINE | two distinct points |
-| `newCircle(center, radius)` | CIRCLE | positive radius |
-| `newArc(center, radius, startAngle, endAngle)` | ARC | positive radius, two `Radians` |
-| `newPolyline(vertices, closed)` | LWPOLYLINE | at least two `Point2d` |
-| `newText(text, at, height, rotation)` | TEXT | positive text height |
-| `newMText(text, at, height, width, rotation, attachment)` | MTEXT | positive text height |
-| `newPoint(at)` | POINT | — |
-| `newInsert(blockName, at, scale, rotation)` | INSERT | positive scale |
-| `newLayer(name, color, linetype, flags)` | LAYER | ACI 1..255 |
-
-Common attributes are passed via `CommonProps`. For a layer alone,
-`onLayer("A-WALL")` is the shortcut. Color, linetype, and lineweight are
-`Option`s, so omitting them keeps them out of the output and lets the
-layer settings apply.
-
-Create layers with `ensureLayer`. `entmake` fails silently on a layer
-that already exists, so `ensureLayer` wraps it in
-`(if (not (tblsearch "LAYER" name)) ...)`.
-
-## Reaching beyond the modeled AutoLISP
-
-AutoLISP has hundreds of functions and this library does not type all
-of them. There are two escape hatches, and both are normal usage.
-
-```nim
-call("vl-load-com")                                  # (vl-load-com)
-call("command", str("_.ZOOM"), str("_E"))            # (command "_.ZOOM" "_E")
-raw("(setq *pi2* (* 2 pi))")                         # emitted verbatim
-```
-
-`call` builds arguments as an AST, so string and real notation are
-handled by the library. `raw` performs no checks at all. Verify with
-`./dev check`.
-
-## Verifying the output
+## Development
 
 ```sh
-./dev check out/floor_plan.lsp
+./dev test            # tests
+./dev examples        # build every example; check JSON and Nim output match, and the gallery previews
+./dev check out/*.lsp # check that AutoCAD can read the generated .lsp
+./dev help            # every command
 ```
 
-It reads the emitted `.lsp` back and reports unbalanced parentheses,
-unterminated strings, bad escapes, and numbers AutoLISP cannot read
-(`10.`, `1e-07`, integers beyond 32 bits). This is the last gate before
-loading into AutoCAD.
-
-## Known weaknesses
-
-**Character encoding.** Output is UTF-8 without a BOM. While the `.lsp`
-files generated in `out/` have been verified to load and run normally in
-AutoCAD 2024, older AutoCAD releases or environments reading `.lsp` with
-the system ANSI code page may still garble non-ASCII text. In such
-environments, add a BOM or convert the file to Shift-JIS.
-
-**Formatting width.** The 78-column limit when pretty-printing counts
-characters, so lines dense with wide characters can exceed it. Cosmetic
-only.
-
-## Out of scope for 0.1.0
-
-A parser that reads AutoLISP back into an AST, DCL dialog generation,
-ActiveX wrappers for `vla-*`, dimensions and hatches, block definitions
-from Nim. The reasons are recorded in `docs/design/0001-ast-shape.md`.
-
-## Layout
-
-```
-Dockerfile                 Nim 2.4.0 toolchain
-dev                        the single host-side entry point
-autolisp.nimble
-src/autolisp.nim           re-exports everything
-src/autolisp/*.nim         one file per stage in the table above
-tools/lspcheck.nim         the engine behind ./dev check
-tests/*.nim                behavior tests per stage
-examples/*.nim             hello_line and floor_plan
-docs/design/0001-*.md      the record of the AST shape decision and accepted changes
-.github/workflows/         CI: tests and examples in the same image, plus the lockfile check
-out/                       generated .lsp (gitignored)
-```
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to contribute,
+[CHANGELOG.md](./CHANGELOG.md) for changes, and
+[docs/roadmap.md](./docs/roadmap.md) (Japanese) for the plan.
 
 ## License
 

@@ -1,0 +1,36 @@
+name: 不具合 / Bug
+description: 図面が描けない、描いた図が違う、エラーが出る / A drawing fails, looks wrong, or errors
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 起きたこと / What happened
+      description: 期待した図と違う点、コマンドラインのエラーの全文。スクリーンショットがあれば添えてください。 / How it differs from what you expected, and the full error text. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: 図面仕様 / Drawing spec (JSON)
+      description: 同じ症状が出る最小の仕様。 / The smallest spec that shows the problem.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: validate の出力、または生成した .lsp / validate output, or the generated .lsp
+      render: text
+  - type: input
+    id: autocad
+    attributes:
+      label: AutoCAD の版と言語 / AutoCAD release and language
+      placeholder: AutoCAD 2024 日本語版
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: nim-to-autolisp のコミット / Commit
+      placeholder: git rev-parse --short HEAD
