@@ -210,12 +210,13 @@ proc drawHatch(c: var Canvas, a: Record, tag, color: string,
 proc drawTolerance(c: Canvas, a: Record, tag, color, stroke: string,
                    body: var seq[string], box: var Box) =
   ## A row of boxes, as high as two text heights, from the middle of the left
-  ## edge: the symbol, the value, then each datum.
+  ## edge: the symbol, the value, then each datum. Empty fields draw no box.
   let look = c.dimStyles.getOrDefault(a.str(gcDimStyleName), defaultDim)
   let h = look.text
   let (x0, y0) = a.point(gcPoint)
   var cells: seq[string]
   for cell in a.str(gcText).split("%%v"):
+    if cell.len == 0: continue
     var t = cell
     for s in gtolSymbols: t = t.replace("{\\Fgdt;" & s.gdt & "}", s.glyph)
     cells.add t.replace("{\\Fgdt;" & gdtDiameter & "}", "⌀")

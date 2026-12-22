@@ -120,6 +120,13 @@ A second and later run of `COVERPLATE` and `SHAFT` gave no error. `LIST` on
 the shaft's `⌀25h7` dimension showed `自動調整: はい` (the Japanese UI's
 "Associative: Yes"), style `JIS` and the override `%%c<>h7`.
 
-Not yet seen: the editor on double-clicking the position frame (`⊕ ⌀0.2 A`
-under the plate; a double-click on the sheet border opens `PEDIT`, as it
-should for a polyline), and `LIST` on the `4×⌀9` hole callout.
+`LIST` on the `4×⌀9` hole callout showed `自動調整: はい` and the override
+`4×<>キリ %%c14深ザグリ深さ8.6`.
+
+Double-clicking the position frame opened the 幾何公差 dialog, and it showed
+a bug: `A` sat in 公差 2, not in 1次データム. AutoCAD reads the TOLERANCE
+string as fixed `%%v` fields (symbol, tolerance 1, tolerance 2, datums 1 to
+3), and the string skipped tolerance 2. The frame looked right because an
+empty field draws no box. Fixed by writing an empty tolerance 2 before the
+datums (`{\Fgdt;j}%%v{\Fgdt;n}0.2%%v%%vA`); the dialog needs one more look
+with the new `.lsp`.

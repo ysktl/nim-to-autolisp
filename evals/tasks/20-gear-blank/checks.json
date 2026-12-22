@@ -3,7 +3,7 @@
   {"id": "keyway", "what": "幅 8、上端 y = 18.3 のキー溝", "type": "LWPOLYLINE", "layer": "OUTLINE", "vertices": [[-4, 14.456832], [-4, 18.3], [4, 18.3], [4, 14.456832]]},
   {"id": "dim-80", "what": "⌀80h8", "type": "DIMENSION", "layer": "THIN", "measures": 80, "text_contains": "h8"},
   {"id": "dim-8", "what": "溝幅 8Js9", "type": "DIMENSION", "layer": "THIN", "measures": 8, "text_contains": "Js9"},
-  {"id": "frame", "what": "円周振れ 0.03 A の枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;h}%%v0.03%%vA"},
+  {"id": "frame", "what": "円周振れ 0.03 A の枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;h}%%v0.03%%v%%vA"},
   {"id": "datum", "what": "データム文字 A", "type": "MTEXT", "text_contains": "A"},
   {"id": "ra", "what": "Ra 3.2", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 3.2"},
   {"id": "sheet-title", "what": "表題欄の図名「歯車素材」", "type": "TEXT", "layer": "TITLE", "text_contains": "歯車素材"},

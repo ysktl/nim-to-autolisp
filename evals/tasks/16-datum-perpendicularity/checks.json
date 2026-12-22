@@ -1,6 +1,6 @@
 {"tolerance": 0.01, "checks": [
   {"id": "outline", "what": "60 × 40 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-30, -20], [30, -20], [30, 20], [-30, 20]]},
-  {"id": "frame", "what": "直角度 0.05、データム A の公差記入枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;b}%%v0.05%%vA"},
+  {"id": "frame", "what": "直角度 0.05、データム A の公差記入枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;b}%%v0.05%%v%%vA"},
   {"id": "datum-fill", "what": "塗りつぶしたデータム三角形", "type": "HATCH", "name": "SOLID"},
   {"id": "datum-letter", "what": "データム文字 A", "type": "MTEXT", "text_contains": "A"},
   {"id": "leader", "what": "枠から右側面への引出線", "type": "LWPOLYLINE", "layer": "THIN", "vertices": [[45, 30], [40, 30], [30, 10]]},
