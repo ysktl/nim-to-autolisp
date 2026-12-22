@@ -7,4 +7,5 @@ import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexp
 export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck,
        diagnostics, spec, preview, jis, jisparts, dimassoc
 
-const autolispVersion* = "0.1.0"
+import autolisp/version
+export version

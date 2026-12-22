@@ -7,11 +7,11 @@
 ## version in each request's `_meta`) and the legacy `initialize` handshake.
 
 import std/[json, options, os, strutils]
-import ./[diagnostics, program, preview, spec]
+import ./[diagnostics, program, preview, spec, version]
 
 const
   serverName = "nim-to-autolisp"
-  serverVersion = "0.1.0"
+  serverVersion = autolispVersion
   modernVersions = ["2026-07-28"]
   legacyVersions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
   versionKey = "io.modelcontextprotocol/protocolVersion"

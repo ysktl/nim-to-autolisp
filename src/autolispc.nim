@@ -6,13 +6,14 @@
 ##   autolispc schema                 print the spec's JSON Schema
 ##   autolispc mcp                    serve the same as MCP tools over stdio
 ##   autolispc grade CHECKS SPEC      grade a spec against an eval task's checks
+##   autolispc version                print the release number
 ##
 ## SPEC is a path, or - for stdin. Reports go to stdout as
 ## {"ok": ..., "errors": [...], "warnings": [...]}. Exit codes: 0 ok,
 ## 1 the spec has errors, 2 usage or I/O error.
 
 import std/[json, options, os]
-import autolisp/[diagnostics, program, spec, preview, mcp, grade]
+import autolisp/[diagnostics, program, spec, preview, mcp, grade, version]
 
 const usage = """usage:
   autolispc validate SPEC
@@ -21,6 +22,7 @@ const usage = """usage:
   autolispc schema
   autolispc mcp
   autolispc grade CHECKS SPEC
+  autolispc version
 SPEC is a JSON file, or - for stdin."""
 
 proc die(msg: string): int =
@@ -31,6 +33,8 @@ proc main(): int =
   let args = commandLineParams()
   if args.len == 0: return die(usage)
   case args[0]
+  of "version", "--version":
+    echo autolispVersion
   of "schema":
     echo pretty(specSchema())
   of "mcp":
