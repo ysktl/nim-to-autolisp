@@ -4,10 +4,21 @@
 
 ## 1. 入手する
 
-[Releases](https://github.com/ysktl/nim-to-autolisp/releases) から `autolispc-<版>-windows-x64.zip` を取り、好きな場所（例: `C:\tools`）に展開します。
+[Releases](https://github.com/ysktl/nim-to-autolisp/releases) に
+`autolispc-<版>-windows-x64.zip` が公開されている場合はダウンロードします。
+公開されていない場合は、Linux または WSL の Podman 環境で次の手順を実行し、
+`dist/` にできた zip と .sha256 を使用します。
+
+```sh
+git clone https://github.com/ysktl/nim-to-autolisp.git
+cd nim-to-autolisp
+./dev windows
+```
+
+いずれの方法でも zip を好きな場所（例: `C:\tools`）に展開します。
 展開したフォルダには、`autolispc.exe`、例の仕様（`examples\`）、JSON Schema（`schema\`）、仕様の書き方（`docs\agents\`）が入っています。
 
-ダウンロードが壊れていないかは、同じページの `.sha256` と比べて確かめられます。
+ダウンロードが壊れていないかは、ダウンロードまたはビルドした zip と対になる `.sha256` と比べて確かめられます。
 
 ```powershell
 Get-FileHash .\autolispc-<版>-windows-x64.zip -Algorithm SHA256

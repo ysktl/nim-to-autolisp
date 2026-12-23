@@ -24,7 +24,7 @@ JSON で書いた図面仕様を検証し、JIS に沿った 2D の機械部品�
 
 ## はじめかた
 
-**Windows なら、ビルドは要りません。** [Releases](https://github.com/ysktl/nim-to-autolisp/releases) の `autolispc-<版>-windows-x64.zip` を展開し、[Windows 版のはじめかた](./docs/windows.md)に沿って `autolispc.exe` を使ってください。
+**Windows 向けの公開済みバイナリがあれば、ビルドは要りません。** [Releases](https://github.com/ysktl/nim-to-autolisp/releases) に `autolispc-<版>-windows-x64.zip` があるか確認してください。まだ配布されていない場合は、Linux または WSL の Podman 環境で `./dev windows` を実行して zip を作成できます。[Windows 版のはじめかた](./docs/windows.md) に両方の手順があります。
 以下は、ソースから使う手順です（Linux、macOS、Windows の WSL）。
 
 ### 1. 用意するもの
