@@ -37,10 +37,11 @@ block, dimensions, hole callouts and the tolerance frame.
 
 ## Getting started
 
-**On Windows there is nothing to build.** Unpack
-`autolispc-<version>-windows-x64.zip` from
-[Releases](https://github.com/ysktl/nim-to-autolisp/releases) and follow
-[docs/windows.md](./docs/windows.md) (Japanese) to use `autolispc.exe`. The
+**On Windows, a published binary does not require a local build.** Check
+[Releases](https://github.com/ysktl/nim-to-autolisp/releases) for a release with
+`autolispc-<version>-windows-x64.zip`. If no release asset is available yet,
+build the Windows zip from source with `./dev windows` (Podman on Linux or WSL).
+See [docs/windows.md](./docs/windows.md) (Japanese) for both paths. The
 steps below run from source (Linux, macOS, or WSL on Windows).
 
 ### 1. What you need
