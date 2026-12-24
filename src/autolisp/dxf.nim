@@ -77,15 +77,14 @@ const
   aciByLayer* = 256      ## colour 256: take the colour of the layer
 
 type
-  DxfValueKind* = enum dvInt, dvReal, dvStr, dvPoint2, dvPoint3, dvXdata
   DxfValue* = object
-    case kind*: DxfValueKind
-    of dvInt:    intVal*: int
-    of dvReal:   realVal*: float
-    of dvStr:    strVal*: string
-    of dvPoint2: p2*: Point2d
-    of dvPoint3: p3*: Point3d
-    of dvXdata:
+    case
+    of DxfInt:    intVal*: int
+    of DxfReal:   realVal*: float
+    of DxfStr:    strVal*: string
+    of DxfPoint2: p2*: Point2d
+    of DxfPoint3: p3*: Point3d
+    of DxfXdata:
       app*: string               ## registered application name, e.g. "ACAD"
       data*: seq[DxfPair]
   DxfPair* = object
@@ -97,19 +96,19 @@ proc finite(f: float): float =
     raiseAutoLisp("a DXF value cannot be the non-finite real " & $f)
   f
 
-proc dxfValue*(i: int): DxfValue = DxfValue(kind: dvInt, intVal: i)
-proc dxfValue*(f: float): DxfValue = DxfValue(kind: dvReal, realVal: finite(f))
+proc dxfValue*(i: int): DxfValue = DxfInt(intVal: i)
+proc dxfValue*(f: float): DxfValue = DxfReal(realVal: finite(f))
 proc dxfValue*(r: Radians): DxfValue = dxfValue(float(r))
-proc dxfValue*(s: string): DxfValue = DxfValue(kind: dvStr, strVal: s)
+proc dxfValue*(s: string): DxfValue = DxfStr(strVal: s)
 proc dxfValue*(p: Point2d): DxfValue =
-  DxfValue(kind: dvPoint2, p2: pt(finite(p.x), finite(p.y)))
+  DxfPoint2(p2: pt(finite(p.x), finite(p.y)))
 proc dxfValue*(p: Point3d): DxfValue =
-  DxfValue(kind: dvPoint3, p3: pt(finite(p.x), finite(p.y), finite(p.z)))
+  DxfPoint3(p3: pt(finite(p.x), finite(p.y), finite(p.z)))
 
 proc xdata*(app: string, data: openArray[DxfPair]): DxfPair =
   ## The `(-3 ("APP" pairs...))` entry that ends an entmake list.
   if app.len == 0: raiseAutoLisp("xdata needs an application name")
-  DxfPair(code: gcXdata, value: DxfValue(kind: dvXdata, app: app, data: @data))
+  DxfPair(code: gcXdata, value: DxfXdata(app: app, data: @data))
 
 template pair*(groupCode: int, v: untyped): DxfPair =
   ## `pair(gcLayer, "WALLS")`. The value goes through `dxfValue`, so a
@@ -119,15 +118,15 @@ template pair*(groupCode: int, v: untyped): DxfPair =
 proc toLisp*(p: DxfPair): LispNode =
   ## Scalars are dotted pairs `(40 . 5.0)`; points are flat lists `(10 1.0 2.0 0.0)`.
   let code = num(p.code)
-  case p.value.kind
-  of dvInt: dotted(code, num(p.value.intVal))
-  of dvReal: dotted(code, real(p.value.realVal))
-  of dvStr: dotted(code, str(p.value.strVal))
-  of dvPoint2: lst(code, real(p.value.p2.x), real(p.value.p2.y))
-  of dvPoint3: lst(code, real(p.value.p3.x), real(p.value.p3.y), real(p.value.p3.z))
-  of dvXdata:
-    var group = lst(str(p.value.app))
-    for d in p.value.data: group.items.add toLisp(d)
+  case p.value
+  of DxfInt(i): dotted(code, num(i))
+  of DxfReal(f): dotted(code, real(f))
+  of DxfStr(s): dotted(code, str(s))
+  of DxfPoint2(q): lst(code, real(q.x), real(q.y))
+  of DxfPoint3(q): lst(code, real(q.x), real(q.y), real(q.z))
+  of DxfXdata(app, data):
+    var group = lst(str(app))
+    for d in data: group.items.add toLisp(d)
     lst(code, group)
 
 proc toLisp*(pairs: openArray[DxfPair]): LispNode =

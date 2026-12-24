@@ -6,6 +6,17 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Nim 2.4 sum types (2026-12-24)
+
+- The library needs Nim 2.4.0 or later (`autolisp.nimble`), the version CI
+  already tests with.
+- `DimLink`, `DxfValue` and the checker's `SNode` are Nim 2.4 sum types. Their
+  fields are read only in a matching `case` branch, so reading the wrong
+  branch is a compile error instead of a `FieldDefect` at run time.
+  `DimLinkKind`, `DxfValueKind` and `SKind` are gone; build values with the
+  branch names: `LinkPoints(ext1: a, ext2: b)`, `LinkCurve(onCurve: p)`,
+  `DxfStr(strVal: s)` and so on.
+
 ### Compatibility rules (2026-12-22)
 
 - `docs/design/0006-compatibility.md`: what may change within a

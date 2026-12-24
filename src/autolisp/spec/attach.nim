@@ -110,7 +110,7 @@ proc dimAttachments*(spec: JsonNode): seq[DimAttachment] =
       let (s1, s2) = (g.snapAt(p3(n["from"])), g.snapAt(p3(n["to"])))
       if s1.isNone: a.loose.add "from"
       if s2.isNone: a.loose.add "to"
-      if a.loose.len == 0: a.link = some(DimLink(kind: dlPoints, ext1: s1.get, ext2: s2.get))
+      if a.loose.len == 0: a.link = some(LinkPoints(ext1: s1.get, ext2: s2.get))
       result.add a
     of "dim-diameter", "dim-radius":
       var a = DimAttachment(index: i, loose: @["center"])
@@ -118,8 +118,7 @@ proc dimAttachments*(spec: JsonNode): seq[DimAttachment] =
       let (c, r) = (p3(n["center"]), n["radius"].getFloat)
       for curve in g.curves:
         if near(curve.center, c) and abs(curve.radius - r) <= eps:
-          a.link = some(DimLink(kind: dlCurve,
-                                onCurve: curve.clearOf(radians(field(n, d, "angle")))))
+          a.link = some(LinkCurve(onCurve: curve.clearOf(radians(field(n, d, "angle")))))
           a.loose = @[]
           break
       result.add a

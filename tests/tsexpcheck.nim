@@ -13,6 +13,34 @@ proc assertWellFormed*(text: string): seq[SNode] {.discardable.} =
     checkpoint "malformed s-expression text: " & e.msg & "\n" & text
     fail()
 
+proc children*(n: SNode): seq[SNode] =
+  ## The elements of a list read back by the checker.
+  case n
+  of SList(items): items
+  else: raise newException(AssertionDefect, "expected a list")
+
+proc decoded*(n: SNode): string =
+  ## A string read back by the checker, escapes decoded.
+  case n
+  of SStr(value): value
+  else: raise newException(AssertionDefect, "expected a string")
+
+proc atomText*(n: SNode): string =
+  ## The token of an integer, real or symbol read back by the checker.
+  case n
+  of {SInt, SReal, SSym}(text): text
+  else: raise newException(AssertionDefect, "expected an integer, real or symbol")
+
+proc isInt*(n: SNode): bool =
+  case n
+  of SInt: true
+  else: false
+
+proc isReal*(n: SNode): bool =
+  case n
+  of SReal: true
+  else: false
+
 template golden*(actual, expected: string) =
   ## Both sides must be well formed before they are compared.
   assertWellFormed(actual)
@@ -33,7 +61,7 @@ when isMainModule:
     test "it accepts well-formed text of every atom kind":
       let forms = readSexps("(defun c:f (/ a) (setq a 10.0 b -3 c 1.0e-7) '(1 . 2) \"s\\n\") ; end")
       check forms.len == 1
-      check forms[0].items[0].text == "defun"
+      check forms[0].children[0].atomText == "defun"
 
     test "unbalanced: an extra close paren":
       check kindOf("(a b))") == seUnexpectedClose

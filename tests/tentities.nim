@@ -70,13 +70,15 @@ suite "mandatory group codes live in the table":
                toDxf(newPoint(o)), toDxf(newInsert("B", o)), toDxf(newLayer("L"))]
     for pairs in all:
       check pairs[0].code == gcType
-      check pairs[0].value.kind == dvStr
+      check (case pairs[0].value
+             of DxfStr: true
+             else: false)
 
   test "LWPOLYLINE code order: 0, 100, 100, 90, 70, then one 10 per vertex":
     let pairs = toDxf(newPolyline([pt(0.0, 0.0), pt(1.0, 0.0), pt(1.0, 1.0)], true))
     check codes(pairs) == @[gcType, gcSubclass, gcSubclass, gcVertexCount, gcFlags, gcPoint, gcPoint, gcPoint]
-    check pairs[3].value.intVal == 3
-    check pairs[4].value.intVal == 1
+    check pairs[3].toLisp.render == "(90 . 3)"
+    check pairs[4].toLisp.render == "(70 . 1)"
 
   test "MTEXT and LAYER markers appear exactly twice":
     check codes(toDxf(newMText("x", pt(0.0, 0.0, 0.0), 1.0))).count(gcSubclass) == 2

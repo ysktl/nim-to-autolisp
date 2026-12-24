@@ -201,6 +201,14 @@ suite "0.6 spec":
 suite "dimensions tied to geometry":
   proc lsp(s: string): string = render(buildSpec(parseJson(s)), rsCompact)
   proc links(s: string): seq[DimAttachment] = dimAttachments(parseJson(s))
+  proc snaps(l: DimLink): (Snap, Snap) =
+    case l
+    of LinkPoints(a, b): (a, b)
+    of LinkCurve: raise newException(AssertionDefect, "expected the two extension line snaps")
+  proc curvePick(l: DimLink): Point3d =
+    case l
+    of LinkCurve(p): p
+    of LinkPoints: raise newException(AssertionDefect, "expected a point on a curve")
 
   test "a dimension on drawn corners is kept and reassociated with endpoint snaps":
     let s = lsp(spec("""
@@ -222,17 +230,17 @@ suite "dimensions tied to geometry":
       {"type": "line", "from": [0, -5], "to": [0, 5]},
       {"type": "dim-linear", "from": [0, 5], "to": [10, 0], "at": [5, 15], "direction": "horizontal"}"""))
     check a.len == 1 and a[0].index == 2
-    let l = a[0].link.get
-    check l.ext1 == Snap(mode: snapEnd, pick: o(0, 5))
-    check l.ext2.mode == snapCen
-    check abs(distance(l.ext2.pick, o(10, 0)) - 4) < 1e-9
+    let (e1, e2) = a[0].link.get.snaps
+    check e1 == Snap(mode: snapEnd, pick: o(0, 5))
+    check e2.mode == snapCen
+    check abs(distance(e2.pick, o(10, 0)) - 4) < 1e-9
 
   test "a diameter of a circle in a rotated, scaled insert picks it a quarter turn off the dimension":
     let a = links(spec("""
       {"type": "insert", "block": "H", "at": [100, 50], "scale": 2, "rotation": {"deg": 90}},
       {"type": "dim-diameter", "center": [100, 50], "radius": 6, "angle": {"deg": 45}}""",
       blocks = """[{"name": "H", "base": [1, 0], "entities": [{"type": "circle", "center": [1, 0], "radius": 3}]}]"""))
-    let p = a[0].link.get.onCurve
+    let p = a[0].link.get.curvePick
     check abs(distance(p, o(100, 50)) - 6) < 1e-9
     check abs(arctan2(p.y - 50, p.x - 100) - degToRad(135.0)) < 1e-9
 
@@ -241,11 +249,11 @@ suite "dimensions tied to geometry":
       {"type": "arc", "center": [0, 0], "radius": 10, "start": {"deg": 0}, "end": {"deg": 60}},
       {"type": "dim-radius", "center": [0, 0], "radius": 10, "angle": {"deg": 30}},
       {"type": "dim-linear", "from": [10, 0], "to": [0, 0], "at": [5, -5], "direction": "horizontal"}"""))
-    let p = a[0].link.get.onCurve
+    let p = a[0].link.get.curvePick
     let ang = radToDeg(arctan2(p.y, p.x))
     check ang > 0.0 and ang < 60.0 and abs(ang - 30.0) > 1.0
-    check a[1].link.get.ext1.mode == snapEnd
-    check a[1].link.get.ext2.mode == snapCen
+    check a[1].link.get.snaps[0].mode == snapEnd
+    check a[1].link.get.snaps[1].mode == snapCen
 
   test "a dimension with nothing drawn under it warns and stays out of the pass":
     let s = spec("""
