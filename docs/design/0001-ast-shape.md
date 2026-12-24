@@ -55,27 +55,31 @@ Each module imports only the ones above it. No cycles.
 
 ```nim
 type
-  LispKind* = enum
-    lkNil, lkT, lkInt, lkReal, lkStr, lkSym, lkList, lkDotted, lkQuote,
-    lkComment, lkRaw
-
-  LispNode* = ref LispNodeObj
-  LispNodeObj* = object
-    case kind*: LispKind
-    of lkInt:      intVal*: int32
-    of lkReal:     realVal*: float
-    of lkStr:      strVal*: string
-    of lkSym:      symName*: string
-    of lkList:     items*: seq[LispNode]
-    of lkDotted:   car*, cdr*: LispNode
-    of lkQuote:    quoted*: LispNode
-    of lkComment:  text*: string
-    of lkRaw:      raw*: string
-    of lkNil, lkT: discard
+  LispNode* = ref object
+    case
+    of LispInt:      intVal*: int32
+    of LispReal:     realVal*: float
+    of LispStr:      strVal*: string
+    of LispSym:      symName*: string
+    of LispList:     items*: seq[LispNode]
+    of LispDotted:   car*, cdr*: LispNode
+    of LispQuote:    quoted*: LispNode
+    of LispComment:  text*: string
+    of LispRaw:      raw*: string
+    of LispNil, LispT: discard
 ```
 
-`lkNil` is its own case rather than an empty `lkList`, because AutoLISP prints
-the empty list as `nil` and the two must not render differently by accident.
+`LispNil` is its own case rather than an empty `LispList`, because AutoLISP
+prints the empty list as `nil` and the two must not render differently by
+accident.
+
+`LispNode` is a Nim 2.4 sum type (2026-12-24; it was a case object with a
+`kind: LispKind` discriminator before). A branch's fields are read only in a
+`case` that matches the branch, so reading the wrong one is a compile error
+rather than a `FieldDefect`, and a `case` that misses a branch does not
+compile. Nodes are still built with the smart constructors, which check what
+a branch constructor such as `LispSym(symName: ...)` cannot; `add` appends to
+a list.
 
 ## Invariants the renderer owes the user
 
@@ -235,7 +239,7 @@ this document. The sketch above is updated to match; these notes say why.
 - **`ifx(test, then, otherwise = nil)`.** A Nim-`nil` `LispNode` means "no
   else branch" in that one signature and is an error everywhere else. The
   renderer raises on any nil reference it meets, so the failure is loud, but
-  the overloading of `nil` against `lkNil` is a wart.
+  the overloading of `nil` against `LispNil` is a wart.
 
 ## Sources
 

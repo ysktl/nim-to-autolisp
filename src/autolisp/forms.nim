@@ -13,7 +13,7 @@ proc defunBody*(name: string, params, locals: openArray[string],
     sig.add sym("/")
     for l in locals: sig.add sym(l)
   result = lst(sym("defun"), sym(name), lstFrom(sig))
-  for b in body: result.items.add b
+  for b in body: result.add b
 
 proc defun*(name: string, params, locals: openArray[string],
             body: varargs[LispNode]): LispNode =
@@ -30,15 +30,15 @@ proc progn*(body: varargs[LispNode]): LispNode = call("progn", body)
 
 proc whileLoop*(test: LispNode, body: varargs[LispNode]): LispNode =
   result = call("while", test)
-  for b in body: result.items.add b
+  for b in body: result.add b
 
 proc repeatLoop*(count: LispNode, body: varargs[LispNode]): LispNode =
   result = call("repeat", count)
-  for b in body: result.items.add b
+  for b in body: result.add b
 
 proc foreachLoop*(variable: string, over: LispNode, body: varargs[LispNode]): LispNode =
   result = call("foreach", sym(variable), over)
-  for b in body: result.items.add b
+  for b in body: result.add b
 
 proc princ*(arg: LispNode = nil): LispNode =
   ## `(princ)` prints nothing, which is how a command returns quietly.

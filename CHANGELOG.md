@@ -16,6 +16,12 @@ milestones below are recorded by date. Details and the reasons are in
   `DimLinkKind`, `DxfValueKind` and `SKind` are gone; build values with the
   branch names: `LinkPoints(ext1: a, ext2: b)`, `LinkCurve(onCurve: p)`,
   `DxfStr(strVal: s)` and so on.
+- `LispNode` is a sum type too. `LispKind` and `LispNodeObj` are gone; the
+  branches are `LispNil`, `LispT`, `LispInt`, `LispReal`, `LispStr`,
+  `LispSym`, `LispList`, `LispDotted`, `LispQuote`, `LispComment` and
+  `LispRaw`. Keep building nodes with the smart constructors (`num`, `sym`,
+  `lst`, `call`, ...); `node.add item` replaces `node.items.add item` and
+  refuses a nil item or a node that is not a list. `isComment` joins `isSym`.
 
 ### Compatibility rules (2026-12-22)
 
