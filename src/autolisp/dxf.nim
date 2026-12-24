@@ -126,10 +126,10 @@ proc toLisp*(p: DxfPair): LispNode =
   of DxfPoint3(q): lst(code, real(q.x), real(q.y), real(q.z))
   of DxfXdata(app, data):
     var group = lst(str(app))
-    for d in data: group.items.add toLisp(d)
+    for d in data: group.add toLisp(d)
     lst(code, group)
 
 proc toLisp*(pairs: openArray[DxfPair]): LispNode =
   ## The association list `((0 . "LINE") ...)`, unquoted.
   result = lst()
-  for p in pairs: result.items.add toLisp(p)
+  for p in pairs: result.add toLisp(p)

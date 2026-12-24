@@ -196,7 +196,10 @@ proc drawHatch(c: var Canvas, a: Record, tag, color: string,
   var i = 0
   for (code, v) in a:
     if code == gcPathVertices:
-      let count = int(v.intVal)
+      let count =
+        case v
+        of LispInt(c): int(c)
+        else: 0
       var part: seq[string]
       for k in 0 ..< count:
         let (x, y) = ps[i + k]

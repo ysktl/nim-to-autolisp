@@ -22,18 +22,17 @@ suite "smart constructors":
 
   test "sym accepts ordinary and operator symbols, and the 1+ / 1- builtins":
     for ok in ["setq", "c:FLOOR", "A-WALL", "*error*", "<=", "/", "1+", "1-", "x1"]:
-      check sym(ok).symName == ok
+      check $sym(ok) == ok
 
   test "symbol comparison is case-insensitive, string contents are not":
     check symEq("setq", "SETQ")
     check isSym(sym("Setq"), "SETQ")
     check not isSym(str("setq"), "setq")
-    check str("a").strVal != str("A").strVal
+    check $str("a") != $str("A")
 
   test "nil and () are different nodes":
-    check nilNode().kind == lkNil
-    check lst().kind == lkList
-    check lst().items.len == 0
+    check $nilNode() == "nil"
+    check $lst() == "()"
 
   test "arity is enforced by the signature, not the node type":
     check not compiles(ifx(num(1), num(2), num(3), num(4)))
@@ -43,5 +42,12 @@ suite "smart constructors":
   test "a nil reference is refused instead of crashing later":
     expect AutoLispError: discard lst(num(1), nil)
     expect AutoLispError: discard dotted(nil, num(1))
+    expect AutoLispError: lst().add(nil)
     expect AutoLispError: discard quote(nil)
     expect AutoLispError: discard comment("x").quote
+
+  test "only a list can be appended to":
+    let l = call("princ")
+    l.add str("x")
+    check $l == "(princ \"x\")"
+    expect AutoLispError: num(1).add(num(2))

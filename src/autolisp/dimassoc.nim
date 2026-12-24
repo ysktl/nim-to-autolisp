@@ -52,9 +52,9 @@ proc reassociate*(dim: string, link: DimLink): seq[LispNode] =
   case link
   of LinkPoints(ext1, ext2):
     for s in [ext1, ext2]:
-      c.items.add str($s.mode)
-      c.items.add ucsPoint(s.pick)
-  of LinkCurve(onCurve): c.items.add ucsPoint(onCurve)
+      c.add str($s.mode)
+      c.add ucsPoint(s.pick)
+  of LinkCurve(onCurve): c.add ucsPoint(onCurve)
   @[c, finishCommand()]
 
 proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
@@ -76,7 +76,7 @@ proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
   let margin = pt(pad, pad, 0.0)
 
   var saved = call("list")
-  for v in changedVars: saved.items.add call("cons", str(v), call("getvar", str(v)))
+  for v in changedVars: saved.add call("cons", str(v), call("getvar", str(v)))
   result.add defun("*error*", ["msg"], [],
     restoreVars(),
     ifx(call("not", call("wcmatch", call("strcase", sym("msg")), str("*CANCEL*,*QUIT*,*BREAK*"))),

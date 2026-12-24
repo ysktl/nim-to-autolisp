@@ -43,33 +43,38 @@ proc inlineComment(text: string): string =
   ";| " & text.replace("|;", "| ;").replace('\n', ' ').replace('\r', ' ') & " |;"
 
 proc addCompact(s: var string, n: LispNode) =
-  case checked(n).kind
-  of lkNil: s.add "nil"
-  of lkT: s.add "t"
-  of lkInt: s.add $n.intVal
-  of lkReal: s.add formatReal(n.realVal)
-  of lkStr: s.add '"'; s.add escapeString(n.strVal); s.add '"'
-  of lkSym: s.add n.symName
-  of lkList:
+  case checked(n)
+  of LispNil: s.add "nil"
+  of LispT: s.add "t"
+  of LispInt(i): s.add $i
+  of LispReal(f): s.add formatReal(f)
+  of LispStr(v): s.add '"'; s.add escapeString(v); s.add '"'
+  of LispSym(name): s.add name
+  of LispList(items):
     s.add '('
-    for i, c in n.items:
+    for i, c in items:
       if i > 0: s.add ' '
       addCompact(s, c)
     s.add ')'
-  of lkDotted:
-    s.add '('; addCompact(s, n.car); s.add " . "; addCompact(s, n.cdr); s.add ')'
-  of lkQuote: s.add '\''; addCompact(s, n.quoted)
-  of lkComment: s.add inlineComment(n.text)
-  of lkRaw: s.add n.raw
+  of LispDotted(car, cdr):
+    s.add '('; addCompact(s, car); s.add " . "; addCompact(s, cdr); s.add ')'
+  of LispQuote(q): s.add '\''; addCompact(s, q)
+  of LispComment(text): s.add inlineComment(text)
+  of LispRaw(r): s.add r
 
 proc hasComment(n: LispNode): bool =
-  case n.kind
-  of lkComment: true
-  of lkList:
-    for c in n.items:
+  case n
+  of LispComment: true
+  of LispList(items):
+    for c in items:
       if hasComment(c): return true
     false
-  of lkQuote: hasComment(n.quoted)
+  of LispQuote(q): hasComment(q)
+  else: false
+
+proc isSymbol(n: LispNode): bool =
+  case n
+  of LispSym: true
   else: false
 
 proc currentColumn(s: string): int =
@@ -78,43 +83,43 @@ proc currentColumn(s: string): int =
 
 proc addPretty(s: var string, n: LispNode, col: int)
 
-proc addOnePerLine(s: var string, n: LispNode, col: int) =
-  let headIsSym = n.items[0].kind == lkSym
-  let onHeadLine = if not headIsSym: 0 elif isSym(n.items[0], "defun"): 2 else: 1
+proc addOnePerLine(s: var string, items: seq[LispNode], col: int) =
+  let headIsSym = items[0].isSymbol
+  let onHeadLine = if not headIsSym: 0 elif isSym(items[0], "defun"): 2 else: 1
   let childCol = col + (if headIsSym: 2 else: 1)
   s.add '('
-  addPretty(s, n.items[0], col + 1)
-  for i in 1 ..< n.items.len:
-    let child = n.items[i]
-    if i <= onHeadLine and child.kind != lkComment and not hasComment(child):
+  addPretty(s, items[0], col + 1)
+  for i in 1 ..< items.len:
+    let child = items[i]
+    if i <= onHeadLine and not child.isComment and not hasComment(child):
       s.add ' '
       addPretty(s, child, currentColumn(s))
     else:
       s.add '\n'; s.add ' '.repeat(childCol)
       addPretty(s, child, childCol)
-  if n.items[^1].kind == lkComment:
+  if items[^1].isComment:
     s.add '\n'; s.add ' '.repeat(col)
   s.add ')'
 
 proc addPretty(s: var string, n: LispNode, col: int) =
-  discard checked(n)
-  if n.kind == lkComment:
-    let lines = n.text.splitLines
+  case checked(n)
+  of LispComment(text):
+    let lines = text.splitLines
     for i, line in lines:
       if i > 0: s.add '\n'; s.add ' '.repeat(col)
       s.add (if line.len == 0: ";" else: "; " & line)
-    return
-  if n.kind == lkQuote:
+  of LispQuote(q):
     s.add '\''
-    addPretty(s, n.quoted, col + 1)
-    return
-  if not hasComment(n):
-    var flat = ""
-    addCompact(flat, n)
-    if n.kind != lkList or n.items.len == 0 or col + flat.runeLen <= prettyWidth:
-      s.add flat
-      return
-  addOnePerLine(s, n, col)
+    addPretty(s, q, col + 1)
+  of LispList(items):
+    if not hasComment(n):
+      var flat = ""
+      addCompact(flat, n)
+      if items.len == 0 or col + flat.runeLen <= prettyWidth:
+        s.add flat
+        return
+    addOnePerLine(s, items, col)
+  else: addCompact(s, n)
 
 proc render*(n: LispNode, style = rsPretty): string =
   case style
@@ -128,4 +133,4 @@ proc renderForms*(stmts: openArray[LispNode], style = rsPretty): string =
   ## (pretty). A comment sits directly above the form it introduces.
   for i, st in stmts:
     result.add render(st, style)
-    result.add (if style == rsPretty and checked(st).kind != lkComment and i < stmts.high: "\n\n" else: "\n")
+    result.add (if style == rsPretty and not checked(st).isComment and i < stmts.high: "\n\n" else: "\n")

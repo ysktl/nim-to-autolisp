@@ -2,37 +2,61 @@
 ## The SVG preview and the evaluation checks both start here, so they judge
 ## what the `.lsp` actually draws, not what the spec meant to draw.
 
+import std/options
 import ./[sexp, program]
 
 type
   Record* = seq[(int, LispNode)]     ## one entmake list: group code → value node
   Pt* = (float, float)
 
-proc entmakeList(n: LispNode): LispNode =
-  ## The quoted alist of `(entmake '(...))`, or of `(entmake (append '(...) ...))`,
-  ## whose evaluated tail (a DIMSTYLE's text style handle) is left out. Else nil.
-  if n.items.len != 2 or not isSym(n.items[0], "entmake"): return nil
-  var arg = n.items[1]
-  if arg.kind == lkList and arg.items.len >= 2 and isSym(arg.items[0], "append"):
-    arg = arg.items[1]
-  if arg.kind == lkQuote and arg.quoted.kind == lkList: arg.quoted else: nil
+proc entmakeAlist(form: seq[LispNode]): Option[seq[LispNode]] =
+  ## The entries of the quoted alist of `(entmake '(...))`, or of
+  ## `(entmake (append '(...) ...))`, whose evaluated tail (a DIMSTYLE's text
+  ## style handle) is left out. None for any other form.
+  if form.len != 2 or not isSym(form[0], "entmake"): return
+  var arg = form[1]
+  case form[1]
+  of LispList(xs):
+    if xs.len >= 2 and isSym(xs[0], "append"): arg = xs[1]
+  else: discard
+  case arg
+  of LispQuote(q):
+    case q
+    of LispList(entries): some(entries)
+    else: none(seq[LispNode])
+  else: none(seq[LispNode])
+
+proc groupCode(n: LispNode): Option[int] =
+  case n
+  of LispInt(i): some(int(i))
+  else: none(int)
+
+proc entry(it: LispNode): Option[(int, LispNode)] =
+  ## `(code . value)` or a point `(code x y z)`, as group code → value node.
+  case it
+  of LispDotted(car, cdr):
+    let code = groupCode(car)
+    if code.isSome: return some((code.get, cdr))
+  of LispList(xs):
+    if xs.len > 0:
+      let code = groupCode(xs[0])
+      if code.isSome: return some((code.get, it))
+  else: discard
 
 proc collect(n: LispNode, acc: var seq[Record]) =
   if n.isNil: return
-  case n.kind
-  of lkList:
-    let alist = entmakeList(n)
-    if not alist.isNil:
+  case n
+  of LispList(items):
+    let alist = entmakeAlist(items)
+    if alist.isSome:
       var r: Record
-      for it in alist.items:
-        if it.kind == lkDotted and it.car.kind == lkInt:
-          r.add (int(it.car.intVal), it.cdr)
-        elif it.kind == lkList and it.items.len > 0 and it.items[0].kind == lkInt:
-          r.add (int(it.items[0].intVal), it)
+      for it in alist.get:
+        let e = entry(it)
+        if e.isSome: r.add e.get
       acc.add r
     else:
-      for c in n.items: collect(c, acc)
-  of lkQuote: collect(n.quoted, acc)
+      for c in items: collect(c, acc)
+  of LispQuote(q): collect(q, acc)
   else: discard
 
 proc records*(p: Program): seq[Record] =
@@ -46,14 +70,17 @@ proc get*(r: Record, code: int): LispNode =
   nil
 
 proc toFloat(n: LispNode): float =
-  case n.kind
-  of lkReal: n.realVal
-  of lkInt: float(n.intVal)
+  case n
+  of LispReal(f): f
+  of LispInt(i): float(i)
   else: 0.0
 
 proc str*(r: Record, code: int, default = ""): string =
   let n = r.get(code)
-  if n.isNil or n.kind != lkStr: default else: n.strVal
+  if n.isNil: return default
+  case n
+  of LispStr(v): v
+  else: default
 
 proc num*(r: Record, code: int, default = 0.0): float =
   let n = r.get(code)
@@ -62,8 +89,11 @@ proc num*(r: Record, code: int, default = 0.0): float =
 proc points*(r: Record, code: int): seq[Pt] =
   ## Every point under `code`, as (x, y); z is dropped.
   for (c, v) in r:
-    if c == code and v.kind == lkList and v.items.len >= 3:
-      result.add (toFloat(v.items[1]), toFloat(v.items[2]))
+    if c == code:
+      case v
+      of LispList(xs):
+        if xs.len >= 3: result.add (toFloat(xs[1]), toFloat(xs[2]))
+      else: discard
 
 proc point*(r: Record, code: int): Pt =
   let ps = r.points(code)
