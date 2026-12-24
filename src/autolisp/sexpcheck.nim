@@ -14,13 +14,12 @@ type
     kind*: SexpErrorKind
     offset*: int
 
-  SKind* = enum skInt, skReal, skStr, skSym, skList, skQuote
   SNode* = ref object
-    case kind*: SKind
-    of skInt, skReal, skSym: text*: string
-    of skStr: value*: string   ## the string with escapes decoded
-    of skList: items*: seq[SNode]
-    of skQuote: quoted*: SNode
+    case
+    of SInt, SReal, SSym: text*: string
+    of SStr: value*: string   ## the string with escapes decoded
+    of SList: items*: seq[SNode]
+    of SQuote: quoted*: SNode
 
 proc fail(kind: SexpErrorKind, offset: int, msg: string) {.noreturn.} =
   var e = newException(SexpError, msg & " (at offset " & $offset & ")")
@@ -44,7 +43,7 @@ proc classify(tok: string, at: int): SNode =
     let v = parseBiggestInt(tok)
     if v < int32.low.int64 or v > int32.high.int64:
       fail(seBadAtom, at, "integer " & tok & " is outside the 32-bit range")
-    return SNode(kind: skInt, text: tok)
+    return SInt(text: tok)
   if isNumberStart(tok) and tok != "1+" and tok != "1-":
     let e = body.find({'e', 'E'})
     let mant = if e < 0: body else: body[0 ..< e]
@@ -55,8 +54,8 @@ proc classify(tok: string, at: int): SNode =
       ok = ok and ex.len > 0 and allDigits(ex.strip(chars = {'+', '-'}, trailing = false)) and
            ex.count({'+', '-'}) <= 1 and (ex[0] in Digits or ex.len > 1)
     if not ok: fail(seBadAtom, at, "unreadable number \"" & tok & "\"")
-    return SNode(kind: skReal, text: tok)
-  SNode(kind: skSym, text: tok)
+    return SReal(text: tok)
+  SSym(text: tok)
 
 proc readSexps*(text: string): seq[SNode] =
   ## Every top-level form in `text`.
@@ -69,9 +68,13 @@ proc readSexps*(text: string): seq[SNode] =
   proc emit(n: SNode) =
     var n = n
     while pendingQuotes > 0:
-      n = SNode(kind: skQuote, quoted: n)
+      n = SQuote(quoted: n)
       dec pendingQuotes
-    if stack.len == 0: forms.add n else: stack[^1].node.items.add n
+    if stack.len == 0: forms.add n
+    else:
+      case stack[^1].node
+      of SList(items): items.add n
+      else: discard   # only lists are ever pushed
 
   while i < text.len:
     let c = text[i]
@@ -87,16 +90,22 @@ proc readSexps*(text: string): seq[SNode] =
     of '(':
       quotesBeforeOpen.add pendingQuotes
       pendingQuotes = 0
-      stack.add (SNode(kind: skList), i)
+      stack.add (SList(), i)
       inc i
     of ')':
       if stack.len == 0: fail(seUnexpectedClose, i, "unexpected ')' with no open '('")
       if pendingQuotes > 0: fail(seDanglingQuote, i, "quote mark before ')'")
       let (node, _) = stack.pop
       pendingQuotes = quotesBeforeOpen.pop
-      for k, it in node.items:
-        if it.kind == skSym and it.text == "." and (k == 0 or k != node.items.high - 1):
-          fail(seBadDot, i, "misplaced '.' in a list")
+      case node
+      of SList(items):
+        for k, it in items:
+          case it
+          of SSym(t):
+            if t == "." and (k == 0 or k != items.high - 1):
+              fail(seBadDot, i, "misplaced '.' in a list")
+          else: discard
+      else: discard
       emit node
       inc i
     of '\'':
@@ -128,13 +137,13 @@ proc readSexps*(text: string): seq[SNode] =
           decoded.add d
           inc i
       if not closed: fail(seUnterminatedString, start, "unterminated string")
-      emit SNode(kind: skStr, value: decoded)
+      emit SStr(value: decoded)
     else:
       let start = i
       while i < text.len and text[i] notin {' ', '\t', '\n', '\r', '\f', '(', ')', '"', ';', '\''}:
         inc i
       let tok = text[start ..< i]
-      emit(if tok == ".": SNode(kind: skSym, text: ".") else: classify(tok, start))
+      emit(if tok == ".": SSym(text: ".") else: classify(tok, start))
   if stack.len > 0:
     fail(seUnclosedParen, stack[^1].open,
          $stack.len & " unclosed '(' , the innermost opened")

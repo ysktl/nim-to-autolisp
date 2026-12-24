@@ -7,4 +7,4 @@ installExt    = @["nim"]
 bin           = @["autolispc"]
 binDir        = "bin"
 
-requires "nim >= 2.0.0"
+requires "nim >= 2.4.0"

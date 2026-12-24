@@ -24,7 +24,7 @@ suite "invariant 1: a real always carries a decimal point":
     for f in samples:
       let text = c(real(f))
       let atom = assertWellFormed(text)[0]
-      check atom.kind == skReal
+      check atom.isReal
       check parseFloat(text) == f
 
 suite "invariant 2: no exponent AutoLISP cannot read":
@@ -44,7 +44,7 @@ suite "invariant 2: no exponent AutoLISP cannot read":
 
 suite "invariant 3: integers are 32-bit":
   test "the boundary literals render, and read back as integers":
-    check assertWellFormed(c(num(2147483647)))[0].kind == skInt
+    check assertWellFormed(c(num(2147483647)))[0].isInt
 
 suite "invariant 4: strings are escaped, UTF-8 is not":
   test "backslash, quote, and the named control characters":
@@ -55,7 +55,7 @@ suite "invariant 4: strings are escaped, UTF-8 is not":
   test "a string with escapes decodes back to the original":
     let original = "tab\there \"q\" back\\slash\nnewline"
     let back = assertWellFormed(c(str(original)))[0]
-    check back.value == original
+    check back.decoded == original
 
   test "Japanese text survives str -> render byte for byte":
     let text = "平面図 寸法：６０００㎜"
@@ -63,7 +63,7 @@ suite "invariant 4: strings are escaped, UTF-8 is not":
     check out1 == "\"" & text & "\""
     # the exact bytes, independent of how this source file is decoded
     check out1 == "\"\xE5\xB9\xB3\xE9\x9D\xA2\xE5\x9B\xB3 \xE5\xAF\xB8\xE6\xB3\x95\xEF\xBC\x9A\xEF\xBC\x96\xEF\xBC\x90\xEF\xBC\x90\xEF\xBC\x90\xE3\x8E\x9C\""
-    check assertWellFormed(out1)[0].value == text
+    check assertWellFormed(out1)[0].decoded == text
     check render(str(text), rsPretty) == out1
 
 suite "invariant 5: symbols are validated":
@@ -117,7 +117,7 @@ suite "pretty rendering":
     check pretty.contains('\n')
     check pretty.startsWith("(defun c:go (/ a)\n  (setq a")
     for line in pretty.splitLines: check line.len <= prettyWidth
-    check $assertWellFormed(pretty)[0].items.len == $assertWellFormed(c(big))[0].items.len
+    check $assertWellFormed(pretty)[0].children.len == $assertWellFormed(c(big))[0].children.len
     check pretty.splitWhitespace.join(" ").replace("( ", "(").replace(" )", ")") == c(big)
 
   test "a data list aligns its elements under the first":
@@ -135,7 +135,7 @@ suite "pretty rendering":
     let pretty = render(n)
     check pretty == "(progn\n  ; first\n  ; second\n  1\n  ; trailing\n)"
     assertWellFormed(pretty)
-    check assertWellFormed(pretty)[0].items.len == 2
+    check assertWellFormed(pretty)[0].children.len == 2
     # compact form uses the block comment, which closes itself
     golden c(n), "(progn ;| first second |; 1 ;| trailing |;)"
     golden c(comment("a |; b")), ";| a | ; b |;"

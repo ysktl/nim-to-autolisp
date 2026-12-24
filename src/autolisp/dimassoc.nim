@@ -14,13 +14,12 @@ type
   Snap* = object
     mode*: SnapMode
     pick*: Point3d
-  DimLinkKind* = enum dlPoints, dlCurve
   DimLink* = object
     ## What DIMREASSOCIATE asks for: the two extension line origins of a
     ## linear dimension, or the circle or arc of a diameter or radius one.
-    case kind*: DimLinkKind
-    of dlPoints: ext1*, ext2*: Snap
-    of dlCurve: onCurve*: Point3d   ## a point on the curve, clear of the dimension's own lines
+    case
+    of LinkPoints: ext1*, ext2*: Snap
+    of LinkCurve: onCurve*: Point3d   ## a point on the curve, clear of the dimension's own lines
 
 const
   savedVar = "ntaSaved"
@@ -50,12 +49,12 @@ proc restoreVars(): LispNode =
 proc reassociate*(dim: string, link: DimLink): seq[LispNode] =
   ## `(command "_.DIMREASSOCIATE" dim "" ...)`, then Enter until it ends.
   var c = call("command", str("_.DIMREASSOCIATE"), sym(dim), str(""))
-  case link.kind
-  of dlPoints:
-    for s in [link.ext1, link.ext2]:
+  case link
+  of LinkPoints(ext1, ext2):
+    for s in [ext1, ext2]:
       c.items.add str($s.mode)
       c.items.add ucsPoint(s.pick)
-  of dlCurve: c.items.add ucsPoint(link.onCurve)
+  of LinkCurve(onCurve): c.items.add ucsPoint(onCurve)
   @[c, finishCommand()]
 
 proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
@@ -70,9 +69,9 @@ proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
     lo = pt(min(lo.x, p.x), min(lo.y, p.y), 0.0)
     hi = pt(max(hi.x, p.x), max(hi.y, p.y), 0.0)
   for l in links:
-    case l.kind
-    of dlPoints: (grow(l.ext1.pick); grow(l.ext2.pick))
-    of dlCurve: grow(l.onCurve)
+    case l
+    of LinkPoints(e1, e2): (grow(e1.pick); grow(e2.pick))
+    of LinkCurve(p): grow(p)
   let pad = max(0.1 * max(hi.x - lo.x, hi.y - lo.y), 1.0)
   let margin = pt(pad, pad, 0.0)
 
