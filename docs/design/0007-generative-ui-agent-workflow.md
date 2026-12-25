@@ -1,6 +1,7 @@
 # 0007: OpenUI Generative UI と Freehand + Codex 連携
 
-- 状態: **提案・PoC計画（未実装）**
+- 状態: **設計方針採択・PoC計画（未実装）**
+- 決定記録: [ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)、[契約・検証仕様 0010](0010-agent-integration-verification.md)
 - 調査日: 2026-12-25
 - 対象: 2D 機械部品図、DrawingSpec v1、autolispc CLI/MCP
 - 調査対象 main: [06277d95](https://github.com/ysktl/nim-to-autolisp/commit/06277d95bbaf8b606da7e19dffde7d708f1b031a)
@@ -281,7 +282,7 @@ tests/          # 既存Nimと契約回帰
 
 ## 10. Freehand + Codexへの開発開始指示
 
-> この文書、CONTRIBUTING.md、docs/design/0006-compatibility.mdを読みP1だけを実装してください。NimのCLI/MCP/schema/評価を再利用し、既存互換性を壊さないでください。各ツールの版・公式usage・利用可能な権限を確認し、合成fixtureとmockを先に作る。Freehandは生成役、Codexは独立レビュー役、runnerは実際のexit/result/gradeを機械的に判定する。仕様の取り違いと検証済み範囲に注意し、失敗した要求ID・実行コマンド・成果物・次の作業を状態ファイルに保存する。修正上限・同一失敗の停止を守る。未確認の機能を成功扱いしない。単独agentとの比較も行い、二役構成の効果がなければ簡略化する。P1を別のドラフトPRとして提出し、マージ、公開、クラウド資源、自動CAD起動をしない。P2以降は結果を見て別PRにする。
+> この文書、CONTRIBUTING.md、docs/design/0006-compatibility.mdを読み[ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)、[検証仕様 0010](0010-agent-integration-verification.md) も読み、P1だけを実装してください。NimのCLI/MCP/schema/評価を再利用し、既存互換性を壊さないでください。各ツールの版・公式usage・利用可能な権限を確認し、合成fixtureとmockを先に作る。Freehandは生成役、Codexは独立レビュー役、runnerは実際のexit/result/gradeを機械的に判定する。仕様の取り違いと検証済み範囲に注意し、失敗した要求ID・実行コマンド・成果物・次の作業を状態ファイルに保存する。修正上限・同一失敗の停止を守る。未確認の機能を成功扱いしない。単独agentとの比較も行い、二役構成の効果がなければ簡略化する。P1を別のドラフトPRとして提出し、マージ、公開、クラウド資源、自動CAD起動をしない。P2以降は結果を見て別PRにする。
 
 ## 11. 一次資料（2026-12-25確認）
 
