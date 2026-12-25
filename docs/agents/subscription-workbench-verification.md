@@ -90,3 +90,38 @@ readonly credentialのrefreshが必要になれば停止し、利用者が通常
 JIS原文、AutoCAD 2018〜実機、設計強度・製造安全性、Windows native/macOS bundle、実利用者試用は未検証。
 モデル生成UIは未実装のまま採用を見送り、速度改善等を捏造しない。
 Release/upload、クラウド資源、認証設定の自動登録、プラン変更、追加クレジット購入、自動CAD実行は行わない。
+
+## 追補: 版競合と画像読込の回帰（2026-12-26）
+
+PR20マージ後の継続作業。実モデル呼出・認証更新・公開・CAD起動は行っていない。
+現行固定UIのV-04/V-06を補強し、DrawingSpec/CLI/MCP/schema/goldenは変更しない。
+
+- 保存中に編集された場合、保存成功したserver側の親revisionだけを保持する。
+  その古い成功応答や失敗診断は編集後の画面に反映せず、続けて新revisionを保存できる。
+- 編集時は旧画像と目視確認を取り除く。画像取得・正常な画像読込・同版照合が
+  揃うまで目視確認/承認を許可しない。画像失敗は要求確認の成功で隠さない。
+- 編集後に届いたLSPのdownloadを破棄する。serverが承認失効を返したら、
+  ブラウザ内の旧confirmation tokenを維持しない。
+- browser試験を3件から10件へ拡張。追加7件のうち失効通知試験だけは公開応答を注入し、
+  server側の期限切れ拒否は既存Python試験と区別する。
+
+| 実行コマンド/試験 | 今回の結果 |
+| --- | --- |
+| `./dev agent-test` | **50 tests OK、skipなし**。CLIを再ビルド、モデル通信なし |
+| `./dev test` / `./dev examples` / `./dev check out/*.lsp` | Nim全件、parity/golden/SVG一致、8 LSP well formed |
+| `npm ci --ignore-scripts` / `npm run build`（integrations/openui） | 固定lockfileからビルド成功 |
+| `CHROMIUM_PATH=… npm test` | **10 tests OK**、通常フローのaxe違反0、外部requestなし |
+| `scripts/package-workbench.sh --no-build`（2回） | tar.gzのbytes一致。154 fileのmanifest hash一致、path/type/0700系の権限検査合格 |
+| 展開先を `WORKBENCH_ROOT` に指定した同じbrowser試験 | **10 tests OK**、展開runtimeから起動 |
+| `npx prettier --check src tests package.json tsconfig.json index.html` | 合格 |
+| `npm audit --audit-level=high` | 0 vulnerabilities（実行時点） |
+
+このホストにはPlaywrightが既定で要求するChromium headless shell 1254がなかったため、
+既存の `~/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome` を
+`CHROMIUM_PATH` で明示した。既定ブラウザを追加取得しての試験やGitHub CIの実行結果とは区別する。
+修正前は追加した最初の5試験を含む8件中4件が失敗し、修正後は全10件が合格した。
+ログは `.cache/remaining-verification/`（gitignored）。
+
+上記「なお未確認・実施しないこと」の厳格egress下の実モデル再測定、人のscreen reader/所要時間比較、
+AutoCAD 2018以降の実機、JIS原文・製造安全性、他OSの確認は今回も未実施。
+これらを自動試験の合格で置き換えない。
