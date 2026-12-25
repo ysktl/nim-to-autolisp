@@ -53,6 +53,11 @@ Linux x86_64 / WSL2用の再現可能tar.gz、hash manifest、third-party LICENS
 展開後にPythonだけで起動し、実ブラウザで通常/敵対性フローを再試験する。
 Release作成、クラウド公開、自動CAD実行は行わない。Windows native/macOS等の対応は未確認。
 
+配布検査は `integrations.workbench.verify_bundle` で展開/実行せず行う。
+厳密manifest/内容allowlist/必須runtime・課題・直接依存LICENSE/権限/サイズを検査し、
+作成scriptは成功した一時archiveだけを配布先へ移す。CIで2回の作成結果をbytes比較する。
+これは内容の同一性と再現性の検査であり、署名/配布元の真正性/公開承認の代わりにしない。
+
 ## 保証範囲
 
 [最終検証記録](../agents/subscription-workbench-verification.md) の範囲だけを合格とする。

@@ -125,3 +125,43 @@ PR20マージ後の継続作業。実モデル呼出・認証更新・公開・C
 上記「なお未確認・実施しないこと」の厳格egress下の実モデル再測定、人のscreen reader/所要時間比較、
 AutoCAD 2018以降の実機、JIS原文・製造安全性、他OSの確認は今回も未実施。
 これらを自動試験の合格で置き換えない。
+
+## 追補: PR21のマージと配布検査の自動化（2026-12-26）
+
+[PR21](https://github.com/ysktl/nim-to-autolisp/pull/21)は、Nim、作例、CLI/MCP、workbench、
+Windows build/実行、workflow lockの全7 check成功後にマージ済み（`b9d62cc33ee7fcd5e2f0a04ce3c45e506c6b8f39`）。
+タグRelease jobは意図どおりskipであり、Release公開の成功とはしない。
+GitHubのworkbench jobでは既定のPlaywright Chromiumでも10件の試験に合格した。
+
+今回、以前は手動だったbundle検査を `python3 -m integrations.workbench.verify_bundle ARCHIVE` に移した。
+archiveを展開・実行せず、strict manifest/hash/file set、必須runtime/課題/直接依存LICENSE、
+内容allowlist、canonical path、通常file/dir、private mode/uid/gid、サイズ/件数上限を検査する。
+`package-workbench.sh --no-build` でも直接依存LICENSEが欠ければ停止する。
+検査成功した一時archiveだけをdistへ置き、失敗時は既存archiveを保持する。
+CIには2回の作成結果のbytes一致を追加した。公開・署名・配布元の真正性の保証は追加しない。
+
+| 実行コマンド/試験 | 今回の結果 |
+| --- | --- |
+| `./dev agent-test` | **59 tests OK、skipなし**。合成archive検査9件と既存50件、モデル通信なし |
+| `CHROMIUM_PATH=… npm test` / 展開bundleの `WORKBENCH_ROOT=…` | 各**10 tests OK**、通常フローのaxe違反0、外部requestなし |
+| `scripts/package-workbench.sh --no-build`（2回） | bytes一致、自動検査で**155 file**のhash/集合/必須file/パス/型/権限一致 |
+| `python3 -m integrations.workbench.verify_bundle dist/autolisp-workbench-0.1.0-linux-x64.tar.gz` | `ok=true`、exit 0 |
+| `ruff check` / `ruff format --check` / `bash -n` / `git diff --check` | 合格 |
+| `gh actions-lock --verify` / `--verify-local` | 4 workflow合格、依存pinの変更なし |
+
+ローカルbrowserは前追補と同じChromium 1259を明示指定。ログは `.cache/remaining-verification/`。
+新しいCI変更のGitHub結果は、今回の追加PRのChecksで別に確認する。
+Nim/CLI/MCP/schema/goldenには変更なし。PR21のCI/ローカル結果を今回の新規試験と混同しない。
+
+### 現在残る条件
+
+| 条件 | 次の実施に必要なもの | 今回の扱い |
+| --- | --- | --- |
+| 厳格egress下の実モデル再測定 | 明示のモデルID、readonly認証ファイル指定、正規サブスク利用権/残枠の利用者確認、合成データ送信承認 | 未実施。以前の認証障害を無断で再試行しない |
+| 人のscreen reader試用（V-09） | 実利用者・screen reader・同版preview確認の記録 | 自動axe/keyboard合格で代替しない |
+| AutoCAD 2018以降の実機・日本語表示と既往0.5/0.6試験の版記録 | AutoCAD実環境、利用者による起動判断、版と結果の証跡 | 未確認の版を推定しない。無断でCAD起動しない |
+| JIS表値・注記の原文照合 | 正規に閲覧できる規格と版、項目別の照合記録 | 未実施。本文を転載しない |
+| nimble登録・Release公開 | 対象版と公開範囲への別の明示承認、上記1.0条件の確認 | PRの作成/マージ許可をパッケージ公開許可とみなさない |
+
+人の所要時間比較とP4モデル生成UI、Windows native/macOS用workbenchは採用/対応対象外であり、
+今回「未実装の必須課題」として勝手に追加しない。現行Linux/WSL bundleの合格を他OSの保証にしない。

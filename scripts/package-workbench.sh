@@ -39,7 +39,13 @@ for source in files:
     if source.is_symlink(): raise SystemExit('symlink in package input')
     target=stage/source; target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
 (stage/'bin/autolispc').chmod(0o700)
-for source in Path('integrations/openui/node_modules').rglob('*'):
+modules=Path('integrations/openui/node_modules')
+for package in ('@openuidev/react-lang', 'react', 'react-dom', 'zod'):
+    license=modules/package/'LICENSE'
+    no_symlinks(license)
+    if not license.is_file():
+        raise SystemExit('required dependency LICENSE missing; run npm ci --ignore-scripts first')
+for source in modules.rglob('*'):
     if source.is_file() and not source.is_symlink() and source.name.lower().startswith(('license','notice','copying')):
         rel=source.relative_to('integrations/openui/node_modules')
         target=stage/'THIRD_PARTY_LICENSES'/rel
@@ -51,6 +57,9 @@ manifest={str(p.relative_to(stage)):hashlib.sha256(p.read_bytes()).hexdigest() f
 (stage/'manifest.json').write_text(json.dumps({'packageVersion':1,'platform':'linux-x64','files':manifest},indent=2)+'\n')
 PY
 mkdir -p dist
-tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u+rwX,go-rwx' -C "$stage" -cf - "$name" | gzip -n > "dist/$name.tar.gz"
+tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u+rwX,go-rwx' -C "$stage" -cf - "$name" | gzip -n > "$stage/$name.tar.gz"
+python3 -m integrations.workbench.verify_bundle "$stage/$name.tar.gz"
+chmod 600 "$stage/$name.tar.gz"
+mv -- "$stage/$name.tar.gz" "dist/$name.tar.gz"
 (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
 printf 'Created dist/%s.tar.gz and checksum (not published)\n' "$name"

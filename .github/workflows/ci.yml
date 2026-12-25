@@ -123,6 +123,9 @@ jobs:
       - name: Package and test extracted runtime
         run: |
           scripts/package-workbench.sh --no-build
+          first=$(sha256sum dist/autolisp-workbench-0.1.0-linux-x64.tar.gz)
+          scripts/package-workbench.sh --no-build
+          test "$first" = "$(sha256sum dist/autolisp-workbench-0.1.0-linux-x64.tar.gz)"
           mkdir -p /tmp/workbench-bundle
           tar -xzf dist/autolisp-workbench-0.1.0-linux-x64.tar.gz -C /tmp/workbench-bundle
           cd integrations/openui

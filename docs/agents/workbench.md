@@ -72,7 +72,21 @@ Linux/WSLのx86_64のみ。ほかのLinux libc、Windows native、macOSは未確
 bundleには固定CLI・Python source・frontend assets・public checks/要求・schema・licenseをallowlistで格納する。
 auth.json、OAuth token、API key、private run、.git、node_modules本体は含めない。
 同じ入力では同じtar.gzを生成し、ファイルごとのhash manifestと第三者LICENSE/NOTICEを添付する。
-hashは同一性であり配布元の真正性の保証ではない。入手元を確認する。
+作成scriptはarchiveを一時領域で検査してから `dist/` に置く。`--no-build` でも
+直接依存のLICENSEがなければ停止し、既存archiveを置き換えない。CIは2回の作成結果をbytes比較する。
+
+信頼したcheckoutから、取得したarchiveを**展開・実行せず**検査する場合:
+
+```sh
+python3 -m integrations.workbench.verify_bundle dist/autolisp-workbench-0.1.0-linux-x64.tar.gz
+(cd dist && sha256sum -c autolisp-workbench-0.1.0-linux-x64.tar.gz.sha256)
+```
+
+検査はmanifestの全件hash/ファイル集合、必須runtime/全課題/直接依存LICENSE、内容allowlist、
+canonical path、リンク/特殊file禁止、所有者/権限、圧縮128 MiB・展開256 MiB・4096 member上限を確認する。
+成功はexit 0と `ok=true`、失敗はexit 1と `ok=false`（usageエラーは2）。
+検査器はarchiveの中身を実行しないが、検査器自体は信頼した版を使う。
+hashは同一性であり、manifestを含めて差し替えられた配布元の真正性や人の承認の保証ではない。入手元を確認する。
 
 ## 開発・検証
 

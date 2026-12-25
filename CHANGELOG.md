@@ -6,6 +6,17 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Automated workbench bundle verification (2026-12-26)
+
+- Inspect tar.gz contents without extracting or executing them: require the exact
+  manifest file set/hashes, runtime/tasks/direct dependency licenses, canonical
+  paths, regular files, private permissions and bounded archive sizes/counts.
+- Refuse packaging when direct dependency LICENSE files are unavailable, including
+  `--no-build`. Verify a staged archive before replacing an existing distribution.
+- Check two independently generated archives for byte equality in CI; add nine
+  offline regression tests for malformed bundles and missing license inputs.
+- Hash verification is a consistency check, not a signature or release approval.
+
 ### Workbench revision and preview confirmation fixes (2026-12-26)
 
 - Preserve the server's saved parent when input is edited during a save, without
