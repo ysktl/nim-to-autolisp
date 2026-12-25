@@ -82,3 +82,5 @@ runner は合成fixtureに限った `fixture_passed` を返し、人の APPROVED
 本P0の文書PRのCIは既存回帰の結果のみで、新規V-01〜V-10の実行を意味しない。
 
 P2で全20課題、隔離backend、レビュー/予算/集計試験を追加した。適用範囲と未確認点は [P2記録](../agents/p2-verification.md)。UI承認・HTTP/session・SVG安全表示の試験合格を意味しない。
+
+現行のP2/P3/P5で実行したV-IDと残存範囲は[最終検証](../agents/subscription-workbench-verification.md)。P4は採用しないため、未実測のユーザー時間改善を合格済みにしない。

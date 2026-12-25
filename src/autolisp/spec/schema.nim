@@ -10,7 +10,7 @@ proc fieldsSchema(fields: seq[FieldDesc], doc: string, typeTag = ""): JsonNode
 
 proc fieldSchema(f: FieldDesc): JsonNode =
   result = case f.kind
-    of fkPoint: %*{"$ref": "#/$defs/point"}
+    of fkPoint: %*{"$ref": "#/$defs/coordinate"}
     of fkPoints2: %*{"type": "array", "minItems": (if f.lo > 0: f.lo else: 2),
                      "items": {"$ref": "#/$defs/point2"}}
     of fkLoops: %*{"type": "array", "minItems": 1, "items":
@@ -47,7 +47,7 @@ proc fieldsSchema(fields: seq[FieldDesc], doc: string, typeTag = ""): JsonNode =
 
 proc specSchema*(): JsonNode =
   var defs = %*{
-    "point": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "number"},
+    "coordinate": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "number"},
               "description": "[x, y] or [x, y, z] in drawing units; z defaults to 0."},
     "point2": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"},
                "description": "[x, y] in drawing units."},

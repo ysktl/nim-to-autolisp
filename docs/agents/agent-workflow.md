@@ -1,7 +1,7 @@
 # Freehand + Codex 操作手順（P1 / P2）
 
 PR17 の [設計 0007](../design/0007-generative-ui-agent-workflow.md)、[ADR](../design/0008-adr-agent-integration.md)、[MDR](../design/0009-mdr-agent-integration.md)、[検証契約](../design/0010-agent-integration-verification.md) に従う任意の入口です。
-**P1 の3課題入口を維持し、P2で全20課題と明示opt-inの隔離backendを追加しました。実モデル比較・利用者承認サービス・OpenUIは未確認/未実装です。**
+**P1 の3課題入口を維持し、P2で全20課題と明示opt-inの隔離backendを追加しました。実モデル比較と任意ローカルUIを追加しました。現行の採否は[設計0013](../design/0013-local-workbench-and-adoption.md)、操作は[ワークベンチ](workbench.md)を参照。**
 P2の現行手順・課金/隔離の条件は [評価backendガイド](../../evals/backends/README.md)、[P2検証記録](p2-verification.md) を優先してください。以下のP1記録にあるmock入口は引き続き利用できます。 既存の CLI/MCP と Claude Code の評価 runner は変えません。
 
 ## 1. 準備・接続
@@ -114,3 +114,5 @@ python3 -m unittest discover -s integrations/runner/tests -v
 [実行記録・V-ID対応](p1-verification.md) を参照。P1/P2のfixture合格は単独/二役の実モデル採用ゲートを満たしません。Windows ネイティブ runner、モデル接続、MCP のユーザー設定への登録、AutoCAD/JIS 原文、UI は別の検証です。過去 Claude Code 20/20 と同条件のモデル比較はまだできません。
 
 不要になった private run は利用者が内容を確認して削除してください。自動GC・公開用集計は P1 では行いません。顧客情報・ログ・認証値を Git に加えないでください。
+
+現行のモデル接続は[サブスク限定0012](../design/0012-subscription-only-model-policy.md)と[実測・採否0013](../design/0013-local-workbench-and-adoption.md)に従う。P1当時の未実測記述はその時点の記録であり、現状の検証範囲は[最終記録](subscription-workbench-verification.md)を参照。

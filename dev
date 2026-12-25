@@ -4,6 +4,7 @@
 # so nothing has to be installed on the host.
 #
 #   ./dev image            build (or rebuild) the toolchain image
+#   ./dev workbench        run the optional local drawing workbench
 #   ./dev agent-test       run optional offline agent tests (host Python 3.10+)
 #   ./dev test             run the test suite
 #   ./dev build            compile the library and the examples
@@ -46,6 +47,7 @@ cmd="${1:-help}"
 
 case "$cmd" in
   image)   build_image ;;
+  workbench) cd "$REPO"; exec python3 -m integrations.workbench "$@" ;;
   agent-test) exec "$REPO/scripts/test-agent-workflow.sh" "$@" ;;
   test)    in_container nimble --accept test "$@" ;;
   build)   in_container nimble --accept build "$@" ;;
@@ -95,6 +97,6 @@ case "$cmd" in
       cp dist/*.zip dist/*.sha256 /out/' ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
-  help|-h|--help) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)       die "unknown command: $cmd (try ./dev help)" ;;
 esac

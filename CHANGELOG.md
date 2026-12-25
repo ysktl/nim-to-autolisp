@@ -6,6 +6,35 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Optional local workbench and distribution preparation (2026-12-26)
+
+- A loopback-only fixed React shell with an optional OpenUI fixture, strict
+  revision/hash checks, independent requirement review, expiring human approval,
+  allowlisted SVG image delivery and download-only LSP artifacts.
+- A reproducible Linux/WSL bundle with Python runtime sources, fixed compiler,
+  built frontend, file hashes and third-party license notices; no automatic publication.
+- CONNECT-only subscription egress through an isolated network namespace, with
+  bounded relay concurrency and parent-death cleanup. No host-network fallback.
+- Record 60 subscription trials: single Freehand 18/20, single Codex 18/20,
+  dual 12/20 including stopped/missing trials. Prefer single Codex optionally;
+  do not adopt dual-by-default or model-generated UI without demonstrated value.
+
+### JSON Schema coordinate definition fix (2026-12-26)
+
+- Rename the coordinate-array helper to `$defs.coordinate` so the POINT entity
+  cannot overwrite it. Scalar coordinates accept the same XY/XYZ arrays as the
+  CLI; the schema no longer makes line/circle/point coordinates recursively
+  require POINT objects. DrawingSpec fields, diagnostics and LSP output do not change.
+
+### Subscription-only Freehand / Codex policy (2026-12-26)
+
+- Require Plus-or-higher ChatGPT subscription OAuth for live harness backends;
+  reject API-key credentials and mixed API-key/OAuth stores, with no paid-API fallback.
+- Pin Freehand's isolated configuration to ChatGPT auth; replace the external
+  spend-cap acknowledgment with `--ack-subscription-quota`.
+- Deliver public drawing inputs in the headless prompt itself instead of asking
+  tool-disabled models to read files. Hidden checks/reference stay outside.
+
 ### Optional P2 evaluation backends (2026-12-26)
 
 - Extend the deterministic runner to all 20 synthetic tasks; retain the P1 entry point.

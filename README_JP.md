@@ -157,11 +157,11 @@ file.writeLspFile("out/hello_line.lsp")
 
 例は `examples/hello_line.nim` と `examples/floor_plan.nim`、設計の記録は `docs/design/` にあります。
 
-## Freehand + Codex（任意・P1 / P2）
+## Freehand + Codex / ローカルUI（任意）
 
 [操作ガイド](docs/agents/agent-workflow.md) に MCP 設定例、生成/独立レビューの手順、
 モデル不要の合成3課題 runner を用意しています。`./dev agent-test` で検証できます
-（ホスト Python 3.10+ が追加で必要）。[P2評価ガイド](evals/backends/README.md) に全20課題と明示opt-inの隔離backendも用意しています。実モデル比較・OpenUI・CAD 自動操作は未確認/未実装です。
+（ホスト Python 3.10+ が追加で必要）。[P2評価ガイド](evals/backends/README.md) に全20課題と明示opt-inの隔離backendも用意しています。Plus以降のサブスクだけで[実比較](evals/results/20261226-subscription-comparison.json)を実施し、単独方式を基本としています。[ローカルUI](docs/agents/workbench.md)と同版承認・配布bundleも任意で使えます。モデル生成UI・CAD自動操作は採用しません。
 `fixture_passed` は人の承認や製造可能性を意味しません。
 
 ## 開発

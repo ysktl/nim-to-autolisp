@@ -106,43 +106,14 @@
   ],
   "additionalProperties": false,
   "$defs": {
-    "point": {
-      "type": "object",
-      "description": "A POINT.",
-      "properties": {
-        "type": {
-          "const": "point"
-        },
-        "layer": {
-          "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
-        },
-        "color": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 256,
-          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
-        },
-        "linetype": {
-          "$ref": "#/$defs/name",
-          "description": "Linetype name. Omit for ByLayer."
-        },
-        "lineweight": {
-          "type": "integer",
-          "minimum": -3,
-          "maximum": 211,
-          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
-        },
-        "at": {
-          "$ref": "#/$defs/point",
-          "description": "Location."
-        }
+    "coordinate": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
       },
-      "required": [
-        "type",
-        "at"
-      ],
-      "additionalProperties": false
+      "description": "[x, y] or [x, y, z] in drawing units; z defaults to 0."
     },
     "point2": {
       "type": "array",
@@ -243,7 +214,7 @@
           "default": "1:1"
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "The model point at the centre of the sheet.",
           "default": [
             0,
@@ -312,11 +283,11 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "from": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Start point."
         },
         "to": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "End point; must differ from `from`."
         }
       },
@@ -355,7 +326,7 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre."
         },
         "radius": {
@@ -399,7 +370,7 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre."
         },
         "radius": {
@@ -504,7 +475,7 @@
           "description": "The text."
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Insertion point."
         },
         "height": {
@@ -564,7 +535,7 @@
           "description": "The text, with MTEXT formatting codes if needed."
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Insertion point."
         },
         "height": {
@@ -613,6 +584,44 @@
       ],
       "additionalProperties": false
     },
+    "point": {
+      "type": "object",
+      "description": "A POINT.",
+      "properties": {
+        "type": {
+          "const": "point"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "at": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Location."
+        }
+      },
+      "required": [
+        "type",
+        "at"
+      ],
+      "additionalProperties": false
+    },
     "insert": {
       "type": "object",
       "description": "An INSERT of a block: one defined in `blocks`, or one the drawing already has.",
@@ -645,7 +654,7 @@
           "description": "Block name."
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Insertion point."
         },
         "scale": {
@@ -697,15 +706,15 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "from": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "First point measured, on the part."
         },
         "to": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Second point measured, on the part."
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Any point the dimension line passes through, away from the part (about 10 mm on paper)."
         },
         "direction": {
@@ -787,7 +796,7 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre of the circle."
         },
         "radius": {
@@ -871,7 +880,7 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre of the arc."
         },
         "radius": {
@@ -1021,7 +1030,7 @@
           "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "The middle of the frame's left edge."
         },
         "symbol": {
@@ -1122,7 +1131,7 @@
           "const": "hole"
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre of the hole."
         },
         "dia": {
@@ -1240,11 +1249,11 @@
           "const": "thread"
         },
         "from": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Axis point where the thread starts (the shaft end)."
         },
         "to": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Axis point where the full thread ends."
         },
         "size": {
@@ -1279,7 +1288,7 @@
           "const": "keyway"
         },
         "center": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Centre of the shaft or bore."
         },
         "dia": {
@@ -1328,7 +1337,7 @@
           "const": "surface"
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "The symbol's point, on the surface."
         },
         "angle": {
@@ -1366,7 +1375,7 @@
           "const": "datum"
         },
         "at": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Middle of the triangle's base, on the feature or its extension line."
         },
         "angle": {
@@ -1397,7 +1406,7 @@
           "description": "Block name."
         },
         "base": {
-          "$ref": "#/$defs/point",
+          "$ref": "#/$defs/coordinate",
           "description": "Insertion base point, in block coordinates.",
           "default": [
             0,

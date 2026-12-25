@@ -27,3 +27,8 @@ evals/runs/
 # optional Python agent runner
 __pycache__/
 *.pyc
+
+# optional local workbench frontend
+integrations/openui/node_modules/
+integrations/openui/dist/
+integrations/openui/test-results/

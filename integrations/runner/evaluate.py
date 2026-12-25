@@ -117,12 +117,16 @@ def run_suite(tasks, variants, factory, *, root=None):
             try:
                 if cancelled:
                     result = runner.stop(
-                        "stopped", "suite interrupted; not run", ["FR-07"]
+                        "stopped",
+                        "suite stopped by earlier interrupt or harness failure; not run",
+                        ["FR-07"],
                     )
                 else:
                     backend, reviewer = factory(variant, task)
                     result = runner.run(backend, reviewer)
-                    cancelled = bool(result.get("interrupted"))
+                    cancelled = bool(
+                        result.get("interrupted") or result.get("stopSuite")
+                    )
             except (GateError, OSError, ValueError, KeyboardInterrupt) as exc:
                 cancelled = cancelled or isinstance(exc, KeyboardInterrupt)
                 result = runner.stop("unverified", str(exc), ["FR-02", "FR-07"])
@@ -190,12 +194,12 @@ def main():
     parser.add_argument(
         "--allow-network",
         action="store_true",
-        help="permit model access; no network destination filtering",
+        help="permit subscription HTTPS through the isolated fixed-destination relay",
     )
     parser.add_argument(
-        "--ack-external-spend-cap",
+        "--ack-subscription-quota",
         action="store_true",
-        help="acknowledge provider-side billing limits are required",
+        help="confirm Plus-or-higher subscription entitlement and usage allowance",
     )
     parser.add_argument("--freehand-model")
     parser.add_argument("--codex-model")
@@ -213,10 +217,10 @@ def main():
         return 1 if summary["missingTrials"] else 0
     variants = ("freehand", "codex", "dual") if args.compare else (args.backend,)
     if variants != ("mock",) and not (
-        args.allow_live and args.allow_network and args.ack_external_spend_cap
+        args.allow_live and args.allow_network and args.ack_subscription_quota
     ):
         parser.error(
-            "live runs require --allow-live --allow-network --ack-external-spend-cap; models/auth/usage costs need operator approval"
+            "live runs require --allow-live --allow-network --ack-subscription-quota; Plus-or-higher ChatGPT OAuth login only; API-key billing is forbidden"
         )
     models = {"freehand": args.freehand_model, "codex": args.codex_model}
     auth = {"freehand": args.freehand_auth, "codex": args.codex_auth}
