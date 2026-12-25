@@ -29,6 +29,15 @@ type Revision = {
   confirmationToken?: string;
   diff?: string;
 };
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly revision?: Revision,
+  ) {
+    super(message);
+  }
+}
+type Preview = Artifact & { url: string; generation: number };
 const reviewKeys = ["dimensions", "positions", "units", "warnings"] as const;
 const labels = {
   dimensions: "寸法・穴数を要求と照合した",
@@ -93,16 +102,23 @@ function App() {
     [error, setError] = useState("");
   const [checks, setChecks] = useState<Record<string, boolean>>({}),
     [confirmed, setConfirmed] = useState(false);
-  const [preview, setPreview] = useState(""),
-    [previewRevision, setPreviewRevision] = useState("");
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [loadedPreview, setLoadedPreview] = useState("");
+  const [previewError, setPreviewError] = useState("");
   const [useOpenUI, setOpenUI] = useState(false),
     [uiError, setUIError] = useState(false);
   const epoch = useRef(0);
+  // A completed save advances the server head even if its input was edited
+  // while the response was in flight. Never reuse that result as current UI.
+  const parentRevision = useRef<string | null>(null);
   function edit() {
     epoch.current++;
     setDirty(true);
     setChecks({});
     setConfirmed(false);
+    setPreview(null);
+    setLoadedPreview("");
+    setPreviewError("");
     setError("");
   }
   async function api(action: string, data: Record<string, unknown>) {
@@ -116,8 +132,7 @@ function App() {
     });
     const result = await response.json();
     if (!response.ok) {
-      if (result.revision) setRevision(result.revision);
-      throw new Error(result.error || "処理に失敗しました");
+      throw new ApiError(result.error || "処理に失敗しました", result.revision);
     }
     return result as Revision;
   }
@@ -132,7 +147,7 @@ function App() {
           ? await api(action, {
               specJson: spec,
               requirements,
-              parentRevision: revision?.revisionId || null,
+              parentRevision: parentRevision.current,
               unresolved: questions
                 .split("\n")
                 .map((s) => s.trim())
@@ -150,15 +165,18 @@ function App() {
                 ? { confirmationToken: revision?.confirmationToken }
                 : {}),
             });
+      if (action === "create") parentRevision.current = result.revisionId;
       if (generation !== epoch.current) return;
       // Keep the confirmation secret only in memory, not in URLs or storage.
       setRevision((old) => ({
         ...result,
         confirmationToken:
-          result.confirmationToken ||
-          (old?.revisionId === result.revisionId
-            ? old.confirmationToken
-            : undefined),
+          result.humanApproval === "approved_same_revision"
+            ? result.confirmationToken ||
+              (old?.revisionId === result.revisionId
+                ? old.confirmationToken
+                : undefined)
+            : undefined,
       }));
       if (action === "create") {
         setDirty(false);
@@ -166,14 +184,23 @@ function App() {
         setConfirmed(false);
       }
     } catch (exc) {
-      if (generation === epoch.current) setError(String(exc));
+      if (action === "create" && exc instanceof ApiError && exc.revision)
+        parentRevision.current = exc.revision.revisionId;
+      if (generation === epoch.current) {
+        if (exc instanceof ApiError && exc.revision) setRevision(exc.revision);
+        setError(String(exc));
+      }
     } finally {
       setBusy(false);
     }
   }
   useEffect(() => {
+    setPreview(null);
+    setLoadedPreview("");
+    setPreviewError("");
     const artifact = revision?.preview;
-    if (!artifact) return;
+    if (dirty || !artifact) return;
+    const generation = epoch.current;
     const controller = new AbortController();
     let url = "";
     fetch("/api/artifacts/" + artifact.artifactId, {
@@ -185,35 +212,46 @@ function App() {
         return r.blob();
       })
       .then((blob) => {
+        if (controller.signal.aborted || generation !== epoch.current) return;
         url = URL.createObjectURL(blob);
-        setPreview(url);
-        setPreviewRevision(artifact.revisionId);
+        setPreview({ ...artifact, url, generation });
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError(String(e));
+        if (!controller.signal.aborted && generation === epoch.current)
+          setPreviewError(String(e));
       });
     return () => {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [revision?.preview?.artifactId, token]);
+  }, [revision?.preview?.artifactId, dirty, token]);
   async function download() {
     if (dirty || !revision?.build) return;
+    const generation = epoch.current;
     try {
       const r = await fetch("/api/artifacts/" + revision.build.artifactId, {
         headers: { Authorization: "Bearer " + token },
       });
       if (!r.ok) throw new Error("ダウンロードできません");
-      const url = URL.createObjectURL(await r.blob());
+      const blob = await r.blob();
+      if (generation !== epoch.current) return;
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "drawing.lsp";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      setError(String(e));
+      if (generation === epoch.current) setError(String(e));
     }
   }
+  const visiblePreview =
+    !dirty &&
+    preview?.revisionId === revision?.revisionId &&
+    preview?.artifactId === revision?.preview?.artifactId
+      ? preview
+      : null;
+  const previewReady = !!visiblePreview && loadedPreview === visiblePreview.url;
   const disabled = busy || dirty || !revision;
   const reviewed = !!revision?.independentReview;
   return (
@@ -345,18 +383,34 @@ function App() {
         </section>
         <section aria-label="プレビューと確認">
           <h2>2. 同版プレビューと独立確認</h2>
-          {(dirty || previewRevision !== revision?.revisionId) && (
-            <p role="alert">古い画像・未保存の変更は承認できません。</p>
+          {!previewReady && (
+            <p role="alert">
+              古い画像・未保存の変更・読込未完了の画像は承認できません。
+            </p>
           )}
-          {preview ? (
+          {visiblePreview ? (
             <img
+              key={visiblePreview.url}
               className="preview"
-              src={preview}
+              src={visiblePreview.url}
+              onLoad={() => {
+                if (visiblePreview.generation === epoch.current)
+                  setLoadedPreview(visiblePreview.url);
+              }}
+              onError={() => {
+                if (visiblePreview.generation !== epoch.current) return;
+                setLoadedPreview("");
+                setConfirmed(false);
+                setPreviewError(
+                  "プレビュー画像を表示できません。承認せず、新しい版でやり直すか、起動用URLから開き直してください。",
+                );
+              }}
               alt="検証したrevisionの図面プレビュー"
             />
           ) : (
             <p>プレビューは未生成です。</p>
           )}
+          {previewError && <p role="alert">{previewError}</p>}
           <p>
             画像を確認できない場合は承認しないでください。SVGは画像として表示し、生HTMLには挿入しません。
           </p>
@@ -417,23 +471,14 @@ function App() {
           <label className="inline">
             <input
               type="checkbox"
-              disabled={
-                disabled ||
-                !reviewed ||
-                previewRevision !== revision?.revisionId
-              }
+              disabled={disabled || !reviewed || !previewReady}
               checked={confirmed}
               onChange={(e) => setConfirmed(e.target.checked)}
             />
             この版のプレビューを目視確認した
           </label>
           <button
-            disabled={
-              disabled ||
-              !reviewed ||
-              !confirmed ||
-              previewRevision !== revision?.revisionId
-            }
+            disabled={disabled || !reviewed || !confirmed || !previewReady}
             onClick={() => perform("approve")}
           >
             この版を明示承認

@@ -231,3 +231,205 @@ test("V-06: script-looking notes remain SVG text, no script or external request"
     page.getByRole("button", { name: "承認版のLSPを生成" }),
   ).toBeDisabled();
 });
+
+async function delayAction(t, page, action) {
+  let release, ready;
+  const received = new Promise((r) => (ready = r));
+  const blocked = new Promise((r) => (release = r));
+  t.after(() => release());
+  await page.route("**/api/action", async (route) => {
+    if (route.request().postDataJSON().action !== action)
+      return route.continue();
+    const response = await route.fetch();
+    ready();
+    await blocked;
+    await route.fulfill({ response });
+  });
+  return { received, release: () => release() };
+}
+
+test("V-04: editing during save preserves the new server parent for the next revision", async (t) => {
+  const { page } = await environment(t);
+  const delayed = await delayAction(t, page, "create");
+  await page.getByRole("button", { name: "新しい版として保存" }).click();
+  await delayed.received;
+  const field = page.getByRole("textbox", { name: "図面仕様JSON" });
+  await field.fill((await field.inputValue()) + "\n");
+  delayed.release();
+  await expect(
+    page.getByRole("button", { name: "新しい版として保存" }),
+  ).toBeEnabled();
+  await expect(page.getByRole("status")).toContainText("未保存");
+  await savePreview(page);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "stale parent" }),
+  ).toHaveCount(0);
+});
+
+test("V-04: a delayed validation failure cannot replace edited input diagnostics", async (t) => {
+  const { page } = await environment(t);
+  const field = page.getByRole("textbox", { name: "図面仕様JSON" });
+  const spec = JSON.parse(await field.inputValue());
+  const circle = spec.entities.find((e) => e.type === "circle");
+  const radius = circle.radius;
+  circle.radius = 0;
+  await field.fill(JSON.stringify(spec));
+  await page.getByRole("button", { name: "新しい版として保存" }).click();
+  await expect(page.getByRole("status")).toContainText("CANDIDATE");
+  const delayed = await delayAction(t, page, "preview");
+  await page
+    .getByRole("button", { name: "プレビュー生成", exact: true })
+    .click();
+  await delayed.received;
+  circle.radius = radius;
+  await field.fill(JSON.stringify(spec));
+  delayed.release();
+  await expect(
+    page.getByRole("button", { name: "新しい版として保存" }),
+  ).toBeEnabled();
+  await expect(page.getByRole("status")).toContainText("未保存");
+  await expect(page.locator("tbody tr")).toHaveCount(0);
+  await savePreview(page);
+});
+
+test("V-04: editing removes an already loaded preview and its confirmation", async (t) => {
+  const { page } = await environment(t);
+  await savePreview(page);
+  await checkRequirements(page);
+  await page
+    .getByRole("checkbox", { name: "この版のプレビューを目視確認した" })
+    .check();
+  const field = page.getByRole("textbox", { name: "確定要求" });
+  await field.fill((await field.inputValue()) + "\n");
+  await expect(page.getByRole("img")).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: "この版のプレビューを目視確認した" }),
+  ).not.toBeChecked();
+  await expect(
+    page.getByRole("button", { name: "この版を明示承認" }),
+  ).toBeDisabled();
+});
+
+test("V-06: preview loading must finish before visual confirmation", async (t) => {
+  const { page } = await environment(t);
+  let ready, release;
+  const received = new Promise((r) => (ready = r));
+  const blocked = new Promise((r) => (release = r));
+  t.after(() => release());
+  await page.route("**/api/artifacts/*", async (route) => {
+    const response = await route.fetch();
+    ready();
+    await blocked;
+    await route.fulfill({ response });
+  });
+  await page.getByRole("button", { name: "新しい版として保存" }).click();
+  await expect(page.getByRole("status")).toContainText("CANDIDATE");
+  await page
+    .getByRole("button", { name: "プレビュー生成", exact: true })
+    .click();
+  await received;
+  await checkRequirements(page);
+  const confirmation = page.getByRole("checkbox", {
+    name: "この版のプレビューを目視確認した",
+  });
+  await expect(confirmation).toBeDisabled();
+  release();
+  await expect(confirmation).toBeEnabled();
+});
+
+test("V-06: an undecodable preview remains unconfirmed even after requirement review", async (t) => {
+  const { page } = await environment(t);
+  await page.route("**/api/artifacts/*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: "not an SVG image",
+    }),
+  );
+  await page.getByRole("button", { name: "新しい版として保存" }).click();
+  await expect(page.getByRole("status")).toContainText("CANDIDATE");
+  await page
+    .getByRole("button", { name: "プレビュー生成", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("PREVIEWED");
+  await checkRequirements(page);
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "プレビュー画像を表示できません" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: "この版のプレビューを目視確認した" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "この版を明示承認" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "承認版のLSPを生成" }),
+  ).toBeDisabled();
+});
+
+async function approvePreview(page) {
+  await checkRequirements(page);
+  await page
+    .getByRole("checkbox", { name: "この版のプレビューを目視確認した" })
+    .check();
+  await page.getByRole("button", { name: "この版を明示承認" }).click();
+  await expect(
+    page.getByRole("button", { name: "承認版のLSPを生成" }),
+  ).toBeEnabled();
+}
+
+test("V-04: a delayed LSP download is discarded when its input is edited", async (t) => {
+  const { page } = await environment(t);
+  await savePreview(page);
+  await approvePreview(page);
+  await page.getByRole("button", { name: "承認版のLSPを生成" }).click();
+  await expect(page.getByRole("status")).toContainText("BUILT");
+  let ready, release;
+  const received = new Promise((r) => (ready = r));
+  const blocked = new Promise((r) => (release = r));
+  t.after(() => release());
+  await page.route("**/api/artifacts/*", async (route) => {
+    const response = await route.fetch();
+    ready();
+    await blocked;
+    await route.fulfill({ response });
+  });
+  await page.getByRole("button", { name: "LSPをダウンロード" }).click();
+  await received;
+  const field = page.getByRole("textbox", { name: "図面仕様JSON" });
+  await field.fill((await field.inputValue()) + "\n");
+  const noDownload = assert.rejects(
+    page.waitForEvent("download", { timeout: 1000 }),
+    /Timeout.*download/,
+  );
+  release();
+  await noDownload;
+  await expect(
+    page.getByRole("button", { name: "LSPをダウンロード" }),
+  ).toBeDisabled();
+});
+
+test("V-04: a reported expired approval drops the browser's in-memory build token", async (t) => {
+  const { page } = await environment(t);
+  await savePreview(page);
+  await approvePreview(page);
+  // Server-side expiry/rejection is tested in test_workbench.py; inject its
+  // public response here to verify UI handling without a five-minute wait.
+  await page.route("**/api/action", async (route) => {
+    if (route.request().postDataJSON().action !== "validate")
+      return route.continue();
+    const response = await route.fetch();
+    const revision = await response.json();
+    await route.fulfill({
+      response,
+      json: { ...revision, humanApproval: "expired", state: "REVIEWED" },
+    });
+  });
+  await page.getByRole("button", { name: "検証", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("REVIEWED");
+  await expect(
+    page.getByRole("button", { name: "承認版のLSPを生成" }),
+  ).toBeDisabled();
+});

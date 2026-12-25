@@ -6,6 +6,18 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Workbench revision and preview confirmation fixes (2026-12-26)
+
+- Preserve the server's saved parent when input is edited during a save, without
+  applying the outdated response to the edited form. Ignore outdated error
+  diagnostics as well as successful responses.
+- Remove old previews on edit and require a successfully loaded same-revision
+  image before visual confirmation or approval. Show image failures persistently,
+  even after independent requirement review.
+- Discard downloads that finish after an edit and drop the in-memory build token
+  when the server reports that human approval is no longer active.
+- Add seven browser regressions; DrawingSpec, CLI/MCP and LSP/golden output are unchanged.
+
 ### Optional local workbench and distribution preparation (2026-12-26)
 
 - A loopback-only fixed React shell with an optional OpenUI fixture, strict
