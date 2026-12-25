@@ -1,6 +1,6 @@
 # 0007: OpenUI Generative UI と Freehand + Codex 連携
 
-- 状態: **設計方針採択・P1オフライン部分実装（live/P2以降は未実装・未検証）**
+- 状態: **設計方針採択・P2オフライン部分実装（live性能/採用・UI以降は未検証）**
 - 決定記録: [ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)、[契約・検証仕様 0010](0010-agent-integration-verification.md)
 - 調査日: 2026-12-25
 - 対象: 2D 機械部品図、DrawingSpec v1、autolispc CLI/MCP
@@ -14,6 +14,13 @@
 [実行証跡・未確認事項](../agents/p1-verification.md) を参照。これは合成fixtureの検証であり、
 Freehand/Codexのlive接続・モデル比較・人の承認・P2以降の実装を意味しない。P2への判断はHold。
 以下の構成/API案・段階ゲートは引き続き設計であり、実装済み範囲は追記の記録で区別する。
+
+## P2 実装追記（2026-12-26）
+
+利用者のPR18マージ・継続実装指示により、全20課題・明示opt-inの隔離backend・
+単独/二役の比較と中断集計を実装した。[設計0011](0011-agent-evaluation-p2.md)、
+[P2検証記録](../agents/p2-verification.md) を参照。実モデル比較・利用費/隔離の実運用確認は未実施で、
+ゲート達成や二役/OpenUIの採用を意味しない。P3以降はゲート確認待ち。
 
 ## 結論
 

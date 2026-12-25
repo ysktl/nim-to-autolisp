@@ -33,7 +33,7 @@ Claude Code をヘッドレスで動かし、MCP サーバー経由で仕様を�
 過去の sonnet の成績と比較できません。ログ/manifest は `runs/p1/`（gitignored）に保存します。
 操作と制限は [agent-workflow](../docs/agents/agent-workflow.md)、
 結果と未確認事項は [P1検証記録](../docs/agents/p1-verification.md) を参照。
-全20課題、モデル別backend、単独/二役の比較はP2で別に判断します。
+P2で全20課題・明示opt-inの隔離backend・比較/中断集計入口を追加しました。[評価backendガイド](backends/README.md)を参照。実モデル比較・採用判断は未実施です。
 
 ## 今の課題（0.7、20 枚）
 

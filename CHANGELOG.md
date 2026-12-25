@@ -6,6 +6,16 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Optional P2 evaluation backends (2026-12-26)
+
+- Extend the deterministic runner to all 20 synthetic tasks; retain the P1 entry point.
+- Add opt-in, bubblewrap-isolated Freehand/Codex/dual backends, hash-bound reviews,
+  invocation/wall-time limits and versioned terminal-event/usage checks.
+- Add private suite protocols, comparison summaries and read-only interrupted-run
+  summaries. Keep failures/missing trials in the denominator and fixture/live passes separate.
+- Live model performance, provider costs, network egress policy and UI adoption
+  remain unverified; no change to the Nim CLI/MCP/schema or Claude eval runner.
+
 ### Optional Freehand / Codex P1 workflow (2026-12-26)
 
 - `AGENTS.md`, the agent workflow guide and separate generation/review prompts.

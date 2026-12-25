@@ -1,7 +1,8 @@
-# Freehand + Codex 操作手順（P1）
+# Freehand + Codex 操作手順（P1 / P2）
 
 PR17 の [設計 0007](../design/0007-generative-ui-agent-workflow.md)、[ADR](../design/0008-adr-agent-integration.md)、[MDR](../design/0009-mdr-agent-integration.md)、[検証契約](../design/0010-agent-integration-verification.md) に従う任意の入口です。
-**P1 は Linux/WSL の合成3課題とオフライン検証まで。モデルを呼び出す backend、実利用者の承認サービス、OpenUI は実装していません。** 既存の CLI/MCP と Claude Code の評価 runner は変えません。
+**P1 の3課題入口を維持し、P2で全20課題と明示opt-inの隔離backendを追加しました。実モデル比較・利用者承認サービス・OpenUIは未確認/未実装です。**
+P2の現行手順・課金/隔離の条件は [評価backendガイド](../../evals/backends/README.md)、[P2検証記録](p2-verification.md) を優先してください。以下のP1記録にあるmock入口は引き続き利用できます。 既存の CLI/MCP と Claude Code の評価 runner は変えません。
 
 ## 1. 準備・接続
 
@@ -71,10 +72,10 @@ python3 -m integrations.runner --task 01-base-plate \
 ## 3. 生成役・独立レビュー役への引き渡し
 
 1. 隔離 OS ユーザー/コンテナ/VM に、`prompt.md`、公開 schema、drawing-spec/error-codes ガイドだけを置く。Freehand の作業領域は判定領域と分離する。home 全体・SSH/GitHub token・顧客図面・判定用 checks/reference・リポジトリの `.git` は渡さない。ネットワークは承認済みモデル接続だけに限定する。
-2. [生成テンプレート](prompts/generate.md) に確定要求と出力場所を追記。Freehand は JSON と未確定事項を作る。判定 runner へは利用者が candidate bytes を渡す。runner はモデルを起動しない。
+2. [生成テンプレート](prompts/generate.md) に確定要求と出力場所を追記。Freehand は JSON と未確定事項を作る。判定 runner へは利用者が candidate bytes を渡す。このP1入口はモデルを起動しない（P2のopt-in入口は別）。
 3. 別の読み取り専用領域に、要求、candidate、前版との差分、実際の診断をコピーし、[レビュー用テンプレート](prompts/review.md) で新しい Codex セッションに渡す。checks/reference は渡さない。隠し checks の出力をモデルへ渡すなら非盲検の修正試行として記録する。
-4. Codex の所見はテキストで保存し、人が確認。モデルの「合格」は runner の grade の代わりにも、人の承認にもならない。P1 runner の `MockReview` は接続試験用のみで、実 Codex レビューを取り込まない。
-5. 修正は新 candidate。初回＋3修正、同じ失敗の反復、時間・利用費上限、認証不足、要求不明で停止。予算・モデル正式ID・版・開始/終了時刻・token・例外処理も記録。ライブモデルの公平な単独/二役比較は P2 で実施する。
+4. Codex の所見はテキストで保存し、人が確認。モデルの「合格」は runner の grade の代わりにも、人の承認にもならない。P1 の `MockReview` は接続試験用のみ。P2のdual backendでは同版hash付きの実Codexレビューを別セッションで扱う。
+5. 修正は新 candidate。初回＋3修正、同じ失敗の反復、時間・利用費上限、認証不足、要求不明で停止。予算・モデル正式ID・版・開始/終了時刻・token・例外処理も記録。ライブモデルの公平な単独/二役比較はP2のopt-in入口で実測する（現時点は未実測）。
 
 公式 headless 入口の例（**利用者が権限・認証・費用を確認した隔離環境でのみ**）:
 
@@ -89,7 +90,7 @@ Freehand には sandbox がありません。Codex の read-only も、外部 MC
 
 実装: `integrations/runner/`。**ローカル・単一プロセスの fixture runner であり、悪意ある同一 OS ユーザーや任意実行ファイルを隔離する sandbox ではありません。** 信頼した本リポジトリとビルド済み `bin/autolispc` だけを使います。CLI を agent が差し替えられる環境は対象外です。
 
-- run は `evals/runs/p1/<random-id>/`（gitignored、0700）。各 revision に spec bytes・親ID・hash、要求/checks、validation/preview/grade/build/MCP の stdout/stderr・exit・時刻・hash を保存。manifestVersion=1。外部へ自動配布せずログは非公開。
+- run は `evals/runs/p2/<random-id>/`（P1の過去runは `evals/runs/p1/`）（gitignored、0700）。各 revision に spec bytes・親ID・hash、要求/checks、validation/preview/grade/build/MCP の stdout/stderr・exit・時刻・hash を保存。manifestVersion=1。外部へ自動配布せずログは非公開。
 - UTF-8、1 MiB、深さ64、重複キー・非有限数・不正 Unicode をチェック。DrawingSpec の schema/意味検証は既存 CLI に委譲し、Python に図面仕様の実装を複製しない。
 - 固定 argv の `version`, `validate -`, `preview -`, `grade checks.json candidate.json`, `build -`, `mcp` だけ。shell、任意引数、MCP `output_path` は使わない。入力ファイル名を引数へ展開しない。
 - 子プロセスの環境は PATH=/usr/bin:/bin、run 内 HOME/TMPDIR、LANG/LC_ALL=C.UTF-8 のみ。モデル鍵・proxy・PYTHONPATH 等は引き継がない。
@@ -110,6 +111,6 @@ SVG はファイルとして保存するだけで、安全化や表示はしま�
 python3 -m unittest discover -s integrations/runner/tests -v
 ```
 
-[実行記録・V-ID対応](p1-verification.md) を参照。P1 の fixture 合格は P2 の全20課題・単独/二役の採用ゲートを満たしません。Windows ネイティブ runner、モデル接続、MCP のユーザー設定への登録、AutoCAD/JIS 原文、UI は別の検証です。過去 Claude Code 20/20 と同条件のモデル比較はまだできません。
+[実行記録・V-ID対応](p1-verification.md) を参照。P1/P2のfixture合格は単独/二役の実モデル採用ゲートを満たしません。Windows ネイティブ runner、モデル接続、MCP のユーザー設定への登録、AutoCAD/JIS 原文、UI は別の検証です。過去 Claude Code 20/20 と同条件のモデル比較はまだできません。
 
 不要になった private run は利用者が内容を確認して削除してください。自動GC・公開用集計は P1 では行いません。顧客情報・ログ・認証値を Git に加えないでください。

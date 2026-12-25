@@ -17,7 +17,7 @@
 - Freehand は生成役、別セッションの Codex は独立レビュー役。モデルの自己申告を検証証跡にしない。
 - 評価時、`checks.json` と `reference.json` は判定側だけが保持する。リポジトリ全体をモデルに見せた評価は非盲検と明記する。
 - MCP 設定、認証、外部モデル呼出、公開、マージ、CAD 起動を無断で行わない。Freehand 自体を sandbox とみなさない。
-- PR17 の実装は段階別。現在の runner は P1 の合成3課題専用。全20課題・live backend・UI は別段階。
+- PR17 の実装は段階別。現在は P2 の全20課題・明示opt-inの隔離backendまで実装。実モデル比較/採用は未確認。UIはMDRのゲート判定後。
 
 ## 検証
 
@@ -33,3 +33,5 @@ runner は `python3 -m integrations.runner --task 01-base-plate --mock`。
 `fixture_passed` はモデル評価・人の承認・JIS 適合・製造可能・AutoCAD 実機合格を意味しない。
 
 変更には関連テストを加え、実行したコマンドと未確認事項を報告する。
+
+P2の評価手順・live許可/課金/隔離の条件は `evals/backends/README.md`。既定はmockであり、実モデルの呼出は明示承認・モデルID・provider側上限の確認後のみ。
