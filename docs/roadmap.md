@@ -182,3 +182,5 @@ AI の入口を先に作り、早い段階から AI に描かせながら JIS �
 - 2026-12-26: PR18をCI成功後にマージ。続くP2のコード/オフライン試験として、全20課題、明示opt-in隔離backend、単独/二役の比較・中断集計を追加（[記録](agents/p2-verification.md)）。実モデル/利用費の比較とP3以降の採用ゲートは未達・Hold。
 
 - 2026-12-26: PR19マージ後、サブスク限定方針、60試行の実比較、固定shell/任意OpenUI fixture、同版承認、Linux/WSL用ローカルbundleを実装。単独方式を基本とし、二役標準化・P4モデル生成UIは見送り。詳細は[採否0013](design/0013-local-workbench-and-adoption.md)と[最終記録](agents/subscription-workbench-verification.md)。自動公開・CAD自動起動や1.0条件変更はしない。
+
+- 2026-12-26: PR21の版競合/画像確認修正を全CI成功後にマージ。続いて、配布bundleの内容/hash/必須LICENSE/権限/サイズの自動検査とCI再現性チェックを追加。自動化可能な回帰と、人の試用・AutoCAD実機・JIS原文・live再測定・公開許可が必要な条件を[検証記録の残条件](agents/subscription-workbench-verification.md#現在残る条件)に分けて記録。未確認条件を完了扱いにはしない。
