@@ -125,6 +125,11 @@ test("V-01/03/06/09: fixed shell, OpenUI fixture, keyboard/axe and approved exac
   await expect(
     page.getByRole("region", { name: "OpenUI 確認項目" }),
   ).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByText("OpenUIの表示に失敗しました")).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "OpenUI 確認項目" }),
+  ).toBeVisible();
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();

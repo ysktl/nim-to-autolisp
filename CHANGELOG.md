@@ -6,6 +6,15 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Workbench OpenUI fixture error handling fix (2026-12-26)
+
+- `@openuidev/react-lang` calls `onError([])` when no errors remain; the workbench
+  treated that as a failure and replaced the OpenUI fixture with the fallback
+  alert right after it rendered, which made the browser test fail on slower CI
+  runners. Only a non-empty error list now switches to the fixed form.
+- The browser test now checks that the fixture stays shown and no failure alert
+  appears after it renders.
+
 ### Automated workbench bundle verification (2026-12-26)
 
 - Inspect tar.gz contents without extracting or executing them: require the exact
