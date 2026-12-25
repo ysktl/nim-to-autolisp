@@ -23,3 +23,7 @@ tests/*
 
 # eval transcripts (results/ is committed)
 evals/runs/
+
+# optional Python agent runner
+__pycache__/
+*.pyc

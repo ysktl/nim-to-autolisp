@@ -25,6 +25,16 @@ Claude Code をヘッドレスで動かし、MCP サーバー経由で仕様を�
 結果は `results/<時刻>-<モデル>.jsonl` に追記されるので、コミットして推移を追います。
 会話の記録は `runs/`（git 管理外）に残ります。
 
+## Freehand / Codex P1（モデルなし）
+
+既存の Claude runner は維持します。任意の `./dev agent-test` と
+`python3 -m integrations.runner --task 01-base-plate --mock` は、代表3課題の
+**合成fixture** を既存CLI/MCPで検証する別入口です。実モデルの生成能力を測るものではなく、
+過去の sonnet の成績と比較できません。ログ/manifest は `runs/p1/`（gitignored）に保存します。
+操作と制限は [agent-workflow](../docs/agents/agent-workflow.md)、
+結果と未確認事項は [P1検証記録](../docs/agents/p1-verification.md) を参照。
+全20課題、モデル別backend、単独/二役の比較はP2で別に判断します。
+
 ## 今の課題（0.7、20 枚）
 
 01〜05 は図形だけで描ける易しい課題（0.4）、06〜20 は JIS の図面（図枠・寸法・断面・部品・記号）です。

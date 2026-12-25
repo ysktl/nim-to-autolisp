@@ -157,6 +157,13 @@ file.writeLspFile("out/hello_line.lsp")
 
 例は `examples/hello_line.nim` と `examples/floor_plan.nim`、設計の記録は `docs/design/` にあります。
 
+## Freehand + Codex（任意・P1）
+
+[操作ガイド](docs/agents/agent-workflow.md) に MCP 設定例、生成/独立レビューの手順、
+モデル不要の合成3課題 runner を用意しています。`./dev agent-test` で検証できます
+（ホスト Python 3.10+ が追加で必要）。実モデル比較・OpenUI・CAD 自動操作は未実装です。
+`fixture_passed` は人の承認や製造可能性を意味しません。
+
 ## 開発
 
 ```sh

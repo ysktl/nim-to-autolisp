@@ -31,7 +31,7 @@
 | Gate | 次段階を許す根拠 | Hold/Stop 条件 | 現在 |
 |---|---|---|---|
 | P0→P1 | ADR、MDR、要求・検証仕様をレビューして文書化 | 保証範囲に矛盾 | 文書承認段階 |
-| P1→P2 | 合成fixture3件、mock/CLI/MCP試験、異常入力とfail-closed、版・証跡照合 | 未知プロトコル、未隔離、結果が欠落 | 未実施 |
+| P1→P2 | 合成fixture3件、mock/CLI/MCP試験、異常入力とfail-closed、版・証跡照合 | 未知プロトコル、未隔離、結果が欠落 | オフライン部分合格、live接続・隔離確認はHold（[記録](../agents/p1-verification.md)） |
 | P2→P3 | 全20課題、18/20以上が3修正以内に独立採点合格、重大なfalse green 0、集計と維持負担の確認。単独/併用の判断 | 単独と同等なら二役を縮小、基準未達/接続不能ならHold | 未実施 |
 | P3→P4 | modelなしのOpenUI fixtureと固定UIで版、アクション、XSS/パス境界・回帰テスト合格 | 固定UIで十分ならP4は実施せず停止 | 未実施 |
 | P4→P5 | 誤版/未確定生成0、同等の正しさを前提に中央値20%以上の時間削減、または確認漏れの実質低減。明示の利用費・運用負担許容 | 費用未確認・改善なし・安全/権限不足ならHold/Stop | 未実施 |
@@ -44,3 +44,10 @@
 各試行で run_id / task_id / variant / revision / model_id / harness_version / toolchain_hash / request_hash / checks_hash / elapsed_ms / token_usage / estimated_cost（実請求と区別）/ validation_corrections / grade_valid / grade_passed / outcome / reason / artifact_hash / evidence を保存する。生成ログは非公開・gitignored、公開するのは機密を除いた集計と合成fixtureだけ。
 
 現時点は設計・公式資料確認であり、モデル実測、採用判定、OpenUIランタイム、AutoCAD実機は未確認。結果が得られた時点でこの記録に追記・改訂し、選択した理由と撤退条件を残す。
+
+### P1 オフライン試験（2026-12-26）
+
+[検証記録](../agents/p1-verification.md): 合成3fixture、21件のmock/実CLI/MCP試験、
+既存Nim/golden回帰に合格。モデルID・利用量・料金・live性能は未計測。
+単独/二役の採否は未決定であり、過去のClaude評価と比較しない。P1→P2はlive接続・
+OS隔離・実行条件の確認待ちでHold。1.0条件および本MDRの採用基準は変更しない。
