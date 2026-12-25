@@ -194,6 +194,14 @@ str("_E"))`, or with the unchecked `raw(...)`.
 Examples are `examples/hello_line.nim` and `examples/floor_plan.nim`; design
 records are in `docs/design/`.
 
+## Freehand + Codex (optional P1)
+
+The [workflow guide](docs/agents/agent-workflow.md) covers MCP setup, separate
+creation/review roles, and an offline runner for three synthetic tasks.
+Run `./dev agent-test` with host Python 3.10+ to check mocks and the real CLI/MCP.
+Live model backends, model comparisons, OpenUI and CAD automation are not implemented.
+`fixture_passed` is not human approval or a manufacturing guarantee.
+
 ## Development
 
 ```sh

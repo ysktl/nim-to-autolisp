@@ -1,11 +1,19 @@
 # 0007: OpenUI Generative UI と Freehand + Codex 連携
 
-- 状態: **設計方針採択・PoC計画（未実装）**
+- 状態: **設計方針採択・P1オフライン部分実装（live/P2以降は未実装・未検証）**
 - 決定記録: [ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)、[契約・検証仕様 0010](0010-agent-integration-verification.md)
 - 調査日: 2026-12-25
 - 対象: 2D 機械部品図、DrawingSpec v1、autolispc CLI/MCP
 - 調査対象 main: [06277d95](https://github.com/ysktl/nim-to-autolisp/commit/06277d95bbaf8b606da7e19dffde7d708f1b031a)
 - OpenUI は [thesysdev/openui](https://github.com/thesysdev/openui) の OpenUI Lang、Freehand は [Microsoft FreeHand](https://github.com/microsoft/FreeHand) を指す。
+
+## P1 実装追記（2026-12-26）
+
+[操作手順](../agents/agent-workflow.md)、`AGENTS.md`、任意の `integrations/runner/`、
+`./dev agent-test` と代表3課題のmock/CLI/MCP試験を追加した。
+[実行証跡・未確認事項](../agents/p1-verification.md) を参照。これは合成fixtureの検証であり、
+Freehand/Codexのlive接続・モデル比較・人の承認・P2以降の実装を意味しない。P2への判断はHold。
+以下の構成/API案・段階ゲートは引き続き設計であり、実装済み範囲は追記の記録で区別する。
 
 ## 結論
 

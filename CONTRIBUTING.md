@@ -28,6 +28,12 @@ Issue も Pull Request も日本語か英語で歓迎します。
 4. 仕様の項目を足したら、JSON Schema（`autolispc schema` の出力、`schema/drawing-spec.schema.json`）、説明書 `docs/agents/drawing-spec.md`、`CHANGELOG.md` も合わせます。
 5. AutoCAD でしか確かめられない変更は、確認の手順を `docs/design/` の該当文書に書き、Pull Request に「実機確認待ち」と書いてください。
 
+## Freehand / Codex を使う場合
+
+最初に [AGENTS.md](AGENTS.md) と [操作手順](docs/agents/agent-workflow.md) を読んでください。
+任意 runner を変更したら `./dev agent-test`（ホスト Python 3.10+、モデル不要）も実行します。
+既存の Nim テスト・作例とは独立しており、本体だけの開発に Python は不要です。
+
 ## 方針
 
 - **同じ仕様からは同じ `.lsp`。** 出力に時刻・乱数・環境の値を混ぜないでください。

@@ -6,6 +6,15 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Optional Freehand / Codex P1 workflow (2026-12-26)
+
+- `AGENTS.md`, the agent workflow guide and separate generation/review prompts.
+- An optional, standard-library Python runner for three synthetic tasks only:
+  immutable snapshots, fail-closed CLI/grade/MCP gates, bounded execution and
+  private manifests. `./dev agent-test` runs offline mocks and real CLI/MCP smoke.
+- No live model backend, user approval service, OpenUI or CAD automation;
+  DrawingSpec, the Nim CLI/MCP, generated output and the Claude eval runner stay unchanged.
+
 ### Nim 2.4 sum types (2026-12-24)
 
 - The library needs Nim 2.4.0 or later (`autolisp.nimble`), the version CI

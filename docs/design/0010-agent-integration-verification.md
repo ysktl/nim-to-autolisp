@@ -1,7 +1,14 @@
 # 0010: エージェント連携・生成UIの契約と検証仕様
 
-- 状態: 後続PoCの受入仕様・未実装
+- 状態: 受入仕様・P1オフライン部分実装（live/UI等は未実装・未検証）
 - 参照: [導入計画 0007](0007-generative-ui-agent-workflow.md)、[ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)
+
+## P1 実行追記（2026-12-26）
+
+[検証記録](../agents/p1-verification.md) に実行コマンド、対象版、21テストとV-IDの対応、
+合成3課題の結果、未確認点を記録した。契約全体の実装完了ではない。
+runner は合成fixtureに限った `fixture_passed` を返し、人の APPROVED は実装しない。
+下記のUI/承認token/並行操作は後続段階の受入仕様として維持する。
 
 ## 1. 状態遷移と成果物
 
@@ -62,12 +69,14 @@
 
 ## 4. P1の実装チェックリスト
 
-- [ ] 公式Freehand/Codexの対象版・CLI helpを記録（認証値は除外）。
+- [x] 公式Freehand/Codexの対象版・CLI helpを記録（認証値は除外）。
 - [ ] runner内で許可された固定引数、環境変数allowlist、サイズ/時間上限、run dir の書込境界を設け、fixture時のネットワーク不要を確認。
-- [ ] Mockのgeneration/review/backend、V-01〜05・07〜08の該当部分を先にテストする。
-- [ ] 既存のCLI入口で実際にvalidate/preview/gradeを使い、MCP stdio の戻り値と照合する。
+- [x] Mockのgeneration/review/backend、V-01〜05・07〜08の該当部分を先にテストする。
+- [x] 既存のCLI入口で実際にvalidate/preview/gradeを使い、MCP stdio の戻り値と照合する。
 - [ ] 独立checkはagent書込み対象外にする。モデルが作ったJSONの成功フラグを証跡にしない。
-- [ ] 代表3課題の結果、エラー・未確認とログの扱い、次Gateを記録。
+- [x] 代表3課題の結果、エラー・未確認とログの扱い、次Gateを記録。
 - [ ] 既存CLI/MCP/schema、goldenを維持して別のPRを提出。機能未実装の段階ではチェック項目を完了にしない。
+
+未チェックの項目は固定runnerの境界テストだけでなく実agentのOS隔離・設定確認とPR提出を含むため、完了扱いにしない。
 
 本P0の文書PRのCIは既存回帰の結果のみで、新規V-01〜V-10の実行を意味しない。

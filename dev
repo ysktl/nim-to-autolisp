@@ -4,6 +4,7 @@
 # so nothing has to be installed on the host.
 #
 #   ./dev image            build (or rebuild) the toolchain image
+#   ./dev agent-test       run optional offline agent tests (host Python 3.10+)
 #   ./dev test             run the test suite
 #   ./dev build            compile the library and the examples
 #   ./dev example <name>   run examples/<name>.nim, writing to out/
@@ -45,6 +46,7 @@ cmd="${1:-help}"
 
 case "$cmd" in
   image)   build_image ;;
+  agent-test) exec "$REPO/scripts/test-agent-workflow.sh" "$@" ;;
   test)    in_container nimble --accept test "$@" ;;
   build)   in_container nimble --accept build "$@" ;;
   example)
@@ -93,6 +95,6 @@ case "$cmd" in
       cp dist/*.zip dist/*.sha256 /out/' ;;
   shell)   in_container bash "$@" ;;
   exec)    [[ $# -ge 1 ]] || die 'usage: ./dev exec <cmd...>'; in_container "$@" ;;
-  help|-h|--help) sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+  help|-h|--help) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)       die "unknown command: $cmd (try ./dev help)" ;;
 esac

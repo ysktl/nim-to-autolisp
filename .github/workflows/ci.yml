@@ -63,3 +63,24 @@ jobs:
         run: |
           nim c --hints:off --warnings:on --path:src --out:bin/lspcheck tools/lspcheck.nim || exit 2
           ./bin/lspcheck out/*.lsp
+
+  agent-workflow:
+    name: offline agent contracts and CLI/MCP smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # Keep Python optional and outside the Nim library/toolchain image.
+      - name: Build the existing CLI with the same Nim toolchain
+        run: |
+          mkdir -p bin
+          docker run --rm --network none \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work \
+            nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c \
+            nim c --hints:off --path:src --out:bin/autolispc src/autolispc.nim
+
+      - name: Run mock contracts and three synthetic CLI/MCP tasks without models
+        run: scripts/test-agent-workflow.sh --no-build

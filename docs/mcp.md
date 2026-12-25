@@ -13,8 +13,11 @@
 | `preview_svg` | 仕様を検証して SVG を返す。`output_path` を渡すとファイルにも書く |
 | `build_lsp` | 仕様を検証して .lsp を返す。`output_path` を渡すとファイルにも書く |
 
-仕様の誤りはツールの結果（`isError: true` と検証レポート）として返すので、
-エージェントはそれを読んで自分で直せます。
+`validate_spec` の仕様エラーは `isError: false` の text 結果内にある JSON
+`{ok: false, errors: [...], warnings: [...]}` として返ります。
+**通信成功や `isError` だけで合格にしないでください。** `ok=true` と `errors=[]` の両方を確認します。
+`preview_svg` / `build_lsp` の検証失敗は `isError: true` と検証レポートです。
+正常時の成果物は text で、`output_path` を渡すとファイル書込みも行います。
 
 ## Claude Code に登録する
 
@@ -29,6 +32,12 @@ claude mcp add autolisp -- /絶対パス/nim-to-autolisp/bin/autolispc mcp
 ```json
 {"mcpServers": {"autolisp": {"command": "/絶対パス/nim-to-autolisp/bin/autolispc", "args": ["mcp"]}}}
 ```
+
+## Freehand / Codex
+
+登録コマンド、Codex TOML 設定例、役割分離とオフライン試験は
+[Freehand + Codex 操作手順](agents/agent-workflow.md) を参照してください。
+ユーザー設定への自動登録や、モデルの自動起動は行いません。
 
 ## プロトコルの版
 
