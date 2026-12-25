@@ -1,6 +1,6 @@
 # 0010: エージェント連携・生成UIの契約と検証仕様
 
-- 状態: 受入仕様・P1オフライン部分実装（live/UI等は未実装・未検証）
+- 状態: 受入仕様・P2オフライン部分実装（live性能/UI等は未検証）
 - 参照: [導入計画 0007](0007-generative-ui-agent-workflow.md)、[ADR 0008](0008-adr-agent-integration.md)、[MDR 0009](0009-mdr-agent-integration.md)
 
 ## P1 実行追記（2026-12-26）
@@ -80,3 +80,5 @@ runner は合成fixtureに限った `fixture_passed` を返し、人の APPROVED
 未チェックの項目は固定runnerの境界テストだけでなく実agentのOS隔離・設定確認とPR提出を含むため、完了扱いにしない。
 
 本P0の文書PRのCIは既存回帰の結果のみで、新規V-01〜V-10の実行を意味しない。
+
+P2で全20課題、隔離backend、レビュー/予算/集計試験を追加した。適用範囲と未確認点は [P2記録](../agents/p2-verification.md)。UI承認・HTTP/session・SVG安全表示の試験合格を意味しない。

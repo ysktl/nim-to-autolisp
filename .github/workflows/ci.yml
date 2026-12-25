@@ -82,5 +82,12 @@ jobs:
             nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c \
             nim c --hints:off --path:src --out:bin/autolispc src/autolispc.nim
 
-      - name: Run mock contracts and three synthetic CLI/MCP tasks without models
+      - name: Install the optional Linux isolation test dependency
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+
+      - name: Run mock contracts, isolated backends and all twenty CLI/MCP tasks without models
         run: scripts/test-agent-workflow.sh --no-build

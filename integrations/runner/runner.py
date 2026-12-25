@@ -1,7 +1,7 @@
-"""Bounded Linux/WSL runner for the three P1 synthetic tasks only.
+"""Bounded Linux/WSL runner for the repository synthetic evaluation tasks.
 
 This is not a sandbox for agents or an approval service. It never starts a
-model, uses the network, resumes a run, or runs AutoCAD. See agent-workflow.md.
+model by default, resumes a run, or runs AutoCAD. Live backends are explicit opt-in.
 """
 
 import argparse
@@ -30,6 +30,9 @@ from .contracts import (
 
 REPO = Path(__file__).resolve().parents[2]
 TASKS = ("01-base-plate", "09-counterbore-plate", "16-datum-perpendicularity")
+ALL_TASKS = tuple(
+    sorted(p.name for p in (REPO / "evals/tasks").iterdir() if p.is_dir())
+)
 MAX_OUTPUT = 8 * 1024 * 1024
 MAX_CORRECTIONS = 3
 
@@ -100,64 +103,73 @@ class CLI:
         )
         if argv not in allowed:
             raise GateError("command not allowed")
-        env = {
-            "PATH": "/usr/bin:/bin",
-            "HOME": str(directory / "home"),
-            "TMPDIR": str(directory / "tmp"),
-            "LANG": "C.UTF-8",
-            "LC_ALL": "C.UTF-8",
-        }
-        for name in ("home", "tmp"):
-            (directory / name).mkdir(mode=0o700, exist_ok=True)
-        record = {
-            "argv": [str(self.executable), *argv],
-            "startedAt": now(),
-            "exitCode": None,
-            "status": "running",
-        }
-        out_path = directory / (label + ".stdout")
-        err_path = directory / (label + ".stderr")
-        create(out_path, b"")
-        create(err_path, b"")
-        started = time.monotonic()
-        with out_path.open("wb") as out, err_path.open("wb") as err:
-            proc = subprocess.Popen(
-                record["argv"],
-                stdin=subprocess.PIPE,
-                stdout=out,
-                stderr=err,
-                cwd=directory,
-                env=env,
-                start_new_session=True,
-                preexec_fn=limits,  # noqa: PLW1509 -- single-threaded CLI only
-            )
-            try:
-                proc.communicate(stdin, timeout=self.timeout)
-                record["status"] = "complete"
-            except (subprocess.TimeoutExpired, KeyboardInterrupt):
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.communicate()
-                record["status"] = "timeout_or_interrupted"
-            finally:
-                # Kill descendants too, including those holding stdout after parent exit.
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-        stdout = read_regular(out_path, MAX_OUTPUT)
-        stderr = read_regular(err_path, MAX_OUTPUT)
-        record.update(
-            exitCode=proc.returncode,
-            finishedAt=now(),
-            elapsedMs=round((time.monotonic() - started) * 1000),
-            stdout=out_path.name,
-            stderr=err_path.name,
-            stdoutSha256=sha(stdout),
-            stderrSha256=sha(stderr),
+        return run_process(
+            [str(self.executable), *argv], stdin, directory, label, self.timeout
         )
-        if len(stdout) >= MAX_OUTPUT or len(stderr) >= MAX_OUTPUT:
-            record["status"] = "output_limit"
-        return record, stdout
+
+
+def run_process(command, stdin, directory, label, timeout=15):
+    """Execute a caller-constructed argv with bounded, private output; never a shell."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(directory / "home"),
+        "TMPDIR": str(directory / "tmp"),
+        "LANG": "C.UTF-8",
+        "LC_ALL": "C.UTF-8",
+    }
+    for name in ("home", "tmp"):
+        (directory / name).mkdir(mode=0o700, exist_ok=True)
+    record = {
+        "argv": command,
+        "startedAt": now(),
+        "exitCode": None,
+        "status": "running",
+    }
+    out_path = directory / (label + ".stdout")
+    err_path = directory / (label + ".stderr")
+    create(out_path, b"")
+    create(err_path, b"")
+    started = time.monotonic()
+    with out_path.open("wb") as out, err_path.open("wb") as err:
+        proc = subprocess.Popen(
+            record["argv"],
+            stdin=subprocess.PIPE,
+            stdout=out,
+            stderr=err,
+            cwd=directory,
+            env=env,
+            start_new_session=True,
+            preexec_fn=limits,  # noqa: PLW1509 -- single-threaded CLI only
+        )
+        try:
+            proc.communicate(stdin, timeout=timeout)
+            record["status"] = "complete"
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            record["status"] = (
+                "interrupted" if isinstance(exc, KeyboardInterrupt) else "timeout"
+            )
+        finally:
+            # Kill descendants too, including those holding stdout after parent exit.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    stdout = read_regular(out_path, MAX_OUTPUT)
+    stderr = read_regular(err_path, MAX_OUTPUT)
+    record.update(
+        exitCode=proc.returncode,
+        finishedAt=now(),
+        elapsedMs=round((time.monotonic() - started) * 1000),
+        stdout=out_path.name,
+        stderr=err_path.name,
+        stdoutSha256=sha(stdout),
+        stderrSha256=sha(stderr),
+    )
+    if len(stdout) >= MAX_OUTPUT or len(stderr) >= MAX_OUTPUT:
+        record["status"] = "output_limit"
+    return record, stdout
 
 
 class MockGeneration:
@@ -182,10 +194,10 @@ class MockReview:
 
 class Runner:
     def __init__(self, task, cli=None, root=None):
-        if task not in TASKS:
-            raise GateError("P1 supports only the three documented synthetic tasks")
+        if task not in ALL_TASKS:
+            raise GateError("unknown repository synthetic task")
         self.cli = cli or CLI(REPO / "bin/autolispc")
-        root = no_symlinks(root or REPO / "evals/runs/p1")
+        root = no_symlinks(root or REPO / "evals/runs/p2")
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.directory = root / uuid.uuid4().hex
         self.directory.mkdir(mode=0o700)  # exclusive; no resume/overwrite
@@ -207,6 +219,7 @@ class Runner:
             "modelReview": {"status": "not_run"},
             "modelUsage": None,
         }
+        self.deadline = None
         self.identity = {}
         self.save()
 
@@ -231,6 +244,11 @@ class Runner:
 
     def command(self, argv, raw, directory, label, record):
         self.verify_identity()
+        if self.deadline is not None:
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                raise GateError("trial wall-time budget exhausted")
+            self.cli.timeout = min(self.cli.timeout, remaining)
         record.update(
             status="running",
             inputIdentity={str(p): h for p, h in self.identity.items()},
@@ -243,6 +261,8 @@ class Runner:
             self.identity[path] = record[field + "Sha256"]
         self.save()
         self.verify_identity()
+        if record["status"] == "interrupted":
+            self.manifest["interrupted"] = True
         if record["status"] != "complete":
             raise GateError(label + ": " + record["status"])
         return stdout, record["exitCode"]
@@ -261,12 +281,24 @@ class Runner:
 
     def run(self, backend, reviewer=None):
         reviewer = reviewer or MockReview()
+        started = time.monotonic()
+        self.live = getattr(backend, "is_live", False)
+        self.manifest["scope"] = (
+            "synthetic_model_eval" if self.live else "synthetic_fixture_only"
+        )
         try:
+            if hasattr(backend, "bind"):
+                backend.bind(self)
             return self._run(backend, reviewer)
         except (GateError, OSError, ValueError, KeyboardInterrupt) as exc:
+            if isinstance(exc, KeyboardInterrupt):
+                self.manifest["interrupted"] = True
             return self.stop(
                 "unverified", str(exc) or "interrupted", ["FR-02", "FR-04"]
             )
+        finally:
+            self.manifest["elapsedMs"] = round((time.monotonic() - started) * 1000)
+            self.save()
 
     def _run(self, backend, reviewer):
         task_dir = REPO / "evals/tasks" / self.manifest["taskId"]
@@ -294,7 +326,9 @@ class Runner:
         feedback = None
         last_failure = None
         for attempt in range(MAX_CORRECTIONS + 1):
+            self.verify_identity()
             raw = backend.generate(feedback)
+            self.verify_identity()
             if raw is None:
                 return self.stop(
                     "stopped", "no candidate / backend unavailable", ["FR-07"]
@@ -353,43 +387,68 @@ class Runner:
                 graded = grade(stdout, code, expected)
                 rev["independentReview"]["report"] = graded
                 if graded["passed"]:
-                    mock_review = reviewer.review(raw, graded)
-                    rev["mockReview"] = mock_review
-                    if mock_review != {
-                        "status": "fixture_only",
-                        "findings": [],
-                        "humanApproval": False,
-                    }:
-                        raise GateError("mock review missing/rejected")
-                    rev["state"] = "REVIEWED"
-                    lsp, code = self.command(
-                        ["build", "-"], raw, directory, "build", rev["build"]
-                    )
-                    if code != 0 or not lsp.strip() or b"(defun c:" not in lsp:
-                        raise GateError("missing/failed build")
-                    # Build is only a synthetic fixture, never user-approved production output.
-                    rev["build"]["sha256"] = sha(lsp)
-                    self.mcp_smoke(raw, report, svg, lsp, directory, rev)
+                    review = reviewer.review(raw, report)
                     self.verify_identity()
-                    self.snapshot("fixture.lsp", lsp, directory)
-                    rev["state"] = "BUILT"
-                    self.manifest.update(
-                        outcome="fixture_passed",
-                        state="BUILT",
-                        reason="all fixed fixture gates passed",
-                        failedRequirements=[],
-                        nextAction="human review; P2 remains a separate decision",
-                        finishedAt=now(),
+                    if getattr(reviewer, "is_live", False):
+                        rev["modelReview"] = review
+                        self.manifest["modelReview"] = review
+                        if review["status"] == "needs_clarification":
+                            return self.stop(
+                                "stopped", "review requires clarification", ["FR-03"]
+                            )
+                        accepted = review["status"] == "accepted"
+                        if not accepted:
+                            feedback = {"gate": "review", "report": review}
+                            failure = (
+                                "review",
+                                tuple(sorted(f["path"] for f in review["findings"])),
+                            )
+                    else:
+                        rev["mockReview"] = review
+                        if review != {
+                            "status": "fixture_only",
+                            "findings": [],
+                            "humanApproval": False,
+                        }:
+                            raise GateError("mock review missing/rejected")
+                        accepted = True
+                    if accepted:
+                        rev["state"] = "REVIEWED"
+                        lsp, code = self.command(
+                            ["build", "-"], raw, directory, "build", rev["build"]
+                        )
+                        if code != 0 or not lsp.strip() or b"(defun c:" not in lsp:
+                            raise GateError("missing/failed build")
+                        rev["build"]["sha256"] = sha(lsp)
+                        self.mcp_smoke(raw, report, svg, lsp, directory, rev)
+                        self.verify_identity()
+                        if (
+                            self.deadline is not None
+                            and time.monotonic() > self.deadline
+                        ):
+                            raise GateError("trial wall-time budget exhausted")
+                        self.snapshot("fixture.lsp", lsp, directory)
+                        rev["state"] = "BUILT"
+                        self.manifest.update(
+                            outcome="eval_passed" if self.live else "fixture_passed",
+                            state="BUILT",
+                            reason="all fixed synthetic task gates passed",
+                            failedRequirements=[],
+                            nextAction="human comparison; UI adoption remains a separate gate",
+                            finishedAt=now(),
+                        )
+                        self.save()
+                        return self.manifest
+                else:
+                    feedback = {"gate": "grade", "report": graded}
+                    failure = (
+                        "grade",
+                        tuple(
+                            sorted(
+                                r["id"] for r in graded["results"] if not r["passed"]
+                            )
+                        ),
                     )
-                    self.save()
-                    return self.manifest
-                feedback = {"gate": "grade", "report": graded}
-                failure = (
-                    "grade",
-                    tuple(
-                        sorted(r["id"] for r in graded["results"] if not r["passed"])
-                    ),
-                )
             rev["state"] = "REJECTED"
             rev["failure"] = feedback
             self.save()
@@ -447,7 +506,7 @@ class Runner:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=TASKS, required=True)
+    parser.add_argument("--task", choices=ALL_TASKS, required=True)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "--mock",
