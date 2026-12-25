@@ -14,10 +14,10 @@
 - 未指定の必須寸法・単位などは質問する。公差・材質を勝手に確定せず、未確定事項は JSON の外に記録する。
 - validate の成功は要求充足ではない。独立チェックと人の同版プレビュー確認が必要。
 - MCP は transport / `isError` だけで判定しない。`validate_spec` の content 内 JSON の `ok` と `errors` も確認する。
-- Freehand は生成役、別セッションの Codex は独立レビュー役。モデルの自己申告を検証証跡にしない。
+- 既定の推奨はCodex単独＋決定的runner。二役を明示選択した場合はFreehandが生成役、別セッションのCodexが独立レビュー役。モデルの自己申告を検証証跡にしない。
 - 評価時、`checks.json` と `reference.json` は判定側だけが保持する。リポジトリ全体をモデルに見せた評価は非盲検と明記する。
 - MCP 設定、認証、外部モデル呼出、公開、マージ、CAD 起動を無断で行わない。Freehand 自体を sandbox とみなさない。
-- PR17 の実装は段階別。現在は P2 の全20課題・明示opt-inの隔離backendまで実装。実モデル比較/採用は未確認。UIはMDRのゲート判定後。
+- PR17 の実装は段階別。現在はP2実比較・P3任意ローカルUI・P5ローカルbundleまで実装。P4のモデル生成UIは見送り。採否と未確認事項は設計0013を読む。
 
 ## 検証
 
@@ -35,3 +35,9 @@ runner は `python3 -m integrations.runner --task 01-base-plate --mock`。
 変更には関連テストを加え、実行したコマンドと未確認事項を報告する。
 
 P2の評価手順・live許可/課金/隔離の条件は `evals/backends/README.md`。既定はmockであり、実モデルの呼出は明示承認・モデルID・provider側上限の確認後のみ。
+
+## モデル接続の固定方針
+
+Freehand/CodexはChatGPT/Codex Plus以降の正規サブスクリプション枠のみ。APIキー・従量課金・他providerへのfallback・追加購入は不可。`docs/design/0012-subscription-only-model-policy.md` を参照。残枠/認証エラーで停止し、未実行を成功にしない。
+
+UIと配布を変更したら `docs/agents/workbench.md` のbrowser/package試験も実行する。サブスクの認証更新/利用枠で止まったrunを無断で再試行・認証更新せず、APIキーで迂回しない。

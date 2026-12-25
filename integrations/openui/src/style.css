@@ -1,0 +1,145 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172f3a;
+  background: #f4f7fa;
+  font-size: 16px;
+  line-height: 1.6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 1.5rem;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.1rem;
+}
+header {
+  border-bottom: 3px solid #20566c;
+  margin-bottom: 1.5rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+section {
+  min-width: 0;
+}
+label {
+  display: block;
+  margin: 0.8rem 0;
+}
+textarea,
+select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem;
+  border: 1px solid #69818c;
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+}
+.code {
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+.inline {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+}
+button {
+  font: inherit;
+  border: 1px solid #20566c;
+  border-radius: 5px;
+  padding: 0.5rem 0.8rem;
+  margin: 0.3rem 0.4rem 0.3rem 0;
+  background: #20566c;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background: #d9e2e7;
+  border-color: #9aaab2;
+  color: #4b5c65;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #b34b00;
+  outline-offset: 3px;
+}
+.preview {
+  width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+  background: white;
+  border: 1px solid #69818c;
+}
+.status {
+  font-weight: bold;
+}
+.hash {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.error,
+[role="alert"] {
+  color: #782510;
+  background: #fff2e8;
+  padding: 0.6rem;
+  border-left: 4px solid #a23e15;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border: 1px solid #9aaab2;
+  padding: 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.diff {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 0.8rem;
+}
+fieldset {
+  margin: 1rem 0;
+  border: 1px solid #69818c;
+}
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

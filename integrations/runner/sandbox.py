@@ -1,15 +1,19 @@
 """Minimal Linux bubblewrap view: no repository, host home, checks or reference.
 
 Network is disabled unless explicitly enabled by the opt-in live caller.
-This does not filter network destinations or enforce provider billing limits.
+Only approved subscription HTTPS destinations can use the explicit relay.
+Provider subscription quotas remain enforced by the official service.
 """
 
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 from .contracts import GateError
-from .runner import no_symlinks, read_regular
+from .egress import Egress
+from .runner import create, encode, no_symlinks, read_regular
+from .subscription import subscription_auth
 
 SUPPORTED = {"freehand": "freehand 0.1.3", "codex": "codex-cli 0.179.0"}
 
@@ -27,19 +31,40 @@ class Sandbox:
             )
         self.executable = Path(found).resolve(strict=True)
         self.auth = no_symlinks(auth) if auth else None
+        if network and self.auth is None:
+            raise GateError(
+                "subscription-only live runs require an explicit ChatGPT OAuth auth file"
+            )
+        self.auth_policy = None
         if self.auth:
-            read_regular(
-                self.auth
-            )  # reject symlink/FIFO/oversize, never print contents
+            self.auth_policy = subscription_auth(read_regular(self.auth), harness)
             info = self.auth.stat()
             if info.st_uid != os.getuid() or info.st_mode & 0o077:
                 raise GateError(
                     "explicit auth file must be owned by the user and mode 0600"
                 )
         self.network = network
+        self._egress = None
+        self._configuration = None
+        if harness == "freehand" and self.auth:
+            self._configuration = tempfile.TemporaryDirectory(
+                prefix="autolisp-subscription-config-"
+            )
+            create(
+                Path(self._configuration.name) / "config.json",
+                encode(
+                    {
+                        "provider": "openai-responses",
+                        "auth": "chatgpt",
+                        "api_base": "https://api.openai.com/v1",
+                    }
+                ),
+            )
 
     def command(self, public, args):
         public = no_symlinks(public)
+        if self.auth:
+            subscription_auth(read_regular(self.auth), self.harness)
         command = [
             self.bwrap,
             "--unshare-all",
@@ -49,8 +74,10 @@ class Sandbox:
             "ALL",
             "--clearenv",
         ]
-        if self.network:
-            command += ["--share-net"]
+        # Always keep --unshare-all's isolated network. Approved HTTPS CONNECT
+        # traffic alone crosses a mounted Unix socket; no shared host network.
+        if self.network and self._egress is None:
+            self._egress = Egress()
         for name in ("/usr", "/bin", "/lib", "/lib64"):
             if Path(name).exists():
                 command += ["--ro-bind", name, name]
@@ -84,7 +111,7 @@ class Sandbox:
             "C.UTF-8",
         ]
         if self.network:
-            for name in ("/etc/resolv.conf", "/etc/hosts", "/etc/ssl/certs"):
+            for name in ("/etc/ssl/certs",):
                 if Path(name).exists():
                     command += ["--ro-bind", name, name]
         if self.harness == "codex":
@@ -122,4 +149,34 @@ class Sandbox:
             auth_target = "/home/agent/.freehand/auth.json"
         if self.auth:
             command += ["--ro-bind", str(self.auth), auth_target]
+        if self._configuration:
+            command += [
+                "--ro-bind",
+                str(Path(self._configuration.name) / "config.json"),
+                "/home/agent/.freehand/config.json",
+            ]
+        if self.network:
+            command += [
+                "--ro-bind",
+                str(self._egress.socket),
+                "/runtime/subscription-egress.sock",
+                "--ro-bind",
+                str(Path(__file__).with_name("network_bridge.py")),
+                "/runtime/network_bridge.py",
+            ]
+            return [
+                *command,
+                "--",
+                "/usr/bin/python3",
+                "/runtime/network_bridge.py",
+                runtime,
+                *args,
+            ]
         return [*command, "--", runtime, *args]
+
+    def close(self):
+        if self._egress:
+            self._egress.close()
+            self._egress = None
+        if self._configuration:
+            self._configuration.cleanup()

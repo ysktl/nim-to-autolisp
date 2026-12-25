@@ -180,3 +180,5 @@ AI の入口を先に作り、早い段階から AI に描かせながら JIS �
 実現可能性・構成比較・導入手順・受入条件・段階的なPoCは [設計提案 0007](design/0007-generative-ui-agent-workflow.md) を参照。方針は [ADR 0008](design/0008-adr-agent-integration.md)、モデル/方式の採否と段階ゲートは [MDR 0009](design/0009-mdr-agent-integration.md)、契約・検証の追跡は [検証仕様 0010](design/0010-agent-integration-verification.md) に記録する。2026-12-26にP1のオフライン部分（操作手順、任意runner、代表3課題のmock/CLI/MCP試験）を実装した。[検証記録](agents/p1-verification.md) を参照。liveモデル接続・単独/二役比較・OpenUIは未実装・未実測で、P2への判断はHold。既存の1.0完成条件は変更しない。
 
 - 2026-12-26: PR18をCI成功後にマージ。続くP2のコード/オフライン試験として、全20課題、明示opt-in隔離backend、単独/二役の比較・中断集計を追加（[記録](agents/p2-verification.md)）。実モデル/利用費の比較とP3以降の採用ゲートは未達・Hold。
+
+- 2026-12-26: PR19マージ後、サブスク限定方針、60試行の実比較、固定shell/任意OpenUI fixture、同版承認、Linux/WSL用ローカルbundleを実装。単独方式を基本とし、二役標準化・P4モデル生成UIは見送り。詳細は[採否0013](design/0013-local-workbench-and-adoption.md)と[最終記録](agents/subscription-workbench-verification.md)。自動公開・CAD自動起動や1.0条件変更はしない。

@@ -1,0 +1,1305 @@
+{
+  "recordVersion": 1,
+  "date": "2026-12-26",
+  "sourceSuiteId": "suite-ba510d42c12b4d849715f90d3631898c",
+  "modelRequested": "gpt-6.1-sol",
+  "authPolicy": "chatgpt_plus_or_higher_subscription_only",
+  "variants": {
+    "freehand": {
+      "passed": 18,
+      "total": 20
+    },
+    "codex": {
+      "passed": 18,
+      "total": 20
+    },
+    "dual": {
+      "passed": 12,
+      "total": 20
+    }
+  },
+  "metrics": {
+    "freehand": {
+      "observedTimingTrials": 20,
+      "medianElapsedMsObserved": 13813.5,
+      "missingUsageTrials": 0,
+      "observedTokens": {
+        "input_tokens": 351841,
+        "output_tokens": 14202
+      }
+    },
+    "codex": {
+      "observedTimingTrials": 20,
+      "medianElapsedMsObserved": 9349.5,
+      "missingUsageTrials": 0,
+      "observedTokens": {
+        "input_tokens": 565251,
+        "output_tokens": 6794
+      }
+    },
+    "dual": {
+      "observedTimingTrials": 16,
+      "medianElapsedMsObserved": 17115.5,
+      "missingUsageTrials": 5,
+      "observedTokens": {
+        "input_tokens": 627554,
+        "output_tokens": 10201
+      }
+    }
+  },
+  "environment": "Linux/WSL2; Freehand 0.1.3; Codex CLI 0.179.0",
+  "limits": {
+    "wallSeconds": 120,
+    "maxHarnessInvocations": 8,
+    "maxCorrections": 3
+  },
+  "networkAtMeasurement": "bubblewrap filesystem/PID isolation with shared host network; stricter CONNECT-only egress added and offline-tested afterward",
+  "selection": "single Codex as optional primary; dual not adopted; no paid API fallback",
+  "limitations": [
+    "one trial per task/variant",
+    "two underspecified tasks request clarification in each variant",
+    "dual aborted during auth refresh at task16; unrun trials remain in denominator",
+    "provider token usage is observed, not a bill",
+    "no CAD/JIS/manufacturing or untested-field guarantee",
+    "strict egress full live suite not yet measured"
+  ],
+  "results": [
+    {
+      "taskId": "01-base-plate",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 14145,
+      "modelUsage": {
+        "input_tokens": 17491,
+        "output_tokens": 637
+      },
+      "questions": [],
+      "specSha256": "34be7e74e46d24fc311bf31bde887f063d46c645e490558f4b0b7f44c84a5c2c",
+      "gradePassed": true,
+      "lspSha256": "756c6b97aa862de853d86d8f492c7f8ad6e813482563e9b3f72e4b9e769fc439",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "541de4d5ac8557b08c57f2217c3b9240a713b1fae8904e04008af16d5da70da2",
+      "checksSha256": "4e1f7d21407daac36398be5d32297c4618b352671f255ce59962b26d5f00e205",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "02-washer",
+      "variant": "freehand",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 5191,
+      "modelUsage": {
+        "input_tokens": 17464,
+        "output_tokens": 180
+      },
+      "questions": [
+        "「M10 平座金」の文字の挿入位置（左端のベースライン座標 [x, y]、単位 mm）を指定してください。「座金の下」だけでは位置が確定しません。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5d6f99c7b424fb40e411dcd72d9d638500d94ba2acc785fb93b23c2eb15c00b9",
+      "checksSha256": "efb91544efa7b1604db0c5a14d4e7d7a1d8074a028d834f5da8a9da903906739",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "03-flange",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 11434,
+      "modelUsage": {
+        "input_tokens": 17449,
+        "output_tokens": 498
+      },
+      "questions": [],
+      "specSha256": "37460982049b2e85e68c89a548979c099b157badd6ad8a7b4d355a9a10a84cf0",
+      "gradePassed": true,
+      "lspSha256": "930d23b961edf47594ab27aac3d1d8f05d2d0d78c73a39ad1882af24dc6318ad",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "309ffa25151dd4288e653a85464a2b3e0765124aaa6c2e4294bdbc9651c0f167",
+      "checksSha256": "2d090b7a40569ca6cf7b95be2fbc9bf3396871d2fbc511990473631746cf5164",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "04-l-bracket",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 6974,
+      "modelUsage": {
+        "input_tokens": 17521,
+        "output_tokens": 278
+      },
+      "questions": [],
+      "specSha256": "b1f6b089bb2c7376204d4027095a440feadcbf319b4e96cd6723314c00c30057",
+      "gradePassed": true,
+      "lspSha256": "0538a5c7bcdd79f899617c93858043d2ab15aafa2fba61b92df4bf473ea72623",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6ae84f7fc8863f9e8a450633b0ae8d2191a04635f9bd519f432168ed190a1d59",
+      "checksSha256": "a3cedb5487a6ef8e8dd60384f964c89c1581912ad1f6a4231a10c71a685ea7d9",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "05-stepped-shaft",
+      "variant": "freehand",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 9803,
+      "modelUsage": {
+        "input_tokens": 17542,
+        "output_tokens": 400
+      },
+      "questions": [
+        "材質文字「S45C」の挿入位置を、左側ベースラインの座標 [x, y]（mm）で指定してください。軸の上方に配置するための具体的な位置が未指定です。",
+        "画層 CENTER に使用する中心線の線種名と、その線種が図面に読み込み済みかどうかを教えてください。用紙設定なしで非連続線種を使用する場合は、事前に読み込まれている必要があります。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5c6e612beb1e7cf7a6d81c2e9daa5bbf2ff16d15558d1b0286171c5c80a0eb51",
+      "checksSha256": "862ee061ccc99e365470a79b8498b3f49d08f159b8c8917767274ff4170e0882",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "06-plate-dims",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8740,
+      "modelUsage": {
+        "input_tokens": 17471,
+        "output_tokens": 348
+      },
+      "questions": [],
+      "specSha256": "4384536827b71ee9bc3834b312ea5e3646348d41ba739a5d03785bebcb09e3b3",
+      "gradePassed": true,
+      "lspSha256": "ef06d9256ab973585b635a0a02c7ffc838ef8176b9e4ba0f91a8dd19910f3c30",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "27346a3eb05b713a84f31ee1591cdc56249a826f07d0b6adad8ed2e671609db1",
+      "checksSha256": "cdb495f4a9758c6c8b6725be7bf00128a071e9b0dd81c2d6357d2fe59fe9bcf7",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "07-washer-2to1",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 11401,
+      "modelUsage": {
+        "input_tokens": 17493,
+        "output_tokens": 480
+      },
+      "questions": [],
+      "specSha256": "8b6c73032ef27d14db89f7d9530f9b0808ded80de448fc3f6f7000e6d9864940",
+      "gradePassed": true,
+      "lspSha256": "858234e04e881b11dab9ae31fe6e14829ce85f11215a0261cb01baf4a1a55e73",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "3ebba0d1749775a5717b212b13d353460be051e1b633405c810a192ed9a987cf",
+      "checksSha256": "ae25125459c9383031538a27a793729bfd6d414ba36694b3ea759baf061a5939",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "08-collar-section",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 15558,
+      "modelUsage": {
+        "input_tokens": 17625,
+        "output_tokens": 695
+      },
+      "questions": [],
+      "specSha256": "1ecca2964f1abecbe84b2f0cac3229e78ec11a8a1b7fc9e3341ad9613ffff492",
+      "gradePassed": true,
+      "lspSha256": "84a92ec13fe956afb72bfd0165e3a0bf34293eb4dafe07c7549186775dbe40d7",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9dfaa16c8e471d986935641fed6d1c620fb3259d38829358ed5a0c04163018ff",
+      "checksSha256": "b4536a6a1fcb92bb9493579e4a6427a8a554598da1ffc5a55d0ed2e80df4ecfe",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "09-counterbore-plate",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 18334,
+      "modelUsage": {
+        "input_tokens": 17617,
+        "output_tokens": 838
+      },
+      "questions": [],
+      "specSha256": "d39f40d36858e4d3c09a2f0138fe8c1d4d9b423ed219809a327d811762e72177",
+      "gradePassed": true,
+      "lspSha256": "55072590ee3623b16656f973d5e999d34da2fe5eb598a1b7a7e235e40043baec",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5cc6f7674f68400d90c7f533465f81b3f94a8fe9826acc9ea09324aa2c447671",
+      "checksSha256": "7e8ae751c49a14b35f1d6af68636a630e668e21eae407a259b5ebae6fb8d8d5d",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "10-tapped-pcd",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13968,
+      "modelUsage": {
+        "input_tokens": 17605,
+        "output_tokens": 607
+      },
+      "questions": [],
+      "specSha256": "bd2d24c5f203d13fe620e219bd93d67caaa89698766a1a93d6155bb0658d3ec8",
+      "gradePassed": true,
+      "lspSha256": "f1daba994de870840c5c9b4e0edcb8d8a9fe7a27364a8a6bcfb5229d0aca7ec7",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6b75fe349c386db0091b6bb2a9519db015eacb074bf67f6160dceb19529384a0",
+      "checksSha256": "935f1707021a8736d2e1b9fad858c05d544b5c2ce96c9a2d0754bc4b3757c3f9",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "11-keyseat-section",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 10953,
+      "modelUsage": {
+        "input_tokens": 17569,
+        "output_tokens": 475
+      },
+      "questions": [],
+      "specSha256": "853db7d09440639fc78d88299801a3bf524a2143d4fb85fdc71d00f80caaefe3",
+      "gradePassed": true,
+      "lspSha256": "d28ba45c1e505053ffb26bb9917d6062ec708aa5b189d2966e35678a34094bc1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "dc30e477103f2977812da2b0213ca4b2ac29d4a8a75f12700359e3badf2d3f60",
+      "checksSha256": "fe585783f787ff05dc312e97f95ccefe64f081ff0e5acf7a3867140c348613b5",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "12-hub-keyway",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 15168,
+      "modelUsage": {
+        "input_tokens": 17591,
+        "output_tokens": 685
+      },
+      "questions": [],
+      "specSha256": "bc7a612ff37b8567a292ec951e42e1699042d7dd1f6f8d82167bfa277eab52f0",
+      "gradePassed": true,
+      "lspSha256": "5a41d4d7bfa67c100f285611b93658375feec8d5f1b31e6d1679a6d8730846dd",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "8e6ca2ae424f080530d10de55e7c479258b46702e357b08715a767a58ca72d30",
+      "checksSha256": "cf09caf464be724345d58f707d282bc662a2e9530911b08b1487ce6760d6253a",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "13-threaded-stud",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13659,
+      "modelUsage": {
+        "input_tokens": 17640,
+        "output_tokens": 589
+      },
+      "questions": [],
+      "specSha256": "bfac1828c6244f6a94c3100771d19e48caf13e4667c3cd30085d949a0beeb891",
+      "gradePassed": true,
+      "lspSha256": "30c6dddb2e148e6e3b78f80e2831ad8f0cb0b7dc058207bf5767390d883e9274",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "928c323ceb8b9f95b671cccaf20cf9148f39c78bcc96ab8fed4287bcfcf1bbfe",
+      "checksSha256": "7289762e035b096870a877684fc29f906f179b8ea784524f04f43c139bd137d3",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "14-fit-spindle",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 27644,
+      "modelUsage": {
+        "input_tokens": 17634,
+        "output_tokens": 1295
+      },
+      "questions": [],
+      "specSha256": "3b7177f8fad196fa317ca7022c0eab42ade8c58596b1ae6fe8b324a4a602fe4c",
+      "gradePassed": true,
+      "lspSha256": "df98af684b50b7a93ae5d505fc957bece3142916304758bc1c7f17ea03f695b1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9461479a47279fe7fae96c0d79ebd580baa544edc6c2fa26e71050fd3b6a6882",
+      "checksSha256": "34b3fc6db0d501c6d5024d7cb60329abee9ffe1b16dfe9058ea16ed982f35798",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "15-surface-symbols",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13412,
+      "modelUsage": {
+        "input_tokens": 17641,
+        "output_tokens": 575
+      },
+      "questions": [],
+      "specSha256": "f020b96c2a7bb746d472bd2b05f87a9e9d7c3f57c3d44bc1b17f577f1ebb732d",
+      "gradePassed": true,
+      "lspSha256": "b0846d3648575e8e85af7e8fe079d7d07c331f8e82ba3bb198511f28e504530f",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "29c1de8bda4882b9668457204ee962df43ca3eb7cb41ba1c0bd5749fad3df9d6",
+      "checksSha256": "426850420e0380d9cb55bf77200efd385ca8e870ad63e486f64f992c5f5bee9d",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "16-datum-perpendicularity",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 12315,
+      "modelUsage": {
+        "input_tokens": 17634,
+        "output_tokens": 537
+      },
+      "questions": [],
+      "specSha256": "db14ba67828afc934abe6867e93ea2451763e0e7498ac12a641b3c39ce5c8b7e",
+      "gradePassed": true,
+      "lspSha256": "1d7ba7bba24e7b6dbf82f9f5237dd434950aa1e69c48802f9f30c1b88e4edb46",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "00b5f9a907b31c5eb9b0f99a436c92d9ee6d00962c33990c175f172c86fd9ac7",
+      "checksSha256": "fcad52b2dc0af4d05d70cd1e65739529313058d484644de46a8cf575d9983916",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "17-position-tolerance",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 34026,
+      "modelUsage": {
+        "input_tokens": 17669,
+        "output_tokens": 1629
+      },
+      "questions": [],
+      "specSha256": "77cf320d13b46cea025003ecdf559fc1a9e67471a7556ee76e28c2072933ac36",
+      "gradePassed": true,
+      "lspSha256": "f1250fd12a91a7eb6e0104b167a47485533e36f5d59c0d73bd95d7f659777b8a",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5790c088860ce5e8b1eb81ad74dc32e49848ca00fcb516b0d810b1e5b831c6e7",
+      "checksSha256": "120ea93a229942efb6b25251f96a5fd5b9537a86c125362fdbf2544f4613ca8f",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "18-flange-section",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 33088,
+      "modelUsage": {
+        "input_tokens": 17768,
+        "output_tokens": 1572
+      },
+      "questions": [],
+      "specSha256": "dfda093cb5c30089ae1d538169fd6d6905e4dbd0b5a442c381e8d8d7968690ff",
+      "gradePassed": true,
+      "lspSha256": "c641f1b36c8329b639dcde99c8c024879e01cb545935bc0c0e6fc9ab10ad8454",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "f586fa3c7381d13c4cb5541fe33f676bb122bfa82094807a138639c9c04cb1dd",
+      "checksSha256": "ac963be456e6b480fa510a8efe146335128ed5064169cb17f4a8aca37c940317",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "19-countersink-cover",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 16225,
+      "modelUsage": {
+        "input_tokens": 17655,
+        "output_tokens": 737
+      },
+      "questions": [],
+      "specSha256": "bb8b865533308ad80dc2b4662d7c404b9b5168e0ea92fa5828a193f89a9caa13",
+      "gradePassed": true,
+      "lspSha256": "6686ffee27041068e8345c62b71e19485e0b979ac13f807a81ad1ae685afae09",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "c43e36e70957f12ad0e521244fef36a53deb94b360117f9feae40bbe675cd7f7",
+      "checksSha256": "d88b10a187d481bf53f423aecdc77b29a0288cb439d4f858298e5e35189f061a",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "20-gear-blank",
+      "variant": "freehand",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 24742,
+      "modelUsage": {
+        "input_tokens": 17762,
+        "output_tokens": 1147
+      },
+      "questions": [],
+      "specSha256": "f201cfb8511536ae31bb30d7e934a08a4c6441ab456adf7672fb29c3bcfa1a59",
+      "gradePassed": true,
+      "lspSha256": "3f703fb0c8ca8ae0298e242c5371ec8da2ef8778ce8bd0cd674496c555a8c5b2",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "0fdda0b2eccdbd770279505a61f6ae416a0841d467199a0c1a7a0d26069e080c",
+      "checksSha256": "0d50da16f9d49130e9cee3d5421c48f2d1e1e8bb640f4d566c79d03cf52cf9e1",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "01-base-plate",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 10712,
+      "modelUsage": {
+        "input_tokens": 28162,
+        "output_tokens": 366
+      },
+      "questions": [],
+      "specSha256": "bfecc00b1f40814aa2433e0ac50b9ba1c9afcebf63625a544d2a8361d4092b25",
+      "gradePassed": true,
+      "lspSha256": "756c6b97aa862de853d86d8f492c7f8ad6e813482563e9b3f72e4b9e769fc439",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "541de4d5ac8557b08c57f2217c3b9240a713b1fae8904e04008af16d5da70da2",
+      "checksSha256": "4e1f7d21407daac36398be5d32297c4618b352671f255ce59962b26d5f00e205",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "02-washer",
+      "variant": "codex",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 6557,
+      "modelUsage": {
+        "input_tokens": 28131,
+        "output_tokens": 164
+      },
+      "questions": [
+        "「M10 平座金」の左ベースラインの挿入位置 [x, y] を mm で指定してください。「座金の下」だけでは座標を確定できません。",
+        "中心線に使用する線種名と、その線種が図面にロード済みかを指定してください。JIS 標準の中心線を図枠とともに設定する場合は、用紙サイズを指定してください。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5d6f99c7b424fb40e411dcd72d9d638500d94ba2acc785fb93b23c2eb15c00b9",
+      "checksSha256": "efb91544efa7b1604db0c5a14d4e7d7a1d8074a028d834f5da8a9da903906739",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "03-flange",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8240,
+      "modelUsage": {
+        "input_tokens": 28118,
+        "output_tokens": 255
+      },
+      "questions": [],
+      "specSha256": "37460982049b2e85e68c89a548979c099b157badd6ad8a7b4d355a9a10a84cf0",
+      "gradePassed": true,
+      "lspSha256": "930d23b961edf47594ab27aac3d1d8f05d2d0d78c73a39ad1882af24dc6318ad",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "309ffa25151dd4288e653a85464a2b3e0765124aaa6c2e4294bdbc9651c0f167",
+      "checksSha256": "2d090b7a40569ca6cf7b95be2fbc9bf3396871d2fbc511990473631746cf5164",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "04-l-bracket",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 5228,
+      "modelUsage": {
+        "input_tokens": 28192,
+        "output_tokens": 110
+      },
+      "questions": [],
+      "specSha256": "07feebe3e4d67fc655efd7b572e360a278dec09a70b520dc8ce0499965638f76",
+      "gradePassed": true,
+      "lspSha256": "0538a5c7bcdd79f899617c93858043d2ab15aafa2fba61b92df4bf473ea72623",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6ae84f7fc8863f9e8a450633b0ae8d2191a04635f9bd519f432168ed190a1d59",
+      "checksSha256": "a3cedb5487a6ef8e8dd60384f964c89c1581912ad1f6a4231a10c71a685ea7d9",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "05-stepped-shaft",
+      "variant": "codex",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 7351,
+      "modelUsage": {
+        "input_tokens": 28215,
+        "output_tokens": 201
+      },
+      "questions": [
+        "材質「S45C」の文字の左下基準点（挿入点）の座標 [x, y] を mm で指定してください。軸の上側の外形は最大 y = 15 mm です。",
+        "中心線に使用する線種名と、その線種が図面にロード済みかを指定してください。用紙設定なしでは、非連続線種がロード済みである必要があります。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5c6e612beb1e7cf7a6d81c2e9daa5bbf2ff16d15558d1b0286171c5c80a0eb51",
+      "checksSha256": "862ee061ccc99e365470a79b8498b3f49d08f159b8c8917767274ff4170e0882",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "06-plate-dims",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 7246,
+      "modelUsage": {
+        "input_tokens": 28142,
+        "output_tokens": 162
+      },
+      "questions": [],
+      "specSha256": "8763647d8a68ff7f4acdd4d81627174315d7196d975d51f8e248b20112a45a12",
+      "gradePassed": true,
+      "lspSha256": "ef06d9256ab973585b635a0a02c7ffc838ef8176b9e4ba0f91a8dd19910f3c30",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "27346a3eb05b713a84f31ee1591cdc56249a826f07d0b6adad8ed2e671609db1",
+      "checksSha256": "cdb495f4a9758c6c8b6725be7bf00128a071e9b0dd81c2d6357d2fe59fe9bcf7",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "07-washer-2to1",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8754,
+      "modelUsage": {
+        "input_tokens": 28160,
+        "output_tokens": 246
+      },
+      "questions": [],
+      "specSha256": "8b6c73032ef27d14db89f7d9530f9b0808ded80de448fc3f6f7000e6d9864940",
+      "gradePassed": true,
+      "lspSha256": "858234e04e881b11dab9ae31fe6e14829ce85f11215a0261cb01baf4a1a55e73",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "3ebba0d1749775a5717b212b13d353460be051e1b633405c810a192ed9a987cf",
+      "checksSha256": "ae25125459c9383031538a27a793729bfd6d414ba36694b3ea759baf061a5939",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "08-collar-section",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 12753,
+      "modelUsage": {
+        "input_tokens": 28292,
+        "output_tokens": 390
+      },
+      "questions": [],
+      "specSha256": "d8951e37890dce861f2be5f967b0f415ab03f240473dec5291dcd2de6ecb114d",
+      "gradePassed": true,
+      "lspSha256": "4fdb5386b2d75783afa9feae277e7f0b622525cc5d3684a90fb93b6c0999dc04",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9dfaa16c8e471d986935641fed6d1c620fb3259d38829358ed5a0c04163018ff",
+      "checksSha256": "b4536a6a1fcb92bb9493579e4a6427a8a554598da1ffc5a55d0ed2e80df4ecfe",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "09-counterbore-plate",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 11669,
+      "modelUsage": {
+        "input_tokens": 28288,
+        "output_tokens": 419
+      },
+      "questions": [],
+      "specSha256": "5dbd5def14f23d994808c7e35ba5135bd407daa5d3cff592e4a1d28f92696083",
+      "gradePassed": true,
+      "lspSha256": "ea539fb60992693357e070668ab9dd38e0bf4e3ac5977966d92b76d90482880a",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5cc6f7674f68400d90c7f533465f81b3f94a8fe9826acc9ea09324aa2c447671",
+      "checksSha256": "7e8ae751c49a14b35f1d6af68636a630e668e21eae407a259b5ebae6fb8d8d5d",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "10-tapped-pcd",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8958,
+      "modelUsage": {
+        "input_tokens": 28278,
+        "output_tokens": 265
+      },
+      "questions": [],
+      "specSha256": "bc0a40dfe9c12acc6e4acc4fd5be6e493fdf166780b79ff18644b4eaa980f803",
+      "gradePassed": true,
+      "lspSha256": "f1daba994de870840c5c9b4e0edcb8d8a9fe7a27364a8a6bcfb5229d0aca7ec7",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6b75fe349c386db0091b6bb2a9519db015eacb074bf67f6160dceb19529384a0",
+      "checksSha256": "935f1707021a8736d2e1b9fad858c05d544b5c2ce96c9a2d0754bc4b3757c3f9",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "11-keyseat-section",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8709,
+      "modelUsage": {
+        "input_tokens": 28242,
+        "output_tokens": 264
+      },
+      "questions": [],
+      "specSha256": "853db7d09440639fc78d88299801a3bf524a2143d4fb85fdc71d00f80caaefe3",
+      "gradePassed": true,
+      "lspSha256": "d28ba45c1e505053ffb26bb9917d6062ec708aa5b189d2966e35678a34094bc1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "dc30e477103f2977812da2b0213ca4b2ac29d4a8a75f12700359e3badf2d3f60",
+      "checksSha256": "fe585783f787ff05dc312e97f95ccefe64f081ff0e5acf7a3867140c348613b5",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "12-hub-keyway",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 10802,
+      "modelUsage": {
+        "input_tokens": 28262,
+        "output_tokens": 365
+      },
+      "questions": [],
+      "specSha256": "1fcf25febf60bba15539b94def0d9ec36c119346c465abf65e9a7d57079f0706",
+      "gradePassed": true,
+      "lspSha256": "8618d85e00903d71127908d05870386df0628dc71a5296c11372ddcea61eebee",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "8e6ca2ae424f080530d10de55e7c479258b46702e357b08715a767a58ca72d30",
+      "checksSha256": "cf09caf464be724345d58f707d282bc662a2e9530911b08b1487ce6760d6253a",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "13-threaded-stud",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 9741,
+      "modelUsage": {
+        "input_tokens": 28311,
+        "output_tokens": 335
+      },
+      "questions": [],
+      "specSha256": "972f4c69878530792deab096014bdcbeaf4815ce8bb2114451480e13b2ffba9d",
+      "gradePassed": true,
+      "lspSha256": "9745c7d89970dc1804baff6ecbca64f3f0dcb772350ee686ff3d69bc65e4eb66",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "928c323ceb8b9f95b671cccaf20cf9148f39c78bcc96ab8fed4287bcfcf1bbfe",
+      "checksSha256": "7289762e035b096870a877684fc29f906f179b8ea784524f04f43c139bd137d3",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "14-fit-spindle",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 15363,
+      "modelUsage": {
+        "input_tokens": 28305,
+        "output_tokens": 589
+      },
+      "questions": [],
+      "specSha256": "e4c80085f3435b3b34f51dc1461a797dd0ef6b399af55e21935c36d1943cc8e0",
+      "gradePassed": true,
+      "lspSha256": "57d2489215eff2f5050877cb5d925e1f6b110a3587100c1eed8f2d89a3b1761f",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9461479a47279fe7fae96c0d79ebd580baa544edc6c2fa26e71050fd3b6a6882",
+      "checksSha256": "34b3fc6db0d501c6d5024d7cb60329abee9ffe1b16dfe9058ea16ed982f35798",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "15-surface-symbols",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8790,
+      "modelUsage": {
+        "input_tokens": 28310,
+        "output_tokens": 273
+      },
+      "questions": [],
+      "specSha256": "7501990a4b5c724de85cb811f6c77daa9c8851d09b8849cb3f4bc48408bba71a",
+      "gradePassed": true,
+      "lspSha256": "b0846d3648575e8e85af7e8fe079d7d07c331f8e82ba3bb198511f28e504530f",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "29c1de8bda4882b9668457204ee962df43ca3eb7cb41ba1c0bd5749fad3df9d6",
+      "checksSha256": "426850420e0380d9cb55bf77200efd385ca8e870ad63e486f64f992c5f5bee9d",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "16-datum-perpendicularity",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 8951,
+      "modelUsage": {
+        "input_tokens": 28301,
+        "output_tokens": 294
+      },
+      "questions": [],
+      "specSha256": "2cac61d016e38d85c8053861811d6689b3592433e4f54f7350fee317c4135c2f",
+      "gradePassed": true,
+      "lspSha256": "1d7ba7bba24e7b6dbf82f9f5237dd434950aa1e69c48802f9f30c1b88e4edb46",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "00b5f9a907b31c5eb9b0f99a436c92d9ee6d00962c33990c175f172c86fd9ac7",
+      "checksSha256": "fcad52b2dc0af4d05d70cd1e65739529313058d484644de46a8cf575d9983916",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "17-position-tolerance",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13729,
+      "modelUsage": {
+        "input_tokens": 28342,
+        "output_tokens": 466
+      },
+      "questions": [],
+      "specSha256": "81381987836ed45cca95f4d62a509508cfa87408c9d0c8e60ea74a0542ecc6f7",
+      "gradePassed": true,
+      "lspSha256": "6893309746d09ee7d2c8426ec29a8ea3702f9ff5c437b59d50bde04d2308f100",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5790c088860ce5e8b1eb81ad74dc32e49848ca00fcb516b0d810b1e5b831c6e7",
+      "checksSha256": "120ea93a229942efb6b25251f96a5fd5b9537a86c125362fdbf2544f4613ca8f",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "18-flange-section",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 18195,
+      "modelUsage": {
+        "input_tokens": 28439,
+        "output_tokens": 743
+      },
+      "questions": [],
+      "specSha256": "a10c76643188a5cb122538d37ec2e666d9517ecf3ee10587d903f1c716d23f59",
+      "gradePassed": true,
+      "lspSha256": "713b35df09e2d4718d6e229924d6e057b4fcc4136f011761b3ebd48a476bb3d1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "f586fa3c7381d13c4cb5541fe33f676bb122bfa82094807a138639c9c04cb1dd",
+      "checksSha256": "ac963be456e6b480fa510a8efe146335128ed5064169cb17f4a8aca37c940317",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "19-countersink-cover",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 11258,
+      "modelUsage": {
+        "input_tokens": 28328,
+        "output_tokens": 385
+      },
+      "questions": [],
+      "specSha256": "1a066ae32d526ebeeceae7f63fec424e3328562400f8f022973dcd7c35ffd571",
+      "gradePassed": true,
+      "lspSha256": "08afc4577922a5fca375242b757fbf801560deb3c2960ca20d935d885841a663",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "c43e36e70957f12ad0e521244fef36a53deb94b360117f9feae40bbe675cd7f7",
+      "checksSha256": "d88b10a187d481bf53f423aecdc77b29a0288cb439d4f858298e5e35189f061a",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "20-gear-blank",
+      "variant": "codex",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13373,
+      "modelUsage": {
+        "input_tokens": 28433,
+        "output_tokens": 502
+      },
+      "questions": [],
+      "specSha256": "f0ba040b58d2ca472cf172192505ea789250d5a73e1775a41f6f3abfb8f287ff",
+      "gradePassed": true,
+      "lspSha256": "84946051a812eae0b5070fde76f0388cf722628d2ff9d7b40644fb50d835b696",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "0fdda0b2eccdbd770279505a61f6ae416a0841d467199a0c1a7a0d26069e080c",
+      "checksSha256": "0d50da16f9d49130e9cee3d5421c48f2d1e1e8bb640f4d566c79d03cf52cf9e1",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "01-base-plate",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 19790,
+      "modelUsage": {
+        "input_tokens": 46500,
+        "output_tokens": 741
+      },
+      "questions": [],
+      "specSha256": "34be7e74e46d24fc311bf31bde887f063d46c645e490558f4b0b7f44c84a5c2c",
+      "gradePassed": true,
+      "lspSha256": "756c6b97aa862de853d86d8f492c7f8ad6e813482563e9b3f72e4b9e769fc439",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "541de4d5ac8557b08c57f2217c3b9240a713b1fae8904e04008af16d5da70da2",
+      "checksSha256": "4e1f7d21407daac36398be5d32297c4618b352671f255ce59962b26d5f00e205",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "02-washer",
+      "variant": "dual",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 4441,
+      "modelUsage": {
+        "input_tokens": 17464,
+        "output_tokens": 157
+      },
+      "questions": [
+        "「M10 平座金」の文字の挿入位置（左側ベースラインの座標 [x, y]、単位 mm）を指定してください。「座金の下」だけでは位置を一意に決められません。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5d6f99c7b424fb40e411dcd72d9d638500d94ba2acc785fb93b23c2eb15c00b9",
+      "checksSha256": "efb91544efa7b1604db0c5a14d4e7d7a1d8074a028d834f5da8a9da903906739",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "03-flange",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 15816,
+      "modelUsage": {
+        "input_tokens": 46149,
+        "output_tokens": 554
+      },
+      "questions": [],
+      "specSha256": "37460982049b2e85e68c89a548979c099b157badd6ad8a7b4d355a9a10a84cf0",
+      "gradePassed": true,
+      "lspSha256": "930d23b961edf47594ab27aac3d1d8f05d2d0d78c73a39ad1882af24dc6318ad",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "309ffa25151dd4288e653a85464a2b3e0765124aaa6c2e4294bdbc9651c0f167",
+      "checksSha256": "2d090b7a40569ca6cf7b95be2fbc9bf3396871d2fbc511990473631746cf5164",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "04-l-bracket",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 12658,
+      "modelUsage": {
+        "input_tokens": 46053,
+        "output_tokens": 316
+      },
+      "questions": [],
+      "specSha256": "07feebe3e4d67fc655efd7b572e360a278dec09a70b520dc8ce0499965638f76",
+      "gradePassed": true,
+      "lspSha256": "0538a5c7bcdd79f899617c93858043d2ab15aafa2fba61b92df4bf473ea72623",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6ae84f7fc8863f9e8a450633b0ae8d2191a04635f9bd519f432168ed190a1d59",
+      "checksSha256": "a3cedb5487a6ef8e8dd60384f964c89c1581912ad1f6a4231a10c71a685ea7d9",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "05-stepped-shaft",
+      "variant": "dual",
+      "outcome": "unverified",
+      "reason": "generation needs clarification",
+      "corrections": 0,
+      "elapsedMs": 7397,
+      "modelUsage": {
+        "input_tokens": 17550,
+        "output_tokens": 300
+      },
+      "questions": [
+        "材質文字「S45C」の挿入位置（文字の左ベースライン点のX・Y座標、単位mm）を指定してください。「軸の上」だけでは、必須項目の配置座標を確定できません。"
+      ],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5c6e612beb1e7cf7a6d81c2e9daa5bbf2ff16d15558d1b0286171c5c80a0eb51",
+      "checksSha256": "862ee061ccc99e365470a79b8498b3f49d08f159b8c8917767274ff4170e0882",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "06-plate-dims",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 13085,
+      "modelUsage": {
+        "input_tokens": 46056,
+        "output_tokens": 393
+      },
+      "questions": [],
+      "specSha256": "4384536827b71ee9bc3834b312ea5e3646348d41ba739a5d03785bebcb09e3b3",
+      "gradePassed": true,
+      "lspSha256": "ef06d9256ab973585b635a0a02c7ffc838ef8176b9e4ba0f91a8dd19910f3c30",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "27346a3eb05b713a84f31ee1591cdc56249a826f07d0b6adad8ed2e671609db1",
+      "checksSha256": "cdb495f4a9758c6c8b6725be7bf00128a071e9b0dd81c2d6357d2fe59fe9bcf7",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "07-washer-2to1",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 15128,
+      "modelUsage": {
+        "input_tokens": 46167,
+        "output_tokens": 515
+      },
+      "questions": [],
+      "specSha256": "4e7fcb600ea9238dc04a627600e57330d0e3170a611d75300c5bd0151375aec7",
+      "gradePassed": true,
+      "lspSha256": "858234e04e881b11dab9ae31fe6e14829ce85f11215a0261cb01baf4a1a55e73",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "3ebba0d1749775a5717b212b13d353460be051e1b633405c810a192ed9a987cf",
+      "checksSha256": "ae25125459c9383031538a27a793729bfd6d414ba36694b3ea759baf061a5939",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "08-collar-section",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 22221,
+      "modelUsage": {
+        "input_tokens": 46763,
+        "output_tokens": 843
+      },
+      "questions": [],
+      "specSha256": "587bdd384c09e418fae7191e20959888b6802c52521ffdf92b4bcbf373a50578",
+      "gradePassed": true,
+      "lspSha256": "828fac90fbb236ccc49840becd8874939ad7f9e056eb8cc6cb94f2c1baf378e1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9dfaa16c8e471d986935641fed6d1c620fb3259d38829358ed5a0c04163018ff",
+      "checksSha256": "b4536a6a1fcb92bb9493579e4a6427a8a554598da1ffc5a55d0ed2e80df4ecfe",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "09-counterbore-plate",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 22522,
+      "modelUsage": {
+        "input_tokens": 46787,
+        "output_tokens": 880
+      },
+      "questions": [],
+      "specSha256": "1d0b039d346000ff18a3539ab1673a4e37652d56240f275fce77584400d90807",
+      "gradePassed": true,
+      "lspSha256": "13b6f6d4fbf9cfd8aa9edfae6adef9901af391b6fe170efedeabe958b90c7a34",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "5cc6f7674f68400d90c7f533465f81b3f94a8fe9826acc9ea09324aa2c447671",
+      "checksSha256": "7e8ae751c49a14b35f1d6af68636a630e668e21eae407a259b5ebae6fb8d8d5d",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "10-tapped-pcd",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 19205,
+      "modelUsage": {
+        "input_tokens": 46527,
+        "output_tokens": 681
+      },
+      "questions": [],
+      "specSha256": "bd2d24c5f203d13fe620e219bd93d67caaa89698766a1a93d6155bb0658d3ec8",
+      "gradePassed": true,
+      "lspSha256": "f1daba994de870840c5c9b4e0edcb8d8a9fe7a27364a8a6bcfb5229d0aca7ec7",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "6b75fe349c386db0091b6bb2a9519db015eacb074bf67f6160dceb19529384a0",
+      "checksSha256": "935f1707021a8736d2e1b9fad858c05d544b5c2ce96c9a2d0754bc4b3757c3f9",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "11-keyseat-section",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 16687,
+      "modelUsage": {
+        "input_tokens": 46289,
+        "output_tokens": 577
+      },
+      "questions": [],
+      "specSha256": "853db7d09440639fc78d88299801a3bf524a2143d4fb85fdc71d00f80caaefe3",
+      "gradePassed": true,
+      "lspSha256": "d28ba45c1e505053ffb26bb9917d6062ec708aa5b189d2966e35678a34094bc1",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "dc30e477103f2977812da2b0213ca4b2ac29d4a8a75f12700359e3badf2d3f60",
+      "checksSha256": "fe585783f787ff05dc312e97f95ccefe64f081ff0e5acf7a3867140c348613b5",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "12-hub-keyway",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 19450,
+      "modelUsage": {
+        "input_tokens": 46431,
+        "output_tokens": 741
+      },
+      "questions": [],
+      "specSha256": "59ee9db51604bd615dfd1e1a2de8c340eb54d1bc01cb8bfef93c68582818474c",
+      "gradePassed": true,
+      "lspSha256": "5a41d4d7bfa67c100f285611b93658375feec8d5f1b31e6d1679a6d8730846dd",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "8e6ca2ae424f080530d10de55e7c479258b46702e357b08715a767a58ca72d30",
+      "checksSha256": "cf09caf464be724345d58f707d282bc662a2e9530911b08b1487ce6760d6253a",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "13-threaded-stud",
+      "variant": "dual",
+      "outcome": "stopped",
+      "reason": "same failure repeated",
+      "corrections": 1,
+      "elapsedMs": 33321,
+      "modelUsage": {
+        "input_tokens": 35298,
+        "output_tokens": 1527
+      },
+      "questions": [],
+      "specSha256": "ac58454dc1c2f055dc84626cb5ea4664a69e0657674e0301e198ac748fcb2f85",
+      "gradePassed": false,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "928c323ceb8b9f95b671cccaf20cf9148f39c78bcc96ab8fed4287bcfcf1bbfe",
+      "checksSha256": "7289762e035b096870a877684fc29f906f179b8ea784524f04f43c139bd137d3",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "14-fit-spindle",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 31901,
+      "modelUsage": {
+        "input_tokens": 47006,
+        "output_tokens": 1355
+      },
+      "questions": [],
+      "specSha256": "86a2b21de0ae13576a0fd2005de72e2eba9f2c461780e0148b2e5aebb9c918c2",
+      "gradePassed": true,
+      "lspSha256": "c7dec1194bb90251160d9e0dd86781d870f411af5eeaf355526d6b3aa5a95250",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "9461479a47279fe7fae96c0d79ebd580baa544edc6c2fa26e71050fd3b6a6882",
+      "checksSha256": "34b3fc6db0d501c6d5024d7cb60329abee9ffe1b16dfe9058ea16ed982f35798",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "15-surface-symbols",
+      "variant": "dual",
+      "outcome": "eval_passed",
+      "reason": "all fixed synthetic task gates passed",
+      "corrections": 0,
+      "elapsedMs": 17544,
+      "modelUsage": {
+        "input_tokens": 46514,
+        "output_tokens": 621
+      },
+      "questions": [],
+      "specSha256": "7501990a4b5c724de85cb811f6c77daa9c8851d09b8849cb3f4bc48408bba71a",
+      "gradePassed": true,
+      "lspSha256": "b0846d3648575e8e85af7e8fe079d7d07c331f8e82ba3bb198511f28e504530f",
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "29c1de8bda4882b9668457204ee962df43ca3eb7cb41ba1c0bd5749fad3df9d6",
+      "checksSha256": "426850420e0380d9cb55bf77200efd385ca8e870ad63e486f64f992c5f5bee9d",
+      "harnessInvocations": 2
+    },
+    {
+      "taskId": "16-datum-perpendicularity",
+      "variant": "dual",
+      "outcome": "unverified",
+      "reason": "harness failed: complete; inspect private logs",
+      "corrections": 0,
+      "elapsedMs": 1082,
+      "modelUsage": null,
+      "questions": [],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": "acda9a02cd885108ec03fafa4959524804cc750f6ddc8c2286ae1a5f55bab58c",
+      "requirementsSha256": "00b5f9a907b31c5eb9b0f99a436c92d9ee6d00962c33990c175f172c86fd9ac7",
+      "checksSha256": "fcad52b2dc0af4d05d70cd1e65739529313058d484644de46a8cf575d9983916",
+      "harnessInvocations": 1
+    },
+    {
+      "taskId": "17-position-tolerance",
+      "variant": "dual",
+      "outcome": "stopped",
+      "reason": "suite stopped by earlier interrupt or harness failure; not run",
+      "corrections": 0,
+      "elapsedMs": null,
+      "modelUsage": null,
+      "questions": [],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": null,
+      "requirementsSha256": null,
+      "checksSha256": null,
+      "harnessInvocations": 0
+    },
+    {
+      "taskId": "18-flange-section",
+      "variant": "dual",
+      "outcome": "stopped",
+      "reason": "suite stopped by earlier interrupt or harness failure; not run",
+      "corrections": 0,
+      "elapsedMs": null,
+      "modelUsage": null,
+      "questions": [],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": null,
+      "requirementsSha256": null,
+      "checksSha256": null,
+      "harnessInvocations": 0
+    },
+    {
+      "taskId": "19-countersink-cover",
+      "variant": "dual",
+      "outcome": "stopped",
+      "reason": "suite stopped by earlier interrupt or harness failure; not run",
+      "corrections": 0,
+      "elapsedMs": null,
+      "modelUsage": null,
+      "questions": [],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": null,
+      "requirementsSha256": null,
+      "checksSha256": null,
+      "harnessInvocations": 0
+    },
+    {
+      "taskId": "20-gear-blank",
+      "variant": "dual",
+      "outcome": "stopped",
+      "reason": "suite stopped by earlier interrupt or harness failure; not run",
+      "corrections": 0,
+      "elapsedMs": null,
+      "modelUsage": null,
+      "questions": [],
+      "specSha256": null,
+      "gradePassed": null,
+      "lspSha256": null,
+      "cliSha256": null,
+      "requirementsSha256": null,
+      "checksSha256": null,
+      "harnessInvocations": 0
+    }
+  ],
+  "protocol": {
+    "tasks": [
+      "01-base-plate",
+      "02-washer",
+      "03-flange",
+      "04-l-bracket",
+      "05-stepped-shaft",
+      "06-plate-dims",
+      "07-washer-2to1",
+      "08-collar-section",
+      "09-counterbore-plate",
+      "10-tapped-pcd",
+      "11-keyseat-section",
+      "12-hub-keyway",
+      "13-threaded-stud",
+      "14-fit-spindle",
+      "15-surface-symbols",
+      "16-datum-perpendicularity",
+      "17-position-tolerance",
+      "18-flange-section",
+      "19-countersink-cover",
+      "20-gear-blank"
+    ],
+    "variants": [
+      "freehand",
+      "codex",
+      "dual"
+    ],
+    "maxCorrections": 3,
+    "schemaSha256": "28e562b869fe844de2e5ecd65b85235dfe8ec4b9ed4f7da8da29eadae89f9a3a",
+    "guideSha256": "2fba26e5817f9c93af5d0a0fd1f0923fcb558333d1cb95b3ddc80148066e0bac",
+    "diagnosticsGuideSha256": "9a36f6080bfa5e1d8f4df880149594154271425c12598b20ab725653e8e2042d"
+  },
+  "modelIdentity": {
+    "freehand": "matched_final_event",
+    "codex": "requested_cli_only"
+  }
+}

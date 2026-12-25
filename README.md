@@ -194,13 +194,15 @@ str("_E"))`, or with the unchecked `raw(...)`.
 Examples are `examples/hello_line.nim` and `examples/floor_plan.nim`; design
 records are in `docs/design/`.
 
-## Freehand + Codex (optional P1 / P2)
+## Freehand + Codex / local workbench (optional)
 
 The [workflow guide](docs/agents/agent-workflow.md) covers MCP setup, separate
 creation/review roles, and an offline runner for three synthetic tasks.
 Run `./dev agent-test` with host Python 3.10+ to check mocks and the real CLI/MCP.
 Opt-in isolated backends and all-20-task summaries are available; see the
-[evaluation guide](evals/backends/README.md). Live model comparisons, OpenUI and CAD automation remain unverified or unimplemented.
+[evaluation guide](evals/backends/README.md). Subscription-only [live trials](evals/results/20261226-subscription-comparison.json) favor a single-agent workflow.
+The [local workbench](docs/agents/workbench.md) adds same-revision human approval,
+an optional OpenUI fixture and a local Linux/WSL bundle. Model-generated UI and CAD automation are not adopted.
 `fixture_passed` is not human approval or a manufacturing guarantee.
 
 ## Development

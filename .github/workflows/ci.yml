@@ -91,3 +91,39 @@ jobs:
 
       - name: Run mock contracts, isolated backends and all twenty CLI/MCP tasks without models
         run: scripts/test-agent-workflow.sh --no-build
+
+  workbench:
+    name: local workbench browser and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+      - name: Build existing CLI
+        run: |
+          mkdir -p bin
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/work" -w /work \
+            nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c \
+            nim c --hints:off --path:src --out:bin/autolispc src/autolispc.nim
+      - name: Build optional frontend
+        working-directory: integrations/openui
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npx prettier --check src tests package.json tsconfig.json index.html
+          npm audit --audit-level=high
+          npx playwright install --with-deps chromium
+      - name: Test browser workflow without models
+        working-directory: integrations/openui
+        run: npm test
+      - name: Package and test extracted runtime
+        run: |
+          scripts/package-workbench.sh --no-build
+          mkdir -p /tmp/workbench-bundle
+          tar -xzf dist/autolisp-workbench-0.1.0-linux-x64.tar.gz -C /tmp/workbench-bundle
+          cd integrations/openui
+          WORKBENCH_ROOT=/tmp/workbench-bundle/autolisp-workbench-0.1.0-linux-x64 npm test

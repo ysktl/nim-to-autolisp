@@ -126,3 +126,15 @@ suite "spec schema":
     for t in entityTypeNames():
       check defs.hasKey(t)
       check defs[t]["properties"]["type"]["const"].getStr == t
+
+  test "coordinate arrays do not collide with the POINT entity definition":
+    let defs = specSchema()["$defs"]
+    check defs["coordinate"]["type"].getStr == "array"
+    check defs["coordinate"]["minItems"].getInt == 2
+    check defs["coordinate"]["maxItems"].getInt == 3
+    check defs["coordinate"]["items"]["type"].getStr == "number"
+    check defs["line"]["properties"]["from"]["$ref"].getStr == "#/$defs/coordinate"
+    check defs["circle"]["properties"]["center"]["$ref"].getStr == "#/$defs/coordinate"
+    check defs["point"]["type"].getStr == "object"
+    check defs["point"]["properties"]["type"]["const"].getStr == "point"
+    check defs["point"]["properties"]["at"]["$ref"].getStr == "#/$defs/coordinate"

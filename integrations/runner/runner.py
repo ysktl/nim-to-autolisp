@@ -297,6 +297,8 @@ class Runner:
                 "unverified", str(exc) or "interrupted", ["FR-02", "FR-04"]
             )
         finally:
+            if hasattr(backend, "close"):
+                backend.close()
             self.manifest["elapsedMs"] = round((time.monotonic() - started) * 1000)
             self.save()
 
