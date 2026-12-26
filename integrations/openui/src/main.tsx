@@ -362,7 +362,7 @@ function App() {
                     "OpenUIからの実行・承認操作は許可されません。固定操作を使ってください。",
                   )
                 }
-                onError={() => setUIError(true)}
+                onError={(errors) => setUIError(errors.length > 0)}
               />
             </Boundary>
           ) : (
