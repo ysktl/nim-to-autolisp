@@ -4,6 +4,8 @@ Dec 15, 2026 · @ysktl
 
 ## 進捗
 
+- 2026-12-27: [卓上ボール盤の三面図作例（R02）](examples/drill-press-a2.md)を追加。生成LSPは利用者がAutoCAD 2027で正常作図を確認したと報告。対象ハッシュと確認範囲を作例ページに記録。2018の未確認や1.0の完成条件は変更しない。
+
 | マイルストーン | 状態 |
 | --- | --- |
 | 0.2 仕様と CLI | 通過条件を満たした（2026-12-15）。`examples/hello_line.json` と `examples/floor_plan.json` が Nim 版とバイト単位で同じ .lsp になり、CI（`scripts/check-spec-parity.sh`）で毎回確かめる。設計は `docs/design/0002-drawing-spec.md` |
