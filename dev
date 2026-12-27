@@ -49,7 +49,7 @@ case "$cmd" in
   image)   build_image ;;
   workbench) cd "$REPO"; exec python3 -m integrations.workbench "$@" ;;
   agent-test) exec "$REPO/scripts/test-agent-workflow.sh" "$@" ;;
-  test)    in_container nimble --accept test "$@" ;;
+  test)    in_container sh -c 'scripts/test-nim-runner.sh && exec scripts/test-nim.sh "$@"' sh "$@" ;;
   build)   in_container nimble --accept build "$@" ;;
   example)
     [[ $# -ge 1 ]] || die 'usage: ./dev example <name>   (name of a file in examples/, without .nim)'

@@ -19,17 +19,24 @@ concurrency:
 
 jobs:
   test:
-    name: nimble test
+    name: Nim tests (offline)
     runs-on: ubuntu-latest
-    container:
-      image: nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       # ./dev test
-      - run: nimble --accept test
+      # A fresh Nimble cache tries to download packages.json even with --offline.
+      # This standard-library-only suite needs no package manager or registry.
+      - name: Run test runner contracts and all Nim tests without network
+        run: |
+          docker run --rm --network none \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e NIMBLE_DIR=/tmp/nimble -e XDG_CACHE_HOME=/tmp/cache \
+            -v "$PWD:/work" -w /work \
+            nimlang/nim:2.4.0@sha256:90010b41fe07ef09c9f489062cf04e5b7cbbeeafb03d90058588deab46f2798c \
+            sh -c 'scripts/test-nim-runner.sh && scripts/test-nim.sh'
 
   examples:
     name: examples and .lsp check
