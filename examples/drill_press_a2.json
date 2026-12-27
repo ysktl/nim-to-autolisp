@@ -1,0 +1,1300 @@
+{
+  "$schema": "../schema/drawing-spec.schema.json",
+  "specVersion": 1,
+  "command": "DRILLPRESS",
+  "comment": "Bench drill press envelope study, revision 02. Dimensions in mm. Schematic geometry only; not for manufacture.",
+  "sheet": {
+    "size": "A2",
+    "orientation": "landscape",
+    "scale": "1:5",
+    "center": [
+      250,
+      650
+    ],
+    "title": {
+      "name": "卓上ボール盤 外形参考図",
+      "number": "DP-CONCEPT-001-R02",
+      "drawnBy": "nim-to-autolisp",
+      "date": "2026-12-27"
+    }
+  },
+  "entities": [
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -650,
+          0
+        ],
+        [
+          -350,
+          0
+        ],
+        [
+          -350,
+          45
+        ],
+        [
+          -650,
+          45
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -535,
+        45
+      ],
+      "to": [
+        -535,
+        315
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -465,
+        45
+      ],
+      "to": [
+        -465,
+        315
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -535,
+        345
+      ],
+      "to": [
+        -535,
+        620
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -465,
+        345
+      ],
+      "to": [
+        -465,
+        620
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -630,
+          315
+        ],
+        [
+          -370,
+          315
+        ],
+        [
+          -370,
+          345
+        ],
+        [
+          -630,
+          345
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -570,
+          620
+        ],
+        [
+          -430,
+          620
+        ],
+        [
+          -430,
+          760
+        ],
+        [
+          -570,
+          760
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -610,
+          760
+        ],
+        [
+          -390,
+          760
+        ],
+        [
+          -390,
+          790
+        ],
+        [
+          -400,
+          800
+        ],
+        [
+          -600,
+          800
+        ],
+        [
+          -610,
+          790
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -518,
+          545
+        ],
+        [
+          -482,
+          545
+        ],
+        [
+          -482,
+          620
+        ],
+        [
+          -518,
+          620
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -530,
+          545
+        ],
+        [
+          -470,
+          545
+        ],
+        [
+          -470,
+          500
+        ],
+        [
+          -480,
+          475
+        ],
+        [
+          -520,
+          475
+        ],
+        [
+          -530,
+          500
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          -507,
+          475
+        ],
+        [
+          -507,
+          410
+        ],
+        [
+          -500,
+          400
+        ],
+        [
+          -493,
+          410
+        ],
+        [
+          -493,
+          475
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        -507,
+        430
+      ],
+      "to": [
+        -493,
+        455
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        -507,
+        450
+      ],
+      "to": [
+        -493,
+        475
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        -530,
+        525
+      ],
+      "to": [
+        -470,
+        525
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        -530,
+        500
+      ],
+      "to": [
+        -470,
+        500
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -430,
+        690
+      ],
+      "to": [
+        -380,
+        690
+      ]
+    },
+    {
+      "type": "circle",
+      "layer": "OUTLINE",
+      "center": [
+        -365,
+        690
+      ],
+      "radius": 15
+    },
+    {
+      "type": "line",
+      "layer": "CENTER",
+      "from": [
+        -500,
+        -20
+      ],
+      "to": [
+        -500,
+        830
+      ]
+    },
+    {
+      "type": "dim-linear",
+      "layer": "THIN",
+      "from": [
+        -650,
+        0
+      ],
+      "to": [
+        -350,
+        0
+      ],
+      "at": [
+        -500,
+        -65
+      ],
+      "direction": "horizontal"
+    },
+    {
+      "type": "dim-linear",
+      "layer": "THIN",
+      "from": [
+        -650,
+        0
+      ],
+      "to": [
+        -600,
+        800
+      ],
+      "at": [
+        -790,
+        400
+      ],
+      "direction": "vertical"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        -600,
+        -145
+      ],
+      "height": 25,
+      "text": "正面図"
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          150,
+          0
+        ],
+        [
+          650,
+          0
+        ],
+        [
+          650,
+          45
+        ],
+        [
+          150,
+          45
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        515,
+        45
+      ],
+      "to": [
+        515,
+        285
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        585,
+        45
+      ],
+      "to": [
+        585,
+        285
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        515,
+        335
+      ],
+      "to": [
+        515,
+        640
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        585,
+        335
+      ],
+      "to": [
+        585,
+        640
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          200,
+          315
+        ],
+        [
+          480,
+          315
+        ],
+        [
+          480,
+          345
+        ],
+        [
+          200,
+          345
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          480,
+          315
+        ],
+        [
+          500,
+          315
+        ],
+        [
+          500,
+          285
+        ],
+        [
+          585,
+          285
+        ],
+        [
+          585,
+          335
+        ],
+        [
+          480,
+          335
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          260,
+          620
+        ],
+        [
+          480,
+          620
+        ],
+        [
+          480,
+          655
+        ],
+        [
+          550,
+          655
+        ],
+        [
+          550,
+          760
+        ],
+        [
+          260,
+          760
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          190,
+          760
+        ],
+        [
+          620,
+          760
+        ],
+        [
+          620,
+          790
+        ],
+        [
+          610,
+          800
+        ],
+        [
+          200,
+          800
+        ],
+        [
+          190,
+          790
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          550,
+          655
+        ],
+        [
+          550,
+          640
+        ],
+        [
+          640,
+          640
+        ],
+        [
+          640,
+          755
+        ],
+        [
+          550,
+          755
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        615,
+        640
+      ],
+      "to": [
+        615,
+        755
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        565,
+        665
+      ],
+      "to": [
+        605,
+        665
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        565,
+        685
+      ],
+      "to": [
+        605,
+        685
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        565,
+        705
+      ],
+      "to": [
+        605,
+        705
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        565,
+        725
+      ],
+      "to": [
+        605,
+        725
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          307,
+          545
+        ],
+        [
+          343,
+          545
+        ],
+        [
+          343,
+          620
+        ],
+        [
+          307,
+          620
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          295,
+          545
+        ],
+        [
+          355,
+          545
+        ],
+        [
+          355,
+          500
+        ],
+        [
+          345,
+          475
+        ],
+        [
+          305,
+          475
+        ],
+        [
+          295,
+          500
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          318,
+          475
+        ],
+        [
+          318,
+          410
+        ],
+        [
+          325,
+          400
+        ],
+        [
+          332,
+          410
+        ],
+        [
+          332,
+          475
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        318,
+        430
+      ],
+      "to": [
+        332,
+        455
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        318,
+        450
+      ],
+      "to": [
+        332,
+        475
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        295,
+        525
+      ],
+      "to": [
+        355,
+        525
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "THIN",
+      "from": [
+        295,
+        500
+      ],
+      "to": [
+        355,
+        500
+      ]
+    },
+    {
+      "type": "circle",
+      "layer": "OUTLINE",
+      "center": [
+        420,
+        690
+      ],
+      "radius": 12
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        432,
+        690
+      ],
+      "to": [
+        485,
+        690
+      ]
+    },
+    {
+      "type": "circle",
+      "layer": "OUTLINE",
+      "center": [
+        500,
+        690
+      ],
+      "radius": 15
+    },
+    {
+      "type": "line",
+      "layer": "CENTER",
+      "from": [
+        325,
+        365
+      ],
+      "to": [
+        325,
+        815
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "CENTER",
+      "from": [
+        550,
+        30
+      ],
+      "to": [
+        550,
+        620
+      ]
+    },
+    {
+      "type": "dim-linear",
+      "layer": "THIN",
+      "from": [
+        150,
+        0
+      ],
+      "to": [
+        650,
+        0
+      ],
+      "at": [
+        400,
+        -65
+      ],
+      "direction": "horizontal"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        280,
+        -145
+      ],
+      "height": 25,
+      "text": "右側面図"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          620,
+          780
+        ],
+        [
+          735,
+          850
+        ],
+        [
+          820,
+          850
+        ]
+      ],
+      "text": "ベルトカバー"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          640,
+          710
+        ],
+        [
+          735,
+          720
+        ],
+        [
+          820,
+          720
+        ]
+      ],
+      "text": "モーター"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          585,
+          520
+        ],
+        [
+          735,
+          580
+        ],
+        [
+          820,
+          580
+        ]
+      ],
+      "text": "支柱"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          480,
+          345
+        ],
+        [
+          735,
+          420
+        ],
+        [
+          820,
+          420
+        ]
+      ],
+      "text": "テーブル"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          295,
+          520
+        ],
+        [
+          90,
+          555
+        ],
+        [
+          -70,
+          555
+        ]
+      ],
+      "text": "チャック"
+    },
+    {
+      "type": "leader",
+      "points": [
+        [
+          650,
+          25
+        ],
+        [
+          735,
+          155
+        ],
+        [
+          820,
+          155
+        ]
+      ],
+      "text": "ベース"
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -650,
+          1000
+        ],
+        [
+          -350,
+          1000
+        ],
+        [
+          -350,
+          1500
+        ],
+        [
+          -650,
+          1500
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "closed": true,
+      "vertices": [
+        [
+          -600,
+          1040
+        ],
+        [
+          -400,
+          1040
+        ],
+        [
+          -390,
+          1050
+        ],
+        [
+          -390,
+          1460
+        ],
+        [
+          -400,
+          1470
+        ],
+        [
+          -600,
+          1470
+        ],
+        [
+          -610,
+          1460
+        ],
+        [
+          -610,
+          1050
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          -610,
+          1050
+        ],
+        [
+          -630,
+          1050
+        ],
+        [
+          -630,
+          1330
+        ],
+        [
+          -610,
+          1330
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          -390,
+          1050
+        ],
+        [
+          -370,
+          1050
+        ],
+        [
+          -370,
+          1330
+        ],
+        [
+          -390,
+          1330
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "OUTLINE",
+      "vertices": [
+        [
+          -570,
+          1470
+        ],
+        [
+          -570,
+          1490
+        ],
+        [
+          -430,
+          1490
+        ],
+        [
+          -430,
+          1470
+        ]
+      ]
+    },
+    {
+      "type": "polyline",
+      "layer": "HIDDEN",
+      "vertices": [
+        [
+          -570,
+          1470
+        ],
+        [
+          -570,
+          1400
+        ],
+        [
+          -430,
+          1400
+        ],
+        [
+          -430,
+          1470
+        ]
+      ]
+    },
+    {
+      "type": "circle",
+      "layer": "HIDDEN",
+      "center": [
+        -500,
+        1400
+      ],
+      "radius": 35
+    },
+    {
+      "type": "circle",
+      "layer": "HIDDEN",
+      "center": [
+        -500,
+        1175
+      ],
+      "radius": 18
+    },
+    {
+      "type": "line",
+      "layer": "CENTER",
+      "from": [
+        -500,
+        980
+      ],
+      "to": [
+        -500,
+        1520
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "CENTER",
+      "from": [
+        -640,
+        1175
+      ],
+      "to": [
+        -360,
+        1175
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "HIDDEN",
+      "from": [
+        -430,
+        1270
+      ],
+      "to": [
+        -390,
+        1319.2308
+      ]
+    },
+    {
+      "type": "line",
+      "layer": "OUTLINE",
+      "from": [
+        -390,
+        1319.2308
+      ],
+      "to": [
+        -374.46,
+        1338.35
+      ]
+    },
+    {
+      "type": "circle",
+      "layer": "OUTLINE",
+      "center": [
+        -365,
+        1350
+      ],
+      "radius": 15
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        -600,
+        1550
+      ],
+      "height": 25,
+      "text": "平面図"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        -650,
+        940
+      ],
+      "height": 17.5,
+      "text": "手前（作業者側）"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1450
+      ],
+      "height": 35,
+      "text": "卓上ボール盤"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1390
+      ],
+      "height": 25,
+      "text": "外形参考図 / REV 02"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1315
+      ],
+      "height": 17.5,
+      "text": "外形：幅300 × 奥行500 × 高さ800 mm"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1270
+      ],
+      "height": 17.5,
+      "text": "単位：mm　縮尺：1:5（A2用紙）"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1225
+      ],
+      "height": 17.5,
+      "text": "配置：第三角法　内部機構は省略"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1140
+      ],
+      "height": 25,
+      "text": "概略図・製作には使用しない"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1090
+      ],
+      "height": 17.5,
+      "text": "各部の形状・配置は検討用の模式表現。"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1045
+      ],
+      "height": 17.5,
+      "text": "寸法値は仮の外形寸法のみを示す。"
+    },
+    {
+      "type": "text",
+      "layer": "THIN",
+      "at": [
+        150,
+        1000
+      ],
+      "height": 17.5,
+      "text": "プレビュー確認前・未承認"
+    }
+  ]
+}

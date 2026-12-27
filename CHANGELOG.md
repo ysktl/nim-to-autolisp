@@ -6,6 +6,16 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Bench drill press example (2026-12-27)
+
+- Add an A2, 1:5 three-view bench drill press envelope study (300 × 500 × 800 mm),
+  using DrawingSpec v1 only. Material, tolerances and machining capacity remain
+  unspecified; this is not a manufacturing drawing.
+- Pin its generated LSP and SVG; test the envelopes, measured dimensions and
+  cross-view registration. Record user-reported normal drawing in AutoCAD 2027
+  against the unchanged R02 LSP hash, without extending compatibility claims.
+- Existing examples, CLI/MCP/schema, diagnostics and compiler output are unchanged.
+
 ### Offline Nim unit tests (2026-12-27)
 
 - Run the standard-library-only Nim suite directly through a shared script in
@@ -130,6 +140,8 @@ milestones below are recorded by date. Details and the reasons are in
 - `docs/windows.md`: getting started on Windows.
 
 ### Output changes
+
+- Add `drill_press_a2.lsp` and its SVG golden for the new example only; no existing output changes.
 
 - TOLERANCE text writes an empty tolerance 2 field before the datums, so
   AutoCAD's frame editor shows the datum as the primary datum

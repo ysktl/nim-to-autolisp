@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1383.5 -1848.5 3267 2397" width="800" height="586.9605">
+<rect x="-1383.5" y="-1848.5" width="3267" height="2397" fill="#ffffff"/>
+<polygon data-layer="TITLE" points="-1235,400 1735,400 1735,-1700 -1235,-1700" stroke="#808080" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="FRAME" points="-1185,350 1685,350 1685,-1650 -1185,-1650" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="FRAME" x1="250" y1="400" x2="250" y2="325" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="FRAME" x1="250" y1="-1700" x2="250" y2="-1625" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="FRAME" x1="-1235" y1="-650" x2="-1160" y2="-650" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="FRAME" x1="1735" y1="-650" x2="1660" y2="-650" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="FRAME" points="985,350 1685,350 1685,180 985,180" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="TITLE" x1="985" y1="250" x2="1685" y2="250" stroke="#808080" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="TITLE" x1="985" y1="300" x2="1685" y2="300" stroke="#808080" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="TITLE" x1="1335" y1="350" x2="1335" y2="250" stroke="#808080" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="TITLE" x1="1510" y1="350" x2="1510" y2="250" stroke="#808080" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<text data-layer="TITLE" x="992.5" y="197.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="992.5" dy="0">図名</tspan></text>
+<text data-layer="TITLE" x="992.5" y="240" font-size="25" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="992.5" dy="0">卓上ボール盤 外形参考図</tspan></text>
+<text data-layer="TITLE" x="992.5" y="267.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="992.5" dy="0">図番</tspan></text>
+<text data-layer="TITLE" x="992.5" y="292.5" font-size="17.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="992.5" dy="0">DP-CONCEPT-001-R02</tspan></text>
+<text data-layer="TITLE" x="1342.5" y="267.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1342.5" dy="0">尺度</tspan></text>
+<text data-layer="TITLE" x="1342.5" y="292.5" font-size="17.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1342.5" dy="0">1:5</tspan></text>
+<text data-layer="TITLE" x="1517.5" y="267.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1517.5" dy="0">投影法</tspan></text>
+<text data-layer="TITLE" x="1517.5" y="292.5" font-size="17.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1517.5" dy="0">第三角法</tspan></text>
+<text data-layer="TITLE" x="992.5" y="317.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="992.5" dy="0">材質</tspan></text>
+<text data-layer="TITLE" x="1342.5" y="317.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1342.5" dy="0">作成</tspan></text>
+<text data-layer="TITLE" x="1342.5" y="342.5" font-size="17.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1342.5" dy="0">nim-to-autolisp</tspan></text>
+<text data-layer="TITLE" x="1517.5" y="317.5" font-size="12.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1517.5" dy="0">日付</tspan></text>
+<text data-layer="TITLE" x="1517.5" y="342.5" font-size="17.5" fill="#808080" font-family="sans-serif" text-anchor="start"><tspan x="1517.5" dy="0">2026-12-27</tspan></text>
+<polygon data-layer="OUTLINE" points="-650,0 -350,0 -350,-45 -650,-45" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="-535" y1="-45" x2="-535" y2="-315" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="-465" y1="-45" x2="-465" y2="-315" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="-535" y1="-345" x2="-535" y2="-620" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="-465" y1="-345" x2="-465" y2="-620" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-630,-315 -370,-315 -370,-345 -630,-345" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-570,-620 -430,-620 -430,-760 -570,-760" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-610,-760 -390,-760 -390,-790 -400,-800 -600,-800 -610,-790" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-518,-545 -482,-545 -482,-620 -518,-620" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-530,-545 -470,-545 -470,-500 -480,-475 -520,-475 -530,-500" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="-507,-475 -507,-410 -500,-400 -493,-410 -493,-475" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-507" y1="-430" x2="-493" y2="-455" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-507" y1="-450" x2="-493" y2="-475" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-530" y1="-525" x2="-470" y2="-525" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-530" y1="-500" x2="-470" y2="-500" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="-430" y1="-690" x2="-380" y2="-690" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<circle data-layer="OUTLINE" cx="-365" cy="-690" r="15" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="CENTER" x1="-500" y1="20" x2="-500" y2="-830" stroke="#e00000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="12 3 2 3"/>
+<line data-layer="THIN" x1="-650" y1="5" x2="-650" y2="75" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-350" y1="5" x2="-350" y2="75" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-650" y1="65" x2="-350" y2="65" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="THIN" points="-650,65 -635,67.5 -635,62.5" fill="#00a000" stroke="none"/>
+<polygon data-layer="THIN" points="-350,65 -365,62.5 -365,67.5" fill="#00a000" stroke="none"/>
+<text data-layer="THIN" x="-500" y="60" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="middle">300</text>
+<line data-layer="THIN" x1="-655" y1="0" x2="-800" y2="0" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-605" y1="-800" x2="-800" y2="-800" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="-790" y1="0" x2="-790" y2="-800" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="THIN" points="-790,0 -787.5,-15 -792.5,-15" fill="#00a000" stroke="none"/>
+<polygon data-layer="THIN" points="-790,-800 -792.5,-785 -787.5,-785" fill="#00a000" stroke="none"/>
+<text data-layer="THIN" x="-795" y="-400" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="middle" transform="rotate(-90 -795 -400)">800</text>
+<text data-layer="THIN" x="-600" y="145" font-size="25" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="-600" dy="0">正面図</tspan></text>
+<polygon data-layer="OUTLINE" points="150,0 650,0 650,-45 150,-45" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="515" y1="-45" x2="515" y2="-285" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="585" y1="-45" x2="585" y2="-285" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="515" y1="-335" x2="515" y2="-640" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="585" y1="-335" x2="585" y2="-640" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="200,-315 480,-315 480,-345 200,-345" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="480,-315 500,-315 500,-285 585,-285 585,-335 480,-335" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="260,-620 480,-620 480,-655 550,-655 550,-760 260,-760" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="190,-760 620,-760 620,-790 610,-800 200,-800 190,-790" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="550,-655 550,-640 640,-640 640,-755 550,-755" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="615" y1="-640" x2="615" y2="-755" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="565" y1="-665" x2="605" y2="-665" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="565" y1="-685" x2="605" y2="-685" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="565" y1="-705" x2="605" y2="-705" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="565" y1="-725" x2="605" y2="-725" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="307,-545 343,-545 343,-620 307,-620" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="295,-545 355,-545 355,-500 345,-475 305,-475 295,-500" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="318,-475 318,-410 325,-400 332,-410 332,-475" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="318" y1="-430" x2="332" y2="-455" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="318" y1="-450" x2="332" y2="-475" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="295" y1="-525" x2="355" y2="-525" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="295" y1="-500" x2="355" y2="-500" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<circle data-layer="OUTLINE" cx="420" cy="-690" r="12" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="OUTLINE" x1="432" y1="-690" x2="485" y2="-690" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<circle data-layer="OUTLINE" cx="500" cy="-690" r="15" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="CENTER" x1="325" y1="-365" x2="325" y2="-815" stroke="#e00000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="12 3 2 3"/>
+<line data-layer="CENTER" x1="550" y1="-30" x2="550" y2="-620" stroke="#e00000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="12 3 2 3"/>
+<line data-layer="THIN" x1="150" y1="5" x2="150" y2="75" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="650" y1="5" x2="650" y2="75" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<line data-layer="THIN" x1="150" y1="65" x2="650" y2="65" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="THIN" points="150,65 165,67.5 165,62.5" fill="#00a000" stroke="none"/>
+<polygon data-layer="THIN" points="650,65 635,62.5 635,67.5" fill="#00a000" stroke="none"/>
+<text data-layer="THIN" x="400" y="60" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="middle">500</text>
+<text data-layer="THIN" x="280" y="145" font-size="25" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="280" dy="0">右側面図</tspan></text>
+<polyline data-layer="THIN" points="620,-780 735,-850 820,-850" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 620 -780 L 634.1128 -785.6637 L 631.5131 -789.9347 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="825" y="-850" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="825" dy="5.25">ベルトカバー</tspan></text>
+<polyline data-layer="THIN" points="640,-710 735,-720 820,-720" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 640 -710 L 655.1793 -709.084 L 654.6559 -714.0565 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="825" y="-720" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="825" dy="5.25">モーター</tspan></text>
+<polyline data-layer="THIN" points="585,-520 735,-580 820,-580" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 585 -520 L 599.8556 -523.2497 L 597.9987 -527.8921 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="825" y="-580" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="825" dy="5.25">支柱</tspan></text>
+<polyline data-layer="THIN" points="480,-345 735,-420 820,-420" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 480 -345 L 495.0959 -346.8341 L 493.6851 -351.6309 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="825" y="-420" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="825" dy="5.25">テーブル</tspan></text>
+<polyline data-layer="THIN" points="295,-520 90,-555 -70,-555" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 295 -520 L 280.6347 -524.9888 L 279.7932 -520.0601 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="-75" y="-555" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="end"><tspan x="-75" dy="5.25">チャック</tspan></text>
+<polyline data-layer="THIN" points="650,-25 735,-155 820,-155" stroke="#00a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/>
+<path data-layer="THIN" d="M 650 -25 L 660.3012 -36.1864 L 656.1163 -38.9227 Z" fill="#00a000" fill-rule="evenodd" stroke="none"/>
+<text data-layer="THIN" x="825" y="-155" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="825" dy="5.25">ベース</tspan></text>
+<polygon data-layer="OUTLINE" points="-650,-1000 -350,-1000 -350,-1500 -650,-1500" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polygon data-layer="OUTLINE" points="-600,-1040 -400,-1040 -390,-1050 -390,-1460 -400,-1470 -600,-1470 -610,-1460 -610,-1050" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="-610,-1050 -630,-1050 -630,-1330 -610,-1330" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="-390,-1050 -370,-1050 -370,-1330 -390,-1330" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="OUTLINE" points="-570,-1470 -570,-1490 -430,-1490 -430,-1470" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline data-layer="HIDDEN" points="-570,-1470 -570,-1400 -430,-1400 -430,-1470" stroke="#b8a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="6 3"/>
+<circle data-layer="HIDDEN" cx="-500" cy="-1400" r="35" stroke="#b8a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="6 3"/>
+<circle data-layer="HIDDEN" cx="-500" cy="-1175" r="18" stroke="#b8a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="6 3"/>
+<line data-layer="CENTER" x1="-500" y1="-980" x2="-500" y2="-1520" stroke="#e00000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="12 3 2 3"/>
+<line data-layer="CENTER" x1="-640" y1="-1175" x2="-360" y2="-1175" stroke="#e00000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="12 3 2 3"/>
+<line data-layer="HIDDEN" x1="-430" y1="-1270" x2="-390" y2="-1319.2308" stroke="#b8a000" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-dasharray="6 3"/>
+<line data-layer="OUTLINE" x1="-390" y1="-1319.2308" x2="-374.46" y2="-1338.35" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<circle data-layer="OUTLINE" cx="-365" cy="-1350" r="15" stroke="#000000" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<text data-layer="THIN" x="-600" y="-1550" font-size="25" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="-600" dy="0">平面図</tspan></text>
+<text data-layer="THIN" x="-650" y="-940" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="-650" dy="0">手前（作業者側）</tspan></text>
+<text data-layer="THIN" x="150" y="-1450" font-size="35" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">卓上ボール盤</tspan></text>
+<text data-layer="THIN" x="150" y="-1390" font-size="25" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">外形参考図 / REV 02</tspan></text>
+<text data-layer="THIN" x="150" y="-1315" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">外形：幅300 × 奥行500 × 高さ800 mm</tspan></text>
+<text data-layer="THIN" x="150" y="-1270" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">単位：mm　縮尺：1:5（A2用紙）</tspan></text>
+<text data-layer="THIN" x="150" y="-1225" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">配置：第三角法　内部機構は省略</tspan></text>
+<text data-layer="THIN" x="150" y="-1140" font-size="25" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">概略図・製作には使用しない</tspan></text>
+<text data-layer="THIN" x="150" y="-1090" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">各部の形状・配置は検討用の模式表現。</tspan></text>
+<text data-layer="THIN" x="150" y="-1045" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">寸法値は仮の外形寸法のみを示す。</tspan></text>
+<text data-layer="THIN" x="150" y="-1000" font-size="17.5" fill="#00a000" font-family="sans-serif" text-anchor="start"><tspan x="150" dy="0">プレビュー確認前・未承認</tspan></text>
+</svg>

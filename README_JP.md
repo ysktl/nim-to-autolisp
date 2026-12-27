@@ -9,6 +9,8 @@ AutoCAD を開く前に仕様を検証し、SVG でプレビューできます�
 
 作例: [cover_plate_a3.json](examples/cover_plate_a3.json)
 
+追加作例: [卓上ボール盤（A2・三面図）](docs/examples/drill-press-a2.md)。配置検討用の概略図で、AutoCAD 2027 での正常作図の利用者報告があります。
+
 ## できること
 
 - 図形・寸法・ハッチ・ブロックに加え、穴・ねじ・キー溝・幾何公差などを配置。

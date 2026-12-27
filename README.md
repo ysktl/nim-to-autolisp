@@ -9,6 +9,8 @@ Validate the spec and preview it as SVG before opening AutoCAD.
 
 Example: [cover_plate_a3.json](examples/cover_plate_a3.json)
 
+Additional example: [bench drill press, A2 / three views](docs/examples/drill-press-a2.md) — a schematic envelope study, with user-reported normal drawing in AutoCAD 2027.
+
 ## Features
 
 - Geometry, dimensions, hatches and blocks; holes, threads, keyways and geometric tolerances.
