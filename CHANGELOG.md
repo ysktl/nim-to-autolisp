@@ -6,6 +6,14 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Offline Nim unit tests (2026-12-27)
+
+- Run the standard-library-only Nim suite directly through a shared script in
+  `./dev test` and CI. A fresh Nimble cache otherwise tries to fetch the package
+  registry (even with `--offline`), which can fail before any tests run.
+- Check discovery, compiler-option forwarding, failure propagation and missing
+  tests; run CI unit tests in a fresh container with networking disabled.
+
 ### Workbench OpenUI fixture error handling fix (2026-12-26)
 
 - `@openuidev/react-lang` calls `onError([])` when no errors remain; the workbench
