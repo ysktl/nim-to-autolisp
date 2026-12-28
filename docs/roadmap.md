@@ -186,3 +186,5 @@ AI の入口を先に作り、早い段階から AI に描かせながら JIS �
 - 2026-12-26: PR19マージ後、サブスク限定方針、60試行の実比較、固定shell/任意OpenUI fixture、同版承認、Linux/WSL用ローカルbundleを実装。単独方式を基本とし、二役標準化・P4モデル生成UIは見送り。詳細は[採否0013](design/0013-local-workbench-and-adoption.md)と[最終記録](agents/subscription-workbench-verification.md)。自動公開・CAD自動起動や1.0条件変更はしない。
 
 - 2026-12-26: PR21の版競合/画像確認修正を全CI成功後にマージ。続いて、配布bundleの内容/hash/必須LICENSE/権限/サイズの自動検査とCI再現性チェックを追加。自動化可能な回帰と、人の試用・AutoCAD実機・JIS原文・live再測定・公開許可が必要な条件を[検証記録の残条件](agents/subscription-workbench-verification.md#現在残る条件)に分けて記録。未確認条件を完了扱いにはしない。
+
+- 2026-12-28: 課題 21〜40 を作ったときの不足項目を `specVersion` 1 のまま追加（角度・片側・直列・並列寸法、面取り、切断線・破断線、ビューと部分拡大図、側面の穴とキー溝、等配の穴、接線の外形、注記・普通公差・投影法の記号ほか）。課題は 50 枚に。円弧の長さ寸法と表題欄の大きさは見送り。詳細は[0014](design/0014-schema-gaps.md)。AutoCAD 実機・AI 実行・JIS 原文照合は未実施。

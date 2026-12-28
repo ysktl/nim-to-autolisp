@@ -186,7 +186,7 @@ class Workbench(unittest.TestCase):
         )
         self.assertIsNone(self.store.revisions[revision["revisionId"]]["preview"])
 
-    def test_V06_all_twenty_compiler_svgs_pass_allowlist(self):
+    def test_V06_all_compiler_svgs_pass_allowlist(self):
         from subprocess import check_output
 
         for task in ALL_TASKS:

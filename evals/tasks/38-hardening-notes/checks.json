@@ -1,0 +1,16 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "100 × 50 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-50, -25], [50, -25], [50, 25], [-50, 25]]},
+  {"id": "layer", "what": "画層 SPECIAL（一点鎖線）", "type": "LAYER", "name": "SPECIAL"},
+  {"id": "special", "what": "焼入れ範囲を示す線", "type": "LINE", "layer": "SPECIAL", "endpoints": [[-30, 27], [30, 27]]},
+  {"id": "holes", "what": "⌀6.6 の穴 2 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 3.3, "count": 2, "centers": [[-35, -12], [35, -12]]},
+  {"id": "callout", "what": "2 個分のキリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "2×", "measures": 6.6},
+  {"id": "dim-60", "what": "焼入れ範囲 60", "type": "DIMENSION", "layer": "THIN", "measures": 60},
+  {"id": "dim-20", "what": "焼入れ範囲の位置 20", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "dim-100", "what": "幅 100", "type": "DIMENSION", "layer": "THIN", "measures": 100},
+  {"id": "dim-50", "what": "高さ 50", "type": "DIMENSION", "layer": "THIN", "measures": 50},
+  {"id": "dim-70", "what": "穴の間隔 70", "type": "DIMENSION", "layer": "THIN", "measures": 70},
+  {"id": "note-hardening", "what": "焼入れの指示", "type": "MTEXT", "layer": "THIN", "text_contains": "高周波焼入れ"},
+  {"id": "notes", "what": "普通公差の注記", "type": "MTEXT", "layer": "THIN", "text_contains": "JIS B 0405"},
+  {"id": "sheet-title", "what": "表題欄の図名「焼入れプレート」", "type": "TEXT", "layer": "TITLE", "text_contains": "焼入れプレート"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-038", "type": "TEXT", "layer": "TITLE", "text_contains": "E-038"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

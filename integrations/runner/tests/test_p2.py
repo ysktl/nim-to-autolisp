@@ -267,8 +267,8 @@ class IsolatedBackends(unittest.TestCase):
     os.environ.get("AUTOLISP_CLI"), "set AUTOLISP_CLI for all-task real CLI/MCP smoke"
 )
 class AllTaskCompiler(unittest.TestCase):
-    def test_all_twenty_references_pass_but_do_not_open_live_gate(self):
-        self.assertEqual(len(ALL_TASKS), 20)
+    def test_all_fifty_references_pass_but_do_not_open_live_gate(self):
+        self.assertEqual(len(ALL_TASKS), 50)
         with tempfile.TemporaryDirectory(prefix="autolisp-p2-all-") as root:
 
             def factory(variant, task):
@@ -279,7 +279,7 @@ class AllTaskCompiler(unittest.TestCase):
             directory, summary = run_suite(
                 ALL_TASKS, ("mock",), factory, root=Path(root)
             )
-            self.assertEqual(summary["fixturePassed"], 20)
+            self.assertEqual(summary["fixturePassed"], 50)
             self.assertEqual(summary["livePassed"], 0)
             self.assertEqual(summary["gate"], "hold")
             for row in summary["results"]:

@@ -1,0 +1,306 @@
+{
+ "specVersion": 1,
+ "command": "MBASE",
+ "sheet": {
+  "size": "A2",
+  "scale": "1:5",
+  "title": {
+   "name": "機械ベース",
+   "number": "E-024",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -580,
+     -350
+    ],
+    [
+     580,
+     -350
+    ],
+    [
+     600,
+     -330
+    ],
+    [
+     600,
+     330
+    ],
+    [
+     580,
+     350
+    ],
+    [
+     -580,
+     350
+    ],
+    [
+     -600,
+     330
+    ],
+    [
+     -600,
+     -330
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -615,
+    0
+   ],
+   "to": [
+    615,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    0,
+    -365
+   ],
+   "to": [
+    0,
+    365
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -550,
+    300
+   ],
+   "bolt": "M20"
+  },
+  {
+   "type": "hole",
+   "center": [
+    0,
+    300
+   ],
+   "bolt": "M20"
+  },
+  {
+   "type": "hole",
+   "center": [
+    550,
+    300
+   ],
+   "bolt": "M20",
+   "callout": {
+    "count": 6,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -550,
+    -300
+   ],
+   "bolt": "M20"
+  },
+  {
+   "type": "hole",
+   "center": [
+    0,
+    -300
+   ],
+   "bolt": "M20"
+  },
+  {
+   "type": "hole",
+   "center": [
+    550,
+    -300
+   ],
+   "bolt": "M20"
+  },
+  {
+   "type": "hole",
+   "center": [
+    150,
+    100
+   ],
+   "thread": "M12",
+   "depth": 20,
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -150,
+    100
+   ],
+   "thread": "M12",
+   "depth": 20
+  },
+  {
+   "type": "hole",
+   "center": [
+    -150,
+    -100
+   ],
+   "thread": "M12",
+   "depth": 20
+  },
+  {
+   "type": "hole",
+   "center": [
+    150,
+    -100
+   ],
+   "thread": "M12",
+   "depth": 20
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -600,
+    -330
+   ],
+   "to": [
+    600,
+    -330
+   ],
+   "at": [
+    0,
+    -420
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -550,
+    -300
+   ],
+   "to": [
+    550,
+    -300
+   ],
+   "at": [
+    0,
+    -385
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -580,
+    -350
+   ],
+   "to": [
+    -580,
+    350
+   ],
+   "at": [
+    -680,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -550,
+    -300
+   ],
+   "to": [
+    -550,
+    300
+   ],
+   "at": [
+    -645,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    -100
+   ],
+   "to": [
+    150,
+    -100
+   ],
+   "at": [
+    0,
+    -160
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    150,
+    -100
+   ],
+   "to": [
+    150,
+    100
+   ],
+   "at": [
+    210,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     590,
+     -340
+    ],
+    [
+     640,
+     -400
+    ],
+    [
+     700,
+     -400
+    ]
+   ],
+   "text": "4×C20"
+  },
+  {
+   "type": "mtext",
+   "layer": "THIN",
+   "text": "注記\\P1. 指示のない角は糸面取りとする。\\P2. アンカーボルトは M20 を使う。",
+   "at": [
+    -600,
+    520
+   ],
+   "height": 25
+  }
+ ]
+}

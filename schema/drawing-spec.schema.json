@@ -28,6 +28,13 @@
         "$ref": "#/$defs/layer"
       }
     },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/view"
+      },
+      "description": "The views of the part: named areas of the sheet."
+    },
     "blocks": {
       "type": "array",
       "items": {
@@ -66,6 +73,9 @@
             "$ref": "#/$defs/dim-linear"
           },
           {
+            "$ref": "#/$defs/dim-angular"
+          },
+          {
             "$ref": "#/$defs/dim-diameter"
           },
           {
@@ -94,6 +104,36 @@
           },
           {
             "$ref": "#/$defs/datum"
+          },
+          {
+            "$ref": "#/$defs/datum-target"
+          },
+          {
+            "$ref": "#/$defs/chamfer"
+          },
+          {
+            "$ref": "#/$defs/dim-chain"
+          },
+          {
+            "$ref": "#/$defs/dim-baseline"
+          },
+          {
+            "$ref": "#/$defs/section-line"
+          },
+          {
+            "$ref": "#/$defs/break-line"
+          },
+          {
+            "$ref": "#/$defs/slot"
+          },
+          {
+            "$ref": "#/$defs/hole-side"
+          },
+          {
+            "$ref": "#/$defs/keyseat-side"
+          },
+          {
+            "$ref": "#/$defs/outline"
           }
         ]
       }
@@ -248,10 +288,210 @@
           },
           "required": [],
           "additionalProperties": false
+        },
+        "projection": {
+          "enum": [
+            "third",
+            "first"
+          ],
+          "description": "The projection method (JIS Z 8315): the title block names it and draws its symbol. Omit to name third angle without a symbol, as before."
+        },
+        "generalTolerance": {
+          "type": "object",
+          "description": "General tolerances, written above the title block: \"普通公差 JIS B 0405-m\".",
+          "properties": {
+            "linear": {
+              "enum": [
+                "f",
+                "m",
+                "c",
+                "v"
+              ],
+              "description": "JIS B 0405 class for lengths and angles."
+            },
+            "geometric": {
+              "enum": [
+                "H",
+                "K",
+                "L"
+              ],
+              "description": "JIS B 0419 class for geometrical tolerances."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Notes (注記), numbered and written above the title block, first at the top."
+        },
+        "surface": {
+          "type": "object",
+          "description": "The simplified surface texture indication (JIS B 0031): the requirement for most surfaces, written above the title block, with the others in parentheses.",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "The requirement for most surfaces, e.g. \"Ra 6.3\"."
+            },
+            "process": {
+              "enum": [
+                "removal",
+                "any",
+                "no-removal"
+              ],
+              "description": "As for `surface`.",
+              "default": "removal"
+            },
+            "except": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "The other requirements on the drawing, e.g. [\"Ra 1.6\"]."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "revisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "The revision table (Z 8311), in the top right corner inside the border.",
+            "properties": {
+              "mark": {
+                "type": "string",
+                "description": "Revision mark, e.g. \"A\"."
+              },
+              "date": {
+                "type": "string",
+                "description": "Date of the revision."
+              },
+              "note": {
+                "type": "string",
+                "description": "What changed."
+              }
+            },
+            "required": [
+              "mark"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The revision table (Z 8311), in the top right corner inside the border."
         }
       },
       "required": [
         "size"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "type": "object",
+      "description": "A view of the part: a named area of the sheet. The entities stay in `entities`; an entity belongs to the view whose `box` holds it. Views let the tool check the projection, scale the dimensions of a detail view and label each view.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "A name other views refer to, e.g. \"front\"."
+        },
+        "kind": {
+          "enum": [
+            "front",
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "rear",
+            "section",
+            "detail",
+            "auxiliary"
+          ],
+          "description": "What the view is: front, top, bottom, left, right or rear (placed by the sheet's projection), a section, a detail or an auxiliary view."
+        },
+        "box": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "Two opposite corners [x, y] of the area the view's entities lie in."
+        },
+        "projectedFrom": {
+          "type": "string",
+          "description": "top, bottom, left, right, rear: the view it is projected from, usually \"front\". The tool warns when the two do not line up."
+        },
+        "scale": {
+          "type": "string",
+          "pattern": "^[0-9]+:[0-9]+$",
+          "description": "detail: the view's own scale, e.g. \"5:1\". Draw its entities enlarged by it; dimensions inside it show the actual size."
+        },
+        "detail": {
+          "type": "object",
+          "description": "detail: the area of another view it enlarges, marked there with a thin circle and the letter.",
+          "properties": {
+            "of": {
+              "type": "string",
+              "description": "The view that holds the area."
+            },
+            "center": {
+              "$ref": "#/$defs/coordinate",
+              "description": "Centre of the area, in that view."
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Radius of the marking circle."
+            },
+            "letter": {
+              "type": "string",
+              "description": "The detail's letter, e.g. \"B\"."
+            }
+          },
+          "required": [
+            "of",
+            "center",
+            "radius",
+            "letter"
+          ],
+          "additionalProperties": false
+        },
+        "section": {
+          "type": "object",
+          "description": "section: the kind of section the view is.",
+          "properties": {
+            "type": {
+              "enum": [
+                "full",
+                "half",
+                "partial",
+                "revolved"
+              ],
+              "description": "Full, half (one quarter cut away), partial (bounded by a break line), or revolved in place."
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "label": {
+          "type": "string",
+          "description": "The view's name written above it, 5 mm on paper, e.g. \"A-A\". A detail view writes \"B (5:1)\" by itself."
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "box"
       ],
       "additionalProperties": false
     },
@@ -264,7 +504,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -307,7 +547,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -351,7 +591,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -405,7 +645,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -452,7 +692,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -512,7 +752,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -593,7 +833,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -631,7 +871,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -687,7 +927,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -757,6 +997,30 @@
           },
           "required": [],
           "additionalProperties": false
+        },
+        "half": {
+          "type": "boolean",
+          "description": "A half dimension of a symmetric part (a half section): `from` is on the axis of symmetry, `to` on the feature. The value shown is twice from-to, and only the `to` side gets an extension line and an arrow.",
+          "default": false
+        },
+        "symbol": {
+          "enum": [
+            "square",
+            "sphere-dia",
+            "sphere-r",
+            "thickness"
+          ],
+          "description": "A dimension symbol (JIS B 0001) written before the value: \"square\" □ (dim-linear), \"sphere-dia\" S⌀ (dim-diameter), \"sphere-r\" SR (dim-radius), \"thickness\" t (dim-linear across a plate)."
+        },
+        "reference": {
+          "type": "boolean",
+          "description": "A reference dimension: the value is written in parentheses, (<>).",
+          "default": false
+        },
+        "basic": {
+          "type": "boolean",
+          "description": "A theoretically exact dimension (JIS B 0021): the value is framed. No tolerance.",
+          "default": false
         }
       },
       "required": [
@@ -765,6 +1029,98 @@
         "to",
         "at",
         "direction"
+      ],
+      "additionalProperties": false
+    },
+    "dim-angular": {
+      "type": "object",
+      "description": "An angular DIMENSION (3-point): the angle at `center` between `from` and `to`, on the side where `at` is. The value is in degrees.",
+      "properties": {
+        "type": {
+          "const": "dim-angular"
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
+        },
+        "color": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "description": "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."
+        },
+        "linetype": {
+          "$ref": "#/$defs/name",
+          "description": "Linetype name. Omit for ByLayer."
+        },
+        "lineweight": {
+          "type": "integer",
+          "minimum": -3,
+          "maximum": 211,
+          "description": "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default."
+        },
+        "center": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Vertex of the angle: a circle centre or a line end."
+        },
+        "from": {
+          "$ref": "#/$defs/coordinate",
+          "description": "A point on the first side, away from `center`."
+        },
+        "to": {
+          "$ref": "#/$defs/coordinate",
+          "description": "A point on the second side, away from `center`."
+        },
+        "at": {
+          "$ref": "#/$defs/coordinate",
+          "description": "A point the dimension arc passes through; its side of the vertex picks which of the two angles is measured."
+        },
+        "text": {
+          "type": "string",
+          "description": "Override text. \"<>\" stands for the measured value."
+        },
+        "dimstyle": {
+          "$ref": "#/$defs/name",
+          "description": "Dimension style. With a `sheet` it defaults to \"JIS\"."
+        },
+        "tolerance": {
+          "type": "object",
+          "description": "A tolerance in degrees: `plusMinus`, or `upper` and `lower`.",
+          "properties": {
+            "upper": {
+              "type": "number",
+              "description": "Upper deviation in degrees."
+            },
+            "lower": {
+              "type": "number",
+              "description": "Lower deviation in degrees."
+            },
+            "plusMinus": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Symmetric deviation in degrees."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "reference": {
+          "type": "boolean",
+          "description": "A reference dimension: the value is written in parentheses, (<>).",
+          "default": false
+        },
+        "basic": {
+          "type": "boolean",
+          "description": "A theoretically exact dimension (JIS B 0021): the value is framed. No tolerance.",
+          "default": false
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "from",
+        "to",
+        "at"
       ],
       "additionalProperties": false
     },
@@ -777,7 +1133,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -843,6 +1199,25 @@
           },
           "required": [],
           "additionalProperties": false
+        },
+        "symbol": {
+          "enum": [
+            "square",
+            "sphere-dia",
+            "sphere-r",
+            "thickness"
+          ],
+          "description": "A dimension symbol (JIS B 0001) written before the value: \"square\" □ (dim-linear), \"sphere-dia\" S⌀ (dim-diameter), \"sphere-r\" SR (dim-radius), \"thickness\" t (dim-linear across a plate)."
+        },
+        "reference": {
+          "type": "boolean",
+          "description": "A reference dimension: the value is written in parentheses, (<>).",
+          "default": false
+        },
+        "basic": {
+          "type": "boolean",
+          "description": "A theoretically exact dimension (JIS B 0021): the value is framed. No tolerance.",
+          "default": false
         }
       },
       "required": [
@@ -861,7 +1236,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -927,6 +1302,25 @@
           },
           "required": [],
           "additionalProperties": false
+        },
+        "symbol": {
+          "enum": [
+            "square",
+            "sphere-dia",
+            "sphere-r",
+            "thickness"
+          ],
+          "description": "A dimension symbol (JIS B 0001) written before the value: \"square\" □ (dim-linear), \"sphere-dia\" S⌀ (dim-diameter), \"sphere-r\" SR (dim-radius), \"thickness\" t (dim-linear across a plate)."
+        },
+        "reference": {
+          "type": "boolean",
+          "description": "A reference dimension: the value is written in parentheses, (<>).",
+          "default": false
+        },
+        "basic": {
+          "type": "boolean",
+          "description": "A theoretically exact dimension (JIS B 0021): the value is framed. No tolerance.",
+          "default": false
         }
       },
       "required": [
@@ -945,7 +1339,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -1011,7 +1405,7 @@
         },
         "layer": {
           "$ref": "#/$defs/name",
-          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."
+          "description": "Layer to draw on. Omit to use the current layer. Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick long-dash dot, for a surface with a special requirement; created when used)."
         },
         "color": {
           "type": "integer",
@@ -1078,6 +1472,59 @@
             "$ref": "#/$defs/point2"
           },
           "description": "A leader from the frame to the feature: it starts at `at`, runs through these points and ends with the arrow at the last one, on the feature or its extension line."
+        },
+        "common": {
+          "type": "boolean",
+          "description": "A common tolerance zone over several features: CZ after the value.",
+          "default": false
+        },
+        "second": {
+          "type": "object",
+          "description": "A second row under the first (a composite frame), e.g. the position of a pattern within a tighter zone.",
+          "properties": {
+            "symbol": {
+              "enum": [
+                "straightness",
+                "flatness",
+                "circularity",
+                "cylindricity",
+                "line-profile",
+                "surface-profile",
+                "parallelism",
+                "perpendicularity",
+                "angularity",
+                "position",
+                "concentricity",
+                "symmetry",
+                "circular-runout",
+                "total-runout"
+              ],
+              "description": "The characteristic; omit to repeat the first row's."
+            },
+            "value": {
+              "type": "string",
+              "description": "The tolerance value."
+            },
+            "diameter": {
+              "type": "boolean",
+              "description": "Put ⌀ before the value.",
+              "default": false
+            },
+            "datums": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Datum letters of this row."
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1220,8 +1667,7 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 999,
-              "description": "How many such holes the note covers.",
-              "default": 1
+              "description": "How many such holes the note covers. With a `pattern` it defaults to the pattern's count, otherwise to 1."
             },
             "angle": {
               "$ref": "#/$defs/angle",
@@ -1232,6 +1678,46 @@
             }
           },
           "required": [],
+          "additionalProperties": false
+        },
+        "pattern": {
+          "type": "object",
+          "description": "Repeat the hole: `polar` turns copies about `center` (equally spaced on a pitch circle unless `step` is given); `linear` moves copies by `offset`. The hole's own `center` is the first copy; only it gets the callout.",
+          "properties": {
+            "type": {
+              "enum": [
+                "polar",
+                "linear"
+              ],
+              "description": "How the copies are placed."
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 999,
+              "description": "How many holes in all, the first included."
+            },
+            "center": {
+              "$ref": "#/$defs/coordinate",
+              "description": "polar: the centre of the pitch circle."
+            },
+            "step": {
+              "$ref": "#/$defs/angle",
+              "description": "polar: the angle between neighbours; omit to space `count` holes over 360°."
+            },
+            "offset": {
+              "$ref": "#/$defs/coordinate",
+              "description": "linear: [dx, dy] from one hole to the next."
+            },
+            "pitchCircle": {
+              "type": "boolean",
+              "description": "polar: draw the pitch circle (CENTER) through the centres.",
+              "default": false
+            }
+          },
+          "required": [
+            "type"
+          ],
           "additionalProperties": false
         }
       },
@@ -1359,6 +1845,14 @@
           ],
           "description": "Material removal required, any process, or removal not allowed.",
           "default": "removal"
+        },
+        "leader": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "Put the symbol on a leader, for a face it cannot stand on (a bottom face, a narrow face): the symbol stands at `at`, and the leader runs from `at` through these points to the arrow at the last one, on the surface or its extension line."
         }
       },
       "required": [
@@ -1394,6 +1888,465 @@
         "type",
         "at",
         "letter"
+      ],
+      "additionalProperties": false
+    },
+    "datum-target": {
+      "type": "object",
+      "description": "A datum target (JIS B 0021): an X at the target point, joined by a leader to a circle split in two, the target's size above and its letter and number below.",
+      "properties": {
+        "type": {
+          "const": "datum-target"
+        },
+        "at": {
+          "$ref": "#/$defs/coordinate",
+          "description": "The target point, on the feature."
+        },
+        "label": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Centre of the circle."
+        },
+        "letter": {
+          "type": "string",
+          "description": "Datum letter and number, e.g. \"A1\"."
+        },
+        "size": {
+          "type": "string",
+          "description": "The target area above the line, e.g. \"⌀5\"; omit for a point target."
+        }
+      },
+      "required": [
+        "type",
+        "at",
+        "label",
+        "letter"
+      ],
+      "additionalProperties": false
+    },
+    "chamfer": {
+      "type": "object",
+      "description": "A 45° chamfer of a corner (JIS B 0001: C): the chamfer edge on OUTLINE, and optionally its note C1 on a leader. Draw the outline round the cut corner yourself.",
+      "properties": {
+        "type": {
+          "const": "chamfer"
+        },
+        "corner": {
+          "$ref": "#/$defs/coordinate",
+          "description": "The sharp corner the chamfer cuts off."
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "Two points, one on each edge that meets at the corner, away from it. The edges must be at right angles."
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The chamfer size C: how far it cuts along each edge."
+        },
+        "draw": {
+          "type": "boolean",
+          "description": "Draw the chamfer edge. Turn off when the outline already has it and only the note is wanted.",
+          "default": true
+        },
+        "callout": {
+          "type": "object",
+          "description": "Write C<size> (or 2×C<size>) at the end of a leader from the middle of the chamfer edge.",
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/coordinate",
+              "description": "Where the leader ends and the note goes."
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999,
+              "description": "How many such chamfers the note covers.",
+              "default": 1
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "corner",
+        "edges",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "dim-chain": {
+      "type": "object",
+      "description": "Chain dimensioning (JIS Z 8317-1): one dim-linear between each pair of neighbouring points, all on one dimension line.",
+      "properties": {
+        "type": {
+          "const": "dim-chain"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "The points measured, in order along the dimension."
+        },
+        "at": {
+          "$ref": "#/$defs/coordinate",
+          "description": "A point the dimension line passes through."
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "aligned"
+          ],
+          "description": "As for dim-linear; aligned measures along the first point to the last."
+        }
+      },
+      "required": [
+        "type",
+        "points",
+        "at",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "dim-baseline": {
+      "type": "object",
+      "description": "Parallel dimensioning from a base (JIS Z 8317-1): one dim-linear from the first point to each other point, the dimension lines stacked away from the part at the JIS style's spacing (7 mm on paper).",
+      "properties": {
+        "type": {
+          "const": "dim-baseline"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "The base first, then the points measured from it, nearest first."
+        },
+        "at": {
+          "$ref": "#/$defs/coordinate",
+          "description": "A point the first (shortest) dimension line passes through; the others step away from the part from there."
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "aligned"
+          ],
+          "description": "As for dim-linear; aligned measures along the first point to the last."
+        }
+      },
+      "required": [
+        "type",
+        "points",
+        "at",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "section-line": {
+      "type": "object",
+      "description": "A cutting plane line (JIS Z 8316): a thin chain line, thick at its ends and bends, with arrows showing the direction of view and the section letter.",
+      "properties": {
+        "type": {
+          "const": "section-line"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point2"
+          },
+          "description": "The cutting line, end to end; a bend at each inner point."
+        },
+        "letter": {
+          "type": "string",
+          "description": "The section letter, e.g. \"A\"."
+        },
+        "view": {
+          "$ref": "#/$defs/angle",
+          "description": "The direction the arrows point: the direction of view."
+        },
+        "label": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Where to write the section's name \"A-A\" (above the section view), 5 mm on paper."
+        }
+      },
+      "required": [
+        "type",
+        "points",
+        "letter",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "break-line": {
+      "type": "object",
+      "description": "A break line (JIS Z 8312): where a view is broken off, thin, freehand or zigzag.",
+      "properties": {
+        "type": {
+          "const": "break-line"
+        },
+        "from": {
+          "$ref": "#/$defs/coordinate",
+          "description": "One end."
+        },
+        "to": {
+          "$ref": "#/$defs/coordinate",
+          "description": "The other end."
+        },
+        "style": {
+          "enum": [
+            "freehand",
+            "zigzag"
+          ],
+          "description": "A wavy freehand line, or a straight line with one zigzag.",
+          "default": "freehand"
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "slot": {
+      "type": "object",
+      "description": "A slot (long hole) seen end-on: two straight sides and two half circles on OUTLINE, with centre lines.",
+      "properties": {
+        "type": {
+          "const": "slot"
+        },
+        "center": {
+          "$ref": "#/$defs/coordinate",
+          "description": "The middle of the slot."
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Distance between the centres of the two ends."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Width of the slot (the diameter of the ends)."
+        },
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction of the slot's length.",
+          "default": {
+            "deg": 0
+          }
+        },
+        "centerLines": {
+          "type": "boolean",
+          "description": "Draw the centre lines: along the slot and across each end.",
+          "default": true
+        }
+      },
+      "required": [
+        "type",
+        "center",
+        "length",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "hole-side": {
+      "type": "object",
+      "description": "A round hole seen from the side or cut in a section (JIS B 0001, B 0002): drilled (`dia`), a bolt clearance hole (`bolt`) or tapped (`thread`), blind with a 120° drill point or through, optionally counterbored, with its centre line. Hidden lines in a view, outlines in a section.",
+      "properties": {
+        "type": {
+          "const": "hole-side"
+        },
+        "from": {
+          "$ref": "#/$defs/coordinate",
+          "description": "The axis point where the hole enters the part."
+        },
+        "dir": {
+          "$ref": "#/$defs/angle",
+          "description": "Direction of the hole into the part."
+        },
+        "dia": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Drill diameter."
+        },
+        "bolt": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M8",
+            "M10",
+            "M12",
+            "M16",
+            "M20",
+            "M24"
+          ],
+          "description": "A clearance hole for this bolt."
+        },
+        "thread": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M8",
+            "M10",
+            "M12",
+            "M16",
+            "M20",
+            "M24"
+          ],
+          "description": "A tapped hole: the minor diameter is the drill, the major diameter thin up to the thread depth (JIS B 0002)."
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Depth of the full diameter (the thread depth for `thread`), or the thickness for a through hole."
+        },
+        "drillDepth": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "thread: depth of the tap drill; defaults to `depth` plus three pitches."
+        },
+        "through": {
+          "type": "boolean",
+          "description": "A through hole: no drill point.",
+          "default": false
+        },
+        "counterbore": {
+          "type": "object",
+          "description": "A counterbore at the entry. With `bolt`, omitted sizes are those for a hex socket head cap screw.",
+          "properties": {
+            "dia": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Counterbore diameter."
+            },
+            "depth": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Counterbore depth."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "section": {
+          "type": "boolean",
+          "description": "The hole is cut by the section plane: outlines (and thin thread lines) instead of hidden lines.",
+          "default": false
+        },
+        "centerLine": {
+          "type": "boolean",
+          "description": "Draw the axis (CENTER), 3 mm past the hole on paper.",
+          "default": true
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "dir",
+        "depth"
+      ],
+      "additionalProperties": false
+    },
+    "keyseat-side": {
+      "type": "object",
+      "description": "A shaft's parallel-key keyseat seen from the side (JIS B 1301), sized from the shaft diameter: in `plan` the end-milled slot seen from above, in `side` the keyseat's bottom line and ends. Leave the shaft's outline open over the keyseat in `side`.",
+      "properties": {
+        "type": {
+          "const": "keyseat-side"
+        },
+        "from": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Axis point at one end of the keyseat."
+        },
+        "to": {
+          "$ref": "#/$defs/coordinate",
+          "description": "Axis point at the other end."
+        },
+        "dia": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Shaft diameter, over 6 up to 130."
+        },
+        "view": {
+          "enum": [
+            "plan",
+            "side"
+          ],
+          "description": "Looking at the keyseat, or across it."
+        },
+        "toward": {
+          "$ref": "#/$defs/angle",
+          "description": "side: direction from the axis to the side the keyseat is on; defaults to a quarter turn left of from-to."
+        }
+      },
+      "required": [
+        "type",
+        "from",
+        "to",
+        "dia",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "outline": {
+      "type": "object",
+      "description": "An outline of circular bosses joined by tangent lines (a lever, a link): the tangent points are computed. A radius of 0 is a sharp corner.",
+      "properties": {
+        "type": {
+          "const": "outline"
+        },
+        "circles": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "description": "The bosses (or corners) counter-clockwise round the outline.",
+            "properties": {
+              "center": {
+                "$ref": "#/$defs/coordinate",
+                "description": "Centre of the boss."
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Its radius; 0 for a corner."
+              }
+            },
+            "required": [
+              "center",
+              "radius"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The bosses (or corners) counter-clockwise round the outline."
+        },
+        "layer": {
+          "$ref": "#/$defs/name",
+          "description": "Layer of the outline.",
+          "default": "OUTLINE"
+        }
+      },
+      "required": [
+        "type",
+        "circles"
       ],
       "additionalProperties": false
     },

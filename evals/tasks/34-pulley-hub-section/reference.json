@@ -1,0 +1,456 @@
+{
+ "specVersion": 1,
+ "command": "PULLEY34",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "平プーリ",
+   "number": "E-034",
+   "material": "FC200",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -90,
+    0
+   ],
+   "radius": 50
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -90,
+    0
+   ],
+   "radius": 40
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -90,
+    0
+   ],
+   "radius": 25
+  },
+  {
+   "type": "keyway",
+   "center": [
+    -90,
+    0
+   ],
+   "dia": 28,
+   "on": "hub"
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -5,
+     17.3
+    ],
+    [
+     45,
+     17.3
+    ],
+    [
+     45,
+     25
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     25,
+     40
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     40,
+     50
+    ],
+    [
+     0,
+     50
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     15,
+     40
+    ],
+    [
+     15,
+     25
+    ],
+    [
+     -5,
+     25
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -5,
+     -14
+    ],
+    [
+     45,
+     -14
+    ],
+    [
+     45,
+     -25
+    ],
+    [
+     25,
+     -25
+    ],
+    [
+     25,
+     -40
+    ],
+    [
+     40,
+     -40
+    ],
+    [
+     40,
+     -50
+    ],
+    [
+     0,
+     -50
+    ],
+    [
+     0,
+     -40
+    ],
+    [
+     15,
+     -40
+    ],
+    [
+     15,
+     -25
+    ],
+    [
+     -5,
+     -25
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      -5,
+      17.3
+     ],
+     [
+      45,
+      17.3
+     ],
+     [
+      45,
+      25
+     ],
+     [
+      25,
+      25
+     ],
+     [
+      25,
+      40
+     ],
+     [
+      40,
+      40
+     ],
+     [
+      40,
+      50
+     ],
+     [
+      0,
+      50
+     ],
+     [
+      0,
+      40
+     ],
+     [
+      15,
+      40
+     ],
+     [
+      15,
+      25
+     ],
+     [
+      -5,
+      25
+     ]
+    ],
+    [
+     [
+      -5,
+      -14
+     ],
+     [
+      45,
+      -14
+     ],
+     [
+      45,
+      -25
+     ],
+     [
+      25,
+      -25
+     ],
+     [
+      25,
+      -40
+     ],
+     [
+      40,
+      -40
+     ],
+     [
+      40,
+      -50
+     ],
+     [
+      0,
+      -50
+     ],
+     [
+      0,
+      -40
+     ],
+     [
+      15,
+      -40
+     ],
+     [
+      15,
+      -25
+     ],
+     [
+      -5,
+      -25
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -5,
+    13.416408
+   ],
+   "to": [
+    45,
+    13.416408
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -8,
+    0
+   ],
+   "to": [
+    48,
+    0
+   ]
+  },
+  {
+   "type": "datum",
+   "at": [
+    5,
+    -14
+   ],
+   "angle": {
+    "deg": 90
+   },
+   "letter": "A"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    60,
+    62
+   ],
+   "symbol": "total-runout",
+   "value": "0.05",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     20,
+     62
+    ],
+    [
+     20,
+     50
+    ]
+   ]
+  },
+  {
+   "type": "surface",
+   "at": [
+    32,
+    50
+   ],
+   "value": "Ra 1.6"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    50
+   ],
+   "to": [
+    40,
+    -50
+   ],
+   "at": [
+    58,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -5,
+    17.3
+   ],
+   "to": [
+    -5,
+    -14
+   ],
+   "at": [
+    -16,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -90,
+    0
+   ],
+   "radius": 14,
+   "angle": {
+    "deg": 225
+   },
+   "tolerance": {
+    "fit": "H7"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -94,
+    17.3
+   ],
+   "to": [
+    -86,
+    17.3
+   ],
+   "at": [
+    -90,
+    60
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "fit": "Js9"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -5,
+    -25
+   ],
+   "to": [
+    45,
+    -25
+   ],
+   "at": [
+    20,
+    -62
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -50
+   ],
+   "to": [
+    40,
+    -50
+   ],
+   "at": [
+    20,
+    -70
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    15,
+    40
+   ],
+   "to": [
+    25,
+    40
+   ],
+   "at": [
+    20,
+    30
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+{
+ "specVersion": 1,
+ "command": "BUSH42",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "ブシュ",
+   "number": "E-042",
+   "material": "CAC406"
+  }
+ },
+ "views": [
+  {
+   "name": "half",
+   "kind": "section",
+   "box": [
+    [
+     -170,
+     -45
+    ],
+    [
+     -40,
+     45
+    ]
+   ],
+   "section": {
+    "type": "half"
+   }
+  }
+ ],
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -150.0,
+     15
+    ],
+    [
+     -150.0,
+     24
+    ],
+    [
+     -149.0,
+     25
+    ],
+    [
+     -71.0,
+     25
+    ],
+    [
+     -70.0,
+     24
+    ],
+    [
+     -70.0,
+     15
+    ]
+   ]
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      -150.0,
+      15
+     ],
+     [
+      -150.0,
+      24
+     ],
+     [
+      -149.0,
+      25
+     ],
+     [
+      -71.0,
+      25
+     ],
+     [
+      -70.0,
+      24
+     ],
+     [
+      -70.0,
+      15
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -150.0,
+    0
+   ],
+   "to": [
+    -150.0,
+    15
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -70.0,
+    0
+   ],
+   "to": [
+    -70.0,
+    15
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -150.0,
+     0
+    ],
+    [
+     -150.0,
+     -24
+    ],
+    [
+     -149.0,
+     -25
+    ],
+    [
+     -71.0,
+     -25
+    ],
+    [
+     -70.0,
+     -24
+    ],
+    [
+     -70.0,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -149.0,
+    -24
+   ],
+   "to": [
+    -149.0,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -71.0,
+    -24
+   ],
+   "to": [
+    -71.0,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -153.0,
+    0
+   ],
+   "to": [
+    -67.0,
+    0
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -71.0,
+    0
+   ],
+   "to": [
+    -71.0,
+    25
+   ],
+   "at": [
+    -55,
+    0
+   ],
+   "direction": "vertical",
+   "half": true,
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150.0,
+    0
+   ],
+   "to": [
+    -150.0,
+    15
+   ],
+   "at": [
+    -165,
+    0
+   ],
+   "direction": "vertical",
+   "half": true,
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150.0,
+    -24
+   ],
+   "to": [
+    -70.0,
+    -24
+   ],
+   "at": [
+    -150.0,
+    -38
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "chamfer",
+   "corner": [
+    -70.0,
+    25
+   ],
+   "edges": [
+    [
+     -150.0,
+     25
+    ],
+    [
+     -70.0,
+     15
+    ]
+   ],
+   "size": 1,
+   "draw": false,
+   "callout": {
+    "at": [
+     -55,
+     38
+    ],
+    "count": 2
+   }
+  }
+ ]
+}

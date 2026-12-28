@@ -35,6 +35,8 @@ type
     refUnknownBlock = "ref.unknown_block"      ## an insert of an undefined block
     refDuplicateLayer = "ref.duplicate_layer"  ## a layer declared twice
     refDuplicateBlock = "ref.duplicate_block"  ## a block defined twice
+    refUnknownView = "ref.unknown_view"        ## a view named but not defined
+    refDuplicateView = "ref.duplicate_view"    ## a view name used twice
     blockUnsupportedEntity = "block.unsupported_entity" ## an entity a block cannot hold
     partInvalid = "part.invalid"               ## a combination a part does not have
     partSize = "part.size"                     ## a part's size is missing or given twice
@@ -46,6 +48,9 @@ type
     jisNoLayer = "jis.no_layer"                ## warning: an entity with no layer
     jisLayerUse = "jis.layer_use"              ## warning: an entity on the wrong standard layer
     jisGtolDatum = "jis.gtol_datum"            ## warning: a datum where the tolerance takes none, or none where it needs one
+    jisOverlapsTitle = "jis.overlaps_title"    ## warning: the drawing runs into the title block or the notes above it
+    jisViewProjection = "jis.view_projection"  ## warning: a view not placed or lined up as the projection method puts it
+    jisViewSection = "jis.view_section"        ## warning: a section view with hidden lines, no hatching or no break line
     dimUnattached = "dim.unattached"           ## warning: a dimension not tied to drawn geometry
 
 type

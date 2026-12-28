@@ -1,0 +1,227 @@
+{
+ "specVersion": 1,
+ "command": "FLANGE35",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:2",
+  "title": {
+   "name": "大形フランジ",
+   "number": "E-035",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 150
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 100
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 75
+  },
+  {
+   "type": "circle",
+   "layer": "CENTER",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 125
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -156,
+    0
+   ],
+   "to": [
+    156,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    0,
+    -156
+   ],
+   "to": [
+    0,
+    156
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    115.484942,
+    47.835429
+   ],
+   "bolt": "M20",
+   "centerLines": false,
+   "callout": {
+    "count": 8,
+    "angle": {
+     "deg": 22.5
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    47.835429,
+    115.484942
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -47.835429,
+    115.484942
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -115.484942,
+    47.835429
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -115.484942,
+    -47.835429
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -47.835429,
+    -115.484942
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    47.835429,
+    -115.484942
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    115.484942,
+    -47.835429
+   ],
+   "bolt": "M20",
+   "centerLines": false
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 150,
+   "angle": {
+    "deg": 135
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 125,
+   "angle": {
+    "deg": 160
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 100,
+   "angle": {
+    "deg": 200
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    0,
+    0
+   ],
+   "radius": 75,
+   "angle": {
+    "deg": 250
+   },
+   "tolerance": {
+    "upper": 0.5,
+    "lower": 0
+   }
+  },
+  {
+   "type": "mtext",
+   "layer": "THIN",
+   "text": "注記\\P1. ボルト穴は等配とする。\\P2. 黒皮のままでよい面は除去加工しない。",
+   "at": [
+    -380,
+    250
+   ],
+   "height": 10
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "t30",
+   "at": [
+    -150,
+    175
+   ],
+   "height": 7
+  }
+ ]
+}

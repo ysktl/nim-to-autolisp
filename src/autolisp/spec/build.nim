@@ -30,6 +30,14 @@ proc attachment(name: string): MTextAttachment =
     if mtextAttachments[ord(a) - 1] == name: return a
   raiseAutoLisp("unknown mtext attachment " & name)
 
+proc dimExtras(d: Dimension, n: JsonNode): Dimension =
+  ## The overrides a dimension's own fields ask for: a framed (basic) value,
+  ## and the length factor of a scaled view (`expandParts` sets it).
+  result = d
+  if n{"basic"}.getBool: result = result.withOverride(dimOverrideGap, -dimTextGap)
+  let lfac = n{"lengthFactor"}.getFloat(1.0)
+  if lfac != 1.0: result = result.withOverride(dimOverrideLfac, lfac)
+
 type Defaults = object
   ## What an omitted field means here: with a sheet, the JIS styles and scale.
   textStyle, dimStyle: string
@@ -60,19 +68,33 @@ proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
   of "insert":
     body.draw newInsert(f"block".str, point3(f"at"), f"scale".flt, angle(f"rotation"), p)
   of "dim-linear":
-    let (a, b, at) = (point3(f"from"), point3(f"to"), point3(f"at"))
+    var (a, b, at) = (point3(f"from"), point3(f"to"), point3(f"at"))
     let text = dimText
-    body.draw:
+    let half = n{"half"}.getBool
+    var dim =
       case f"direction".str
-      of "horizontal": newLinearDim(a, b, at, rad(0.0), text, dimStyle, p)
-      of "vertical": newLinearDim(a, b, at, toRadians(deg(90.0)), text, dimStyle, p)
-      else: newAlignedDim(a, b, at, text, dimStyle, p)
+      of "horizontal":
+        if half: a = pt(2 * a.x - b.x, b.y, b.z)
+        newLinearDim(a, b, at, rad(0.0), text, dimStyle, p)
+      of "vertical":
+        if half: a = pt(b.x, 2 * a.y - b.y, b.z)
+        newLinearDim(a, b, at, toRadians(deg(90.0)), text, dimStyle, p)
+      else:
+        if half: a = a * 2.0 - b
+        newAlignedDim(a, b, at, text, dimStyle, p)
+    # A half dimension measures from the mirror of `to` across the axis, so
+    # its value is the whole width; its first half is left out.
+    if half: dim = dim.withOverride(dimOverrideSe1, 1).withOverride(dimOverrideSd1, 1)
+    body.draw dim.dimExtras(n)
+  of "dim-angular":
+    body.draw newAngularDim(point3(f"center"), point3(f"from"), point3(f"to"), point3(f"at"),
+                            dimText, dimStyle, p).dimExtras(n)
   of "dim-diameter":
     body.draw newDiameterDim(point3(f"center"), f"radius".flt, angle(f"angle"),
-                             dimText, dimStyle, p)
+                             dimText, dimStyle, p).dimExtras(n)
   of "dim-radius":
     body.draw newRadiusDim(point3(f"center"), f"radius".flt, angle(f"angle"),
-                           dimText, dimStyle, p)
+                           dimText, dimStyle, p).dimExtras(n)
   of "hatch":
     var loops: seq[seq[Point2d]]
     for loop in f"boundaries":
@@ -84,10 +106,29 @@ proc drawEntity(body: var Program, n: JsonNode, defaults: Defaults) =
   of "gtol":
     var datums: seq[string]
     for d in n{"datums"}.getElems: datums.add d.str
-    body.draw newTolerance(point3(f"at"),
-                           gtolText(gtolSymbol(f"symbol".str).get, f"value".str,
-                                    f"diameter".getBool, datums), dimStyle, p)
+    let value = f"value".str & (if f"common".getBool: " CZ" else: "")
+    var text = gtolText(gtolSymbol(f"symbol".str).get, value, f"diameter".getBool, datums)
+    if n.hasKey("second"):
+      # A second row of the frame [to verify: TOLERANCE separates rows with ^J].
+      let row = n["second"]
+      var datums2: seq[string]
+      for d in row{"datums"}.getElems: datums2.add d.str
+      text.add "^J" & gtolText(gtolSymbol(row{"symbol"}.getStr(f"symbol".str)).get,
+                               row["value"].str, row{"diameter"}.getBool, datums2)
+    body.draw newTolerance(point3(f"at"), text, dimStyle, p)
   else: raiseAutoLisp("no builder for entity type " & d.typeName)
+
+proc usesSpecial(spec: JsonNode): bool =
+  ## Whether something is drawn on the SPECIAL layer and the spec does not
+  ## declare that layer itself.
+  for l in spec{"layers"}.getElems:
+    if l{"name"}.getStr == specialLayer.name: return false
+  for e in spec["entities"]:
+    if e{"layer"}.getStr == specialLayer.name: return true
+  for b in spec{"blocks"}.getElems:
+    for e in b["entities"]:
+      if e{"layer"}.getStr == specialLayer.name: return true
+  false
 
 proc buildSpec*(spec: JsonNode): Program =
   ## The `.lsp` program for a spec that `validateSpec` accepts. Raises
@@ -97,7 +138,11 @@ proc buildSpec*(spec: JsonNode): Program =
   let spec = expandParts(spec).spec
   var body: Program
   let sheet = if spec.hasKey("sheet"): some(sheetFrom(spec["sheet"])) else: none(Sheet)
-  if sheet.isSome: body.addStandards(sheet.get)
+  if sheet.isSome:
+    body.addStandards(sheet.get)
+    if usesSpecial(spec):
+      let l = specialLayer
+      body.add ensureLayer(newLayer(l.name, l.color, l.linetype, lineweight = some(l.lineweight)))
   for l in spec{"layers"}.getElems:
     body.add ensureLayer(newLayer(field(l, layerDesc, "name").str,
                                   field(l, layerDesc, "color").getInt,

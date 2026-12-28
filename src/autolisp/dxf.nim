@@ -71,6 +71,9 @@ const
   gcXdata* = -3          ## extended data: (-3 ("APPNAME" (1000 . "...") ...))
   gcXdString* = 1000
   gcXdLong* = 1071
+  gcXdControl* = 1002    ## "{" and "}" around a list in xdata
+  gcXdInt* = 1070        ## a 16-bit integer in xdata
+  gcXdReal* = 1040       ## a real in xdata
 
 const
   aciByBlock* = 0        ## colour 0: take the colour of the containing block

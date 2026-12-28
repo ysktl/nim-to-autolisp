@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 ⌀300", "type": "CIRCLE", "layer": "OUTLINE", "radius": 150, "centers": [[0, 0]]},
+  {"id": "face", "what": "座面 ⌀200", "type": "CIRCLE", "layer": "OUTLINE", "radius": 100, "centers": [[0, 0]]},
+  {"id": "bore", "what": "穴 ⌀150", "type": "CIRCLE", "layer": "OUTLINE", "radius": 75, "centers": [[0, 0]]},
+  {"id": "pcd", "what": "ピッチ円 ⌀250", "type": "CIRCLE", "layer": "CENTER", "radius": 125, "centers": [[0, 0]]},
+  {"id": "holes", "what": "⌀22 の穴 8 個（22.5° から 45° おき）", "type": "CIRCLE", "layer": "OUTLINE", "radius": 11, "count": 8, "centers": [[115.484942, 47.835429], [47.835429, 115.484942], [-47.835429, 115.484942], [-115.484942, 47.835429], [-115.484942, -47.835429], [-47.835429, -115.484942], [47.835429, -115.484942], [115.484942, -47.835429]]},
+  {"id": "axis", "what": "横の中心線（用紙上 3 mm = 6 はみ出す）", "type": "LINE", "layer": "CENTER", "endpoints": [[-156, 0], [156, 0]]},
+  {"id": "callout", "what": "8 個分のキリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "8×", "measures": 22},
+  {"id": "dim-300", "what": "⌀300", "type": "DIMENSION", "layer": "THIN", "measures": 300},
+  {"id": "dim-250", "what": "⌀250", "type": "DIMENSION", "layer": "THIN", "measures": 250},
+  {"id": "dim-200", "what": "⌀200", "type": "DIMENSION", "layer": "THIN", "measures": 200},
+  {"id": "dim-150", "what": "⌀150 の許容差 +0.5 / 0", "type": "DIMENSION", "layer": "THIN", "measures": 150, "text_contains": "\\S+0.5^0;"},
+  {"id": "notes", "what": "注記", "type": "MTEXT", "layer": "THIN", "text_contains": "等配"},
+  {"id": "thickness", "what": "板厚 t30", "type": "TEXT", "layer": "THIN", "text_contains": "t30"},
+  {"id": "sheet-title", "what": "表題欄の図名「大形フランジ」", "type": "TEXT", "layer": "TITLE", "text_contains": "大形フランジ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-035", "type": "TEXT", "layer": "TITLE", "text_contains": "E-035"},
+  {"id": "line-5", "what": "中心線 [0, -156]–[0, 156]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[0, -156], [0, 156]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

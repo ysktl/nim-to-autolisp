@@ -1,0 +1,207 @@
+{
+ "specVersion": 1,
+ "command": "HEX32",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "六角フランジ",
+   "number": "E-032",
+   "material": "S25C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -5.358984,
+     10
+    ],
+    [
+     -22.679492,
+     40
+    ],
+    [
+     -57.320508,
+     40
+    ],
+    [
+     -74.641016,
+     10
+    ],
+    [
+     -57.320508,
+     -20
+    ],
+    [
+     -22.679492,
+     -20
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -40,
+    10
+   ],
+   "radius": 8
+  },
+  {
+   "type": "circle",
+   "layer": "CENTER",
+   "center": [
+    -40,
+    10
+   ],
+   "radius": 20
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -77.641016,
+    10
+   ],
+   "to": [
+    -2.358984,
+    10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -40,
+    -27.641016
+   ],
+   "to": [
+    -40,
+    47.641016
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -40,
+    30
+   ],
+   "dia": 6.6,
+   "countersink": {
+    "dia": 13
+   },
+   "centerLines": false,
+   "callout": {
+    "count": 3,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -57.320508,
+    0
+   ],
+   "dia": 6.6,
+   "countersink": {
+    "dia": 13
+   },
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -22.679492,
+    0
+   ],
+   "dia": 6.6,
+   "countersink": {
+    "dia": 13
+   },
+   "centerLines": false
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -5.358984,
+    10
+   ],
+   "to": [
+    -22.679492,
+    40
+   ],
+   "at": [
+    -3.626933,
+    31
+   ],
+   "direction": "aligned"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -22.679492,
+    40
+   ],
+   "to": [
+    -22.679492,
+    -20
+   ],
+   "at": [
+    9.641016,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -74.641016,
+    10
+   ],
+   "to": [
+    -5.358984,
+    10
+   ],
+   "at": [
+    -40,
+    -38
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -40,
+    10
+   ],
+   "radius": 8,
+   "angle": {
+    "deg": 225
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -40,
+    10
+   ],
+   "radius": 20,
+   "angle": {
+    "deg": 150
+   }
+  }
+ ]
+}

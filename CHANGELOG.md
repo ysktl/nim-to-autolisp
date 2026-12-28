@@ -6,6 +6,46 @@ milestones below are recorded by date. Details and the reasons are in
 
 ## Unreleased
 
+### Schema gaps from eval tasks 21-40 (2026-12-28)
+
+New optional fields, entity types and warnings within `specVersion` 1 (no
+accepted spec changes meaning; the golden files and the previews are
+unchanged):
+
+- Dimensions: `dim-angular`; `half` (one-sided, DIMSE1/DIMSD1), `symbol`
+  (□, S⌀, SR, t), `reference` and `basic` on dimensions; `dim-chain` and
+  `dim-baseline` parts; the `chamfer` part (C, with a note on a leader).
+- Lines and symbols: the `SPECIAL` layer (made only when used),
+  `section-line`, `break-line`, `datum-target`; `leader` on `surface`;
+  `second` (a second row) and `common` (CZ) on `gtol`.
+- Sheet: `projection` (names the method and draws its symbol),
+  `generalTolerance`, `notes`, `surface` (simplified indication) and
+  `revisions`.
+- `views`: named areas of the sheet. Projected views are checked against
+  the projection method; a view's `scale` sets the length factor of its
+  dimensions; a `detail` marks its area and labels itself; a `section`
+  view's hatching and hidden lines are checked.
+- Parts: `pattern` on `hole` (polar or linear), `hole-side`, `keyseat-side`,
+  `slot`, `outline` (bosses joined by tangents).
+- Codes: `ref.unknown_view`, `ref.duplicate_view`, and the warnings
+  `jis.overlaps_title`, `jis.view_projection`, `jis.view_section`.
+- `hole.callout.count` now defaults to the pattern's count with a `pattern`;
+  without one it is still 1 (the schema no longer states the default).
+- Grading: `type` may list several DXF names (`LINE|LWPOLYLINE`); filters
+  `height` (paper mm) and `lineweight` (the layer's when ByLayer); the
+  `segment` assert (a line, or an edge of a polyline); `WARNING` checks over
+  the validator's warnings; `measures` reads angles in degrees and applies a
+  dimension's length factor.
+- Eval tasks 21-50 (21-40 written the same day; 41-50 use the new items).
+  21-50 require no warnings, and each entity of their reference specs is
+  judged by some check (except four dimensions of 22 and 30 and one leader
+  of 40). `tests/tgrade.nim` counts 50 tasks.
+- Not verified in AutoCAD: the 3-point angular DIMENSION and its
+  DIMREASSOCIATE prompts, the per-dimension DSTYLE overrides, the two-row
+  TOLERANCE (`^J`), and the projection symbol's orientation (ISO 5456-2;
+  JIS Z 8315 not read). No JIS text was read for the new sizes ([choice]
+  in the code).
+
 ### Bench drill press example (2026-12-27)
 
 - Add an A2, 1:5 three-view bench drill press envelope study (300 × 500 × 800 mm),

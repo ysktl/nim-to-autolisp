@@ -1,0 +1,194 @@
+{
+ "specVersion": 1,
+ "command": "STEP36",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "段付きブロック",
+   "number": "E-036",
+   "material": "FC200",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -100,
+     -20
+    ],
+    [
+     20,
+     -20
+    ],
+    [
+     20,
+     10
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     -40,
+     30
+    ],
+    [
+     -40,
+     20
+    ],
+    [
+     -100,
+     20
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "surface",
+   "at": [
+    -20,
+    30
+   ],
+   "value": "Ra 1.6"
+  },
+  {
+   "type": "surface",
+   "at": [
+    -70,
+    20
+   ],
+   "process": "no-removal"
+  },
+  {
+   "type": "surface",
+   "at": [
+    20,
+    -5
+   ],
+   "angle": {
+    "deg": 0
+   },
+   "value": "Ra 3.2"
+  },
+  {
+   "type": "surface",
+   "at": [
+    10,
+    20
+   ],
+   "angle": {
+    "deg": 45
+   },
+   "process": "any",
+   "value": "Ra 6.3"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    -20
+   ],
+   "to": [
+    20,
+    -20
+   ],
+   "at": [
+    -40,
+    -40
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    20,
+    -20
+   ],
+   "to": [
+    0,
+    30
+   ],
+   "at": [
+    45,
+    5
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    -20
+   ],
+   "to": [
+    -100,
+    20
+   ],
+   "at": [
+    -115,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    20
+   ],
+   "to": [
+    -40,
+    20
+   ],
+   "at": [
+    -70,
+    45
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    30
+   ],
+   "to": [
+    0,
+    30
+   ],
+   "at": [
+    -20,
+    52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     10,
+     20
+    ],
+    [
+     28,
+     40
+    ],
+    [
+     40,
+     40
+    ]
+   ],
+   "text": "C20"
+  }
+ ]
+}

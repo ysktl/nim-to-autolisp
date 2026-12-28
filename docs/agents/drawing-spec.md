@@ -4,6 +4,8 @@ You describe a 2D drawing as JSON. The tool checks it, tells you exactly what
 is wrong, and turns a valid spec into an AutoLISP `.lsp` file that draws it
 in AutoCAD. You never write AutoLISP or Nim.
 
+Every field of the schema, in Japanese: [drawing-spec-ja.md](drawing-spec-ja.md).
+
 ## A spec at a glance
 
 ```json
@@ -238,18 +240,132 @@ To dimension a keyway, the notch corners are at ±b/2 across the keyway, at
 - `leader` is a thin leader line: the arrow at the first point (`dot` when
   it starts inside a face), the `text` at the last.
 
+## More dimensions, lines, views and parts
+
+Added on 2026-12-28 from the gaps found while writing eval tasks 21-40. All
+are optional: a spec that does not use them draws as before.
+
+### Dimensions
+
+```json
+{"type": "dim-angular", "layer": "THIN", "center": [0, 0], "from": [45, 0],
+ "to": [22.5, 38.97], "at": [60.6, 35]},
+{"type": "dim-linear", "layer": "THIN", "from": [-71, 0], "to": [-71, 25], "at": [-55, 0],
+ "direction": "vertical", "half": true, "text": "%%c<>"},
+{"type": "dim-chain", "points": [[-160, -20], [-130, -20], [-80, -20]], "at": [-160, 30],
+ "direction": "horizontal"},
+{"type": "dim-baseline", "points": [[-180, -60], [-160, -20], [-130, -20]], "at": [-180, -70],
+ "direction": "horizontal"},
+{"type": "chamfer", "corner": [60, 0], "edges": [[0, 0], [60, 40]], "size": 1,
+ "callout": {"at": [75, -10], "count": 2}}
+```
+
+- `dim-angular` measures the angle at `center` between `from` and `to`, on
+  the side of the vertex where `at` is; the arc passes through `at`. Its
+  tolerance is in degrees (`plusMinus`, or `upper` and `lower`).
+- `half: true` on a `dim-linear` is the one-sided dimension of a half
+  section: `from` on the axis, `to` on the feature. It shows the whole
+  width and draws only the `to` side.
+- `symbol` writes □ (`square`), S⌀ (`sphere-dia`), SR (`sphere-r`) or t
+  (`thickness`) before the value. `reference: true` puts the value in
+  parentheses; `basic: true` frames it (a theoretically exact dimension, no
+  tolerance).
+- `dim-chain` dimensions neighbouring points on one line; `dim-baseline`
+  measures every point from the first and steps the lines 7 mm (on paper)
+  away from the part. A loose point warns at `points[i]`.
+- `chamfer` is a 45° chamfer C of a right-angled corner: the edge on OUTLINE
+  (`"draw": false` when your outline already has it) and C1 or 2×C1 on a
+  leader. Draw the outline round the cut corner yourself.
+
+### Lines, symbols and the sheet
+
+- `SPECIAL` is a layer for the special-purpose line (thick long-dash dot):
+  it exists with a `sheet` and is made only when an entity uses it.
+- `section-line` draws a cutting line: thin chain line, thick at the ends and
+  bends, arrows in the `view` direction, the letter at each end, and `A-A` at
+  `label`.
+- `break-line` is a thin `freehand` (default) or `zigzag` break line.
+- `surface` takes a `leader` like `gtol`: the symbol stands at `at`.
+- `gtol` takes `second` (a second row: `value`, `diameter`, `datums`, and a
+  `symbol` if it differs) and `common: true` (CZ after the value).
+  `datum-target` draws the X, the leader and the split circle with the size
+  and the letter (A1).
+- `sheet.projection` (`third` or `first`) names the method in the title block
+  and draws its symbol. `sheet.generalTolerance` (`{"linear": "m"}`),
+  `sheet.notes` (numbered), and `sheet.surface` (`{"value": "Ra 6.3",
+  "except": ["Ra 1.6"]}`) are written above the title block;
+  `sheet.revisions` (`[{"mark": "A", "date": ..., "note": ...}]`) is a table
+  in the top right corner. Keep the part out of these: `jis.overlaps_title`
+  warns when something runs into the title block or them.
+
+### Views
+
+```json
+"views": [
+  {"name": "front", "kind": "front", "box": [[-190, -40], [-60, 60]]},
+  {"name": "top", "kind": "top", "box": [[-190, 70], [-60, 130]], "projectedFrom": "front"},
+  {"name": "A", "kind": "section", "box": [[0, -40], [100, 40]], "section": {"type": "full"}},
+  {"name": "B", "kind": "detail", "box": [[0, 60], [80, 130]], "scale": "5:1",
+   "detail": {"of": "front", "center": [-70, 0], "radius": 6, "letter": "B"}}]
+```
+
+A view is a named area (`box`) of the sheet; the entities stay in `entities`
+and belong to the view whose box holds them.
+
+- A `top`, `bottom`, `left`, `right` or `rear` view with `projectedFrom`
+  warns (`jis.view_projection`) when it is on the wrong side for the sheet's
+  projection (third angle unless `"projection": "first"`), or when its
+  outlines do not line up with the view it is projected from.
+- A `section` view warns (`jis.view_section`) when it has no hatching, a full
+  or half section has hidden lines, or a partial section no `break-line`.
+- A view with a `scale` is drawn enlarged by it: its dimensions show the
+  actual size (DIMLFAC), so never override them with typed numbers. A
+  `detail` marks its area in the other view with a thin circle and the
+  letter, and writes `B (5:1)` above itself; `label` names any view.
+
+### Parts
+
+```json
+{"type": "hole", "center": [35, 0], "thread": "M5", "depth": 10, "callout": {},
+ "pattern": {"type": "polar", "center": [0, 0], "count": 6, "pitchCircle": true}},
+{"type": "hole-side", "from": [-140, 20], "dir": {"deg": -90}, "thread": "M10", "depth": 15,
+ "section": true},
+{"type": "keyseat-side", "from": [-85, 60], "to": [-60, 60], "dia": 25, "view": "side"},
+{"type": "slot", "center": [40, -35], "length": 30, "width": 10},
+{"type": "outline", "circles": [{"center": [-60, 0], "radius": 20}, {"center": [40, 0], "radius": 12}]}
+```
+
+- `pattern` repeats a `hole`: `polar` about `center` (`count` holes over 360°,
+  or `step` apart; the hole's own `center` is the first), `linear` by
+  `offset`. Only the first gets the callout, which counts them all.
+- `hole-side` is a hole from the side or in a section: hidden lines, or with
+  `"section": true` outlines (a tapped hole: thick drill, thin major
+  diameter up to `depth`, thick thread end). A blind hole ends in a 120°
+  point; `through: true` has none. The tap drill is `depth` plus three
+  pitches unless `drillDepth` says otherwise.
+- `keyseat-side` is a JIS B 1301 keyseat seen across the shaft (`side`: the
+  floor line at `dia/2 - t1` towards `toward`, and the ends) or from above
+  (`plan`: the end-milled slot). In `side`, leave the shaft's outline open
+  over the keyseat.
+- `slot` is a long hole with its centre lines.
+- `outline` joins bosses by their outer tangents, counter-clockwise; a
+  radius 0 is a sharp corner. Only convex outlines.
+
 ## Limits today
 
 - Without a `sheet`, only `Continuous` is safe as a linetype: other
   linetypes must already be loaded in the drawing, or AutoCAD will not
   create the layer. With a `sheet`, the standard layers bring their own
   linetypes. Parts and symbols need a `sheet`.
-- Dimensions are linear, aligned, diameter and radius; there are no angular
-  or chamfer dimensions yet.
+- Dimensions are linear, aligned, angular, diameter and radius, with chains,
+  baselines, half dimensions and chamfer notes; there is no arc length or
+  ordinate dimension yet.
 - Hatch patterns are ANSI31 (section lining) and SOLID.
-- Parts are seen end-on (holes, keyways) or from the side (external
-  threads). A hole or internal thread in a section view, a keyseat seen
-  from the side, and chamfers are drawn with lines.
+- Holes, tapped holes and keyseats can be drawn end-on and from the side;
+  an external thread only from the side. A revolved or half section is
+  declared on its view, but the tool does not draw it for you.
+- A detail view's enlarged geometry is drawn by you; the tool scales its
+  dimensions and marks the area, it does not copy the geometry.
 - An `insert` of a block not in `blocks` warns: the drawing must already have it.
 
 ## Common mistakes

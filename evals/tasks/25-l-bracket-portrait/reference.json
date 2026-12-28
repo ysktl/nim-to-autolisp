@@ -1,0 +1,373 @@
+{
+ "specVersion": 1,
+ "command": "LBRKT",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "orientation": "portrait",
+  "title": {
+   "name": "L形ブラケット",
+   "number": "E-025",
+   "material": "SPCC",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -40,
+    -4
+   ],
+   "to": [
+    -40,
+    40
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -40,
+    40
+   ],
+   "to": [
+    -32,
+    40
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -32,
+    40
+   ],
+   "to": [
+    -32,
+    -4
+   ]
+  },
+  {
+   "type": "arc",
+   "layer": "OUTLINE",
+   "center": [
+    -24,
+    -4
+   ],
+   "radius": 8,
+   "start": {
+    "deg": 180
+   },
+   "end": {
+    "deg": 270
+   }
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -24,
+    -12
+   ],
+   "to": [
+    40,
+    -12
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    40,
+    -12
+   ],
+   "to": [
+    40,
+    -20
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    40,
+    -20
+   ],
+   "to": [
+    -24,
+    -20
+   ]
+  },
+  {
+   "type": "arc",
+   "layer": "OUTLINE",
+   "center": [
+    -24,
+    -4
+   ],
+   "radius": 16,
+   "start": {
+    "deg": 180
+   },
+   "end": {
+    "deg": 270
+   }
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    10.5,
+    -20
+   ],
+   "to": [
+    10.5,
+    -12
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    19.5,
+    -20
+   ],
+   "to": [
+    19.5,
+    -12
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    15,
+    -23
+   ],
+   "to": [
+    15,
+    -9
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -40,
+     60
+    ],
+    [
+     40,
+     60
+    ],
+    [
+     40,
+     110
+    ],
+    [
+     -40,
+     110
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -32,
+    60
+   ],
+   "to": [
+    -32,
+    110
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    15,
+    72.5
+   ],
+   "dia": 9,
+   "callout": {
+    "count": 2,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    15,
+    97.5
+   ],
+   "dia": 9
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    40
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    0,
+    -35
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    40
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    60,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    -12
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    50,
+    -16
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    40
+   ],
+   "to": [
+    -32,
+    40
+   ],
+   "at": [
+    -36,
+    48
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-radius",
+   "layer": "THIN",
+   "center": [
+    -24,
+    -4
+   ],
+   "radius": 8,
+   "angle": {
+    "deg": 45
+   }
+  },
+  {
+   "type": "dim-radius",
+   "layer": "THIN",
+   "center": [
+    -24,
+    -4
+   ],
+   "radius": 16,
+   "angle": {
+    "deg": 225
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    60
+   ],
+   "to": [
+    40,
+    110
+   ],
+   "at": [
+    60,
+    85
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    40,
+    60
+   ],
+   "to": [
+    15,
+    72.5
+   ],
+   "at": [
+    50,
+    66.25
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    15,
+    72.5
+   ],
+   "to": [
+    15,
+    97.5
+   ],
+   "at": [
+    50,
+    85
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    110
+   ],
+   "to": [
+    15,
+    97.5
+   ],
+   "at": [
+    -12.5,
+    120
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

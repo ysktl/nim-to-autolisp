@@ -62,6 +62,7 @@ def safe_svg(raw):
         "dy",
         "fill-rule",
         "data-layer",
+        "data-block",
         "vector-effect",
         "width",
         "height",

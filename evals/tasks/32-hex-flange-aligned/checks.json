@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "hex", "what": "二面幅 60 の六角形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-5.358984, 10], [-22.679492, 40], [-57.320508, 40], [-74.641016, 10], [-57.320508, -20], [-22.679492, -20]]},
+  {"id": "bore", "what": "⌀16 の穴", "type": "CIRCLE", "layer": "OUTLINE", "radius": 8, "centers": [[-40, 10]]},
+  {"id": "drill", "what": "⌀6.6 のキリ穴 3 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 3.3, "count": 3, "centers": [[-40, 30], [-57.320508, 0], [-22.679492, 0]]},
+  {"id": "csink", "what": "⌀13 の皿ザグリ 3 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 6.5, "count": 3, "centers": [[-40, 30], [-57.320508, 0], [-22.679492, 0]]},
+  {"id": "callout", "what": "3 個分の皿ザグリの指示", "type": "DIMENSION", "layer": "THIN", "text_contains": "3×", "measures": 6.6},
+  {"id": "callout-csink", "what": "⌀13皿ザグリ", "type": "DIMENSION", "layer": "THIN", "text_contains": "%%c13皿ザグリ"},
+  {"id": "dim-side", "what": "辺の長さ（平行寸法）", "type": "DIMENSION", "layer": "THIN", "measures": 34.64101615137755},
+  {"id": "dim-60", "what": "二面幅 60", "type": "DIMENSION", "layer": "THIN", "measures": 60},
+  {"id": "dim-corners", "what": "対角距離", "type": "DIMENSION", "layer": "THIN", "measures": 69.2820323027551},
+  {"id": "dim-16", "what": "⌀16", "type": "DIMENSION", "layer": "THIN", "measures": 16},
+  {"id": "dim-40", "what": "⌀40", "type": "DIMENSION", "layer": "THIN", "measures": 40},
+  {"id": "pcd", "what": "ピッチ円 ⌀40", "type": "CIRCLE", "layer": "CENTER", "radius": 20, "centers": [[-40, 10]]},
+  {"id": "sheet-title", "what": "表題欄の図名「六角フランジ」", "type": "TEXT", "layer": "TITLE", "text_contains": "六角フランジ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-032", "type": "TEXT", "layer": "TITLE", "text_contains": "E-032"},
+  {"id": "line-3", "what": "中心線 [-77.641016, 10]–[-2.358984, 10]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-77.641016, 10], [-2.358984, 10]]},
+  {"id": "line-4", "what": "中心線 [-40, -27.641016]–[-40, 47.641016]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-40, -27.641016], [-40, 47.641016]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

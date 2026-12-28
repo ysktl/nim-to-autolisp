@@ -52,7 +52,7 @@ proc main(): int =
     if c.program.isNone:
       echo pretty(%*{"valid": false, "passed": false, "diagnostics": report(c.diags)})
       return 1
-    var g = grade(c.program.get, checks)
+    var g = grade(c.program.get, checks, c.diags, validated = true)
     g["valid"] = %true
     echo pretty(g)
     return (if g["passed"].getBool: 0 else: 1)

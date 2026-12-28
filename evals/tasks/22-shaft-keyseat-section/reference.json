@@ -1,0 +1,459 @@
+{
+ "specVersion": 1,
+ "command": "SHAFT22",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "伝動軸",
+   "number": "E-022",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -120,
+     -9
+    ],
+    [
+     -120,
+     9
+    ],
+    [
+     -119,
+     10
+    ],
+    [
+     -90,
+     10
+    ],
+    [
+     -90,
+     15
+    ],
+    [
+     -81,
+     15
+    ],
+    [
+     -81,
+     11
+    ],
+    [
+     -49,
+     11
+    ],
+    [
+     -49,
+     15
+    ],
+    [
+     -40,
+     15
+    ],
+    [
+     -40,
+     20
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -20,
+     15
+    ],
+    [
+     29,
+     15
+    ],
+    [
+     30,
+     14
+    ],
+    [
+     30,
+     -14
+    ],
+    [
+     29,
+     -15
+    ],
+    [
+     -20,
+     -15
+    ],
+    [
+     -20,
+     -20
+    ],
+    [
+     -40,
+     -20
+    ],
+    [
+     -40,
+     -15
+    ],
+    [
+     -90,
+     -15
+    ],
+    [
+     -90,
+     -10
+    ],
+    [
+     -119,
+     -10
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -119,
+    10
+   ],
+   "to": [
+    -119,
+    -10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -90,
+    10
+   ],
+   "to": [
+    -90,
+    -10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -40,
+    15
+   ],
+   "to": [
+    -40,
+    -15
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -20,
+    15
+   ],
+   "to": [
+    -20,
+    -15
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    29,
+    15
+   ],
+   "to": [
+    29,
+    -15
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -123,
+    0
+   ],
+   "to": [
+    33,
+    0
+   ]
+  },
+  {
+   "type": "thread",
+   "from": [
+    -120,
+    0
+   ],
+   "to": [
+    -95,
+    0
+   ],
+   "size": "M20"
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -65,
+    20
+   ],
+   "to": [
+    -65,
+    -57
+   ]
+  },
+  {
+   "type": "keyway",
+   "center": [
+    -65,
+    -75
+   ],
+   "dia": 30,
+   "on": "shaft",
+   "hatch": true
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    9
+   ],
+   "to": [
+    -90,
+    15
+   ],
+   "at": [
+    -105,
+    32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -90,
+    15
+   ],
+   "to": [
+    -40,
+    20
+   ],
+   "at": [
+    -65,
+    32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    20
+   ],
+   "to": [
+    -20,
+    20
+   ],
+   "at": [
+    -30,
+    32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -20,
+    20
+   ],
+   "to": [
+    30,
+    14
+   ],
+   "at": [
+    5,
+    32
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    9
+   ],
+   "to": [
+    30,
+    14
+   ],
+   "at": [
+    -45,
+    42
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -81,
+    11
+   ],
+   "to": [
+    -49,
+    11
+   ],
+   "at": [
+    -65,
+    25
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -90,
+    10
+   ],
+   "to": [
+    -90,
+    -10
+   ],
+   "at": [
+    -132,
+    0
+   ],
+   "direction": "vertical",
+   "text": "M20"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -40,
+    15
+   ],
+   "to": [
+    -40,
+    -15
+   ],
+   "at": [
+    -60,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -20,
+    20
+   ],
+   "to": [
+    -20,
+    -20
+   ],
+   "at": [
+    -30,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -20,
+    15
+   ],
+   "to": [
+    -20,
+    -15
+   ],
+   "at": [
+    8,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "fit": "k6"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -69,
+    -64
+   ],
+   "to": [
+    -61,
+    -64
+   ],
+   "at": [
+    -65,
+    -50
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "fit": "N9"
+   }
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     -119.5,
+     9.5
+    ],
+    [
+     -128,
+     18
+    ],
+    [
+     -136,
+     18
+    ]
+   ],
+   "text": "C1"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     29.5,
+     14.5
+    ],
+    [
+     37,
+     22
+    ],
+    [
+     45,
+     22
+    ]
+   ],
+   "text": "C1"
+  }
+ ]
+}

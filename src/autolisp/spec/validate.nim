@@ -5,9 +5,10 @@
 import std/[json, math, options, sets, strutils, editdistance]
 import ../[diagnostics, entities, geom, jis]
 import ./[model, attach, parts]
+export sheetFrom                   # moved to parts; still reachable from here
 
-const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "blocks",
-                  "entities"]
+const rootKeys = ["$schema", "specVersion", "command", "comment", "sheet", "layers", "views",
+                  "blocks", "entities"]
 
 type Checker = object
   diags: seq[Diagnostic]
@@ -184,6 +185,30 @@ proc checkField(c: var Checker, path: string, f: FieldDesc, n: JsonNode) =
             "write it as {...} with the fields the schema lists")
     else:
       c.checkFields(path, n, f.fields)
+  of fkStrings:
+    if n.kind != JArray or n.len == 0:
+      c.err(path, schemaType, "expected an array of strings, got " &
+            (if n.kind == JArray: "an empty array" else: jsonKind(n)),
+            "write [\"...\", \"...\"]")
+      return
+    for i, v in n.elems:
+      if v.kind != JString or v.str.len == 0:
+        c.err(at(path, i), schemaType, "expected a non-empty string", "write the text in double quotes")
+  of fkObjects:
+    let least = if f.lo > 0: f.lo else: 1
+    if n.kind != JArray:
+      c.err(path, schemaType, "expected an array of objects, got " & jsonKind(n),
+            "write [{...}, {...}]")
+      return
+    if n.len < least:
+      c.err(path, geomTooFewVertices, "needs at least " & $least & " entries, got " & $n.len,
+            "add entries")
+    for i, v in n.elems:
+      if v.kind != JObject:
+        c.err(at(path, i), schemaType, "expected an object, got " & jsonKind(v),
+              "write it as {...} with the fields the schema lists")
+      else:
+        c.checkFields(at(path, i), v, f.fields)
 
 proc checkFields(c: var Checker, path: string, n: JsonNode, fields: openArray[FieldDesc],
                  extraKeys: openArray[string]) =
@@ -204,18 +229,6 @@ proc pointsEqual(a, b: JsonNode): bool =
     if x != y: return false
   true
 
-proc sheetFrom*(n: JsonNode): Sheet =
-  ## The `Sheet` of a validated `sheet` object, defaults applied.
-  let center = field(n, sheetDesc, "center")
-  let t = n{"title"}
-  newSheet(parseEnum[SheetSize](n["size"].str),
-           parseScale(field(n, sheetDesc, "scale").str).get,
-           parseEnum[Orientation](field(n, sheetDesc, "orientation").str),
-           pt(center[0].getFloat, center[1].getFloat),
-           TitleBlock(name: t{"name"}.getStr, number: t{"number"}.getStr,
-                      material: t{"material"}.getStr, drawnBy: t{"drawnBy"}.getStr,
-                      date: t{"date"}.getStr))
-
 proc extent(n: JsonNode, k: float): seq[(float, float)] =
   ## The points that bound a validated entity, for the outside-the-border check.
   proc p(j: JsonNode): (float, float) = (j[0].getFloat, j[1].getFloat)
@@ -234,6 +247,7 @@ proc extent(n: JsonNode, k: float): seq[(float, float)] =
     for v in n["vertices"]: ps.add p(v)
     ps
   of "dim-linear": @[p(n["from"]), p(n["to"]), p(n["at"])]
+  of "dim-angular": @[p(n["center"]), p(n["from"]), p(n["to"]), p(n["at"])]
   of "dim-diameter", "dim-radius":
     let (x, y) = p(n["center"])
     let r = n["radius"].getFloat
@@ -249,7 +263,78 @@ proc extent(n: JsonNode, k: float): seq[(float, float)] =
     ps
   else: @[p(n["at"])]
 
-proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
+proc segmentHitsBox(a, b: (float, float), box: Box): bool =
+  ## Liang-Barsky: does the segment a-b reach into the box?
+  var (t0, t1) = (0.0, 1.0)
+  let (dx, dy) = (b[0] - a[0], b[1] - a[1])
+  for (q, r) in [(-dx, a[0] - box.lo[0]), (dx, box.hi[0] - a[0]),
+                 (-dy, a[1] - box.lo[1]), (dy, box.hi[1] - a[1])]:
+    if q == 0:
+      if r < 0: return false
+    else:
+      let t = r / q
+      if q < 0: t0 = max(t0, t)
+      else: t1 = min(t1, t)
+      if t0 > t1: return false
+  true
+
+proc touches(n: JsonNode, k: float, box: Box): bool =
+  ## Whether a validated entity runs into `box` (a little inside its edge).
+  proc p(j: JsonNode): (float, float) = (j[0].getFloat, j[1].getFloat)
+  let box: Box = ((box.lo[0] + 1e-6, box.lo[1] + 1e-6), (box.hi[0] - 1e-6, box.hi[1] - 1e-6))
+  if isPart(n["type"].str):
+    var fields: seq[string]
+    for e in expandEntity(n, k, fields):
+      if touches(e, k, box): return true
+    return false
+  proc path(vs: seq[(float, float)], closed: bool): bool =
+    for i in 0 ..< vs.len - (if closed: 0 else: 1):
+      if segmentHitsBox(vs[i], vs[(i + 1) mod vs.len], box): return true
+    vs.len == 1 and box.inside(vs[0])
+  case n["type"].str
+  of "line": path(@[p(n["from"]), p(n["to"])], false)
+  of "polyline":
+    var vs: seq[(float, float)]
+    for v in n["vertices"]: vs.add p(v)
+    path(vs, n{"closed"}.getBool)
+  of "hatch":
+    var hit = false
+    for loop in n["boundaries"]:
+      var vs: seq[(float, float)]
+      for v in loop: vs.add p(v)
+      if path(vs, true): hit = true
+    hit
+  of "arc":
+    # Only the arc's own sweep, as a fine polyline: its full circle may reach
+    # the box where the arc does not.
+    proc angle(j: JsonNode): float =
+      if j.hasKey("deg"): degToRad(j["deg"].getFloat) else: j["rad"].getFloat
+    let c = p(n["center"])
+    let r = n["radius"].getFloat
+    let a0 = angle(n["start"])
+    var sweep = floorMod(angle(n["end"]) - a0, 2 * PI)
+    if sweep <= 1e-12: sweep = 2 * PI
+    let steps = max(8, int(ceil(sweep / (PI / 64))))
+    var vs: seq[(float, float)]
+    for i in 0 .. steps:
+      let t = a0 + sweep * float(i) / float(steps)
+      vs.add (c[0] + r * cos(t), c[1] + r * sin(t))
+    path(vs, false)
+  of "circle", "dim-diameter", "dim-radius":
+    let (cx, cy) = p(n["center"])
+    let r = n["radius"].getFloat
+    let (qx, qy) = (clamp(cx, box.lo[0], box.hi[0]), clamp(cy, box.lo[1], box.hi[1]))
+    let near = hypot(qx - cx, qy - cy) <= r
+    let far = max(hypot(box.lo[0] - cx, box.lo[1] - cy), max(hypot(box.hi[0] - cx, box.lo[1] - cy),
+              max(hypot(box.lo[0] - cx, box.hi[1] - cy), hypot(box.hi[0] - cx, box.hi[1] - cy))))
+    near and far >= r      # not when the box lies wholly inside the circle
+  else:
+    for q in extent(n, k):
+      if box.inside(q): return true
+    false
+
+proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet,
+              reserved: seq[Box] = @[]) =
   ## Warnings for a well-formed entity on a JIS sheet.
   let k = factor(sheet.scale)
   let kind = n["type"].str
@@ -282,11 +367,19 @@ proc checkJis(c: var Checker, path: string, n: JsonNode, sheet: Sheet) =
              "keep x within " & $lo.x & ".." & $hi.x & " and y within " & $lo.y & ".." & $hi.y &
              ", or choose a larger sheet or a smaller scale")
       break
+  for b in reserved:
+    if touches(n, k, b):
+      c.warn(path, jisOverlapsTitle, "the entity runs into the title block or the notes " &
+             "the sheet writes above it",
+             "keep it out of x " & $b.lo[0] & ".." & $b.hi[0] & ", y " & $b.lo[1] & ".." &
+             $b.hi[1] & ": move the part, or move the sheet's `center`")
+      break
 
 type Scope = object
   ## What an entity may refer to, and where it sits.
   layers, blocks: HashSet[string]
   sheet: Option[Sheet]           ## set for top-level entities on a JIS sheet
+  reserved: seq[Box]             ## the title block and the notes the sheet writes
   types: seq[string]             ## the entity types allowed here
   standard: bool                 ## the sheet's standard layers exist
 
@@ -359,7 +452,104 @@ proc checkEntity(c: var Checker, path: string, n: JsonNode, scope: Scope) =
       c.warn(join(path, "block"), refUnknownBlock, "block \"" & b & "\" is not defined in `blocks`",
              "define it in `blocks`, unless the drawing that runs the command already has it")
   else: discard
-  if scope.sheet.isSome: c.checkJis(path, n, scope.sheet.get)
+  if scope.sheet.isSome: c.checkJis(path, n, scope.sheet.get, scope.reserved)
+
+proc checkViews(c: var Checker, spec: JsonNode, ex: Expanded) =
+  ## Warnings for views of a valid spec: the projection lines them up, and
+  ## a section view shows its cut faces.
+  let k = scaleFactor(spec)
+  let views = spec["views"]
+  let first = spec{"sheet"}{"projection"}.getStr == "first"
+  type Range = object
+    lo, hi: (float, float)
+    empty: bool
+  proc members(v: JsonNode, outlines = false): seq[JsonNode] =
+    ## The expanded entities inside the view; with `outlines` only the part's
+    ## outlines and hidden lines, not a cutting line's thick ends.
+    let b = viewBox(v)
+    for i, e in ex.spec["entities"].elems:
+      if outlines:
+        if e{"layer"}.getStr notin ["OUTLINE", "HIDDEN"]: continue
+        let o = ex.origin[i]
+        if o.index < 0 or spec["entities"][o.index]["type"].str == "section-line": continue
+      var all = true
+      for q in extent(e, k):
+        if not b.inside(q): all = false
+      if all: result.add e
+  proc outlineRange(v: JsonNode): Range =
+    result.empty = true
+    for e in members(v, outlines = true):
+      for q in extent(e, k):
+        if result.empty: result = Range(lo: q, hi: q)
+        else:
+          result.lo = (min(result.lo[0], q[0]), min(result.lo[1], q[1]))
+          result.hi = (max(result.hi[0], q[0]), max(result.hi[1], q[1]))
+  proc find(name: string): JsonNode =
+    for v in views:
+      if v["name"].str == name: return v
+  const tol = 0.01
+  for i, v in views.elems:
+    let path = at("views", i)
+    let kind = v["kind"].str
+    if v.hasKey("projectedFrom") and kind in ["top", "bottom", "left", "right", "rear"]:
+      let base = find(v["projectedFrom"].str)
+      let (bb, vb) = (viewBox(base), viewBox(v))
+      let (bc, vc) = (((bb.lo[0] + bb.hi[0]) / 2, (bb.lo[1] + bb.hi[1]) / 2),
+                      ((vb.lo[0] + vb.hi[0]) / 2, (vb.lo[1] + vb.hi[1]) / 2))
+      let projName = if first: "first angle" else: "third angle"
+      # Where the view goes: +1 above / right of the base view, -1 below / left.
+      let want = case kind
+                 of "top", "right": (if first: -1.0 else: 1.0)
+                 of "bottom", "left": (if first: 1.0 else: -1.0)
+                 else: 0.0
+      let vertical = kind in ["top", "bottom"]
+      let offset = if vertical: vc[1] - bc[1] else: vc[0] - bc[0]
+      if want != 0 and offset * want <= 0:
+        c.warn(join(path, "box"), jisViewProjection,
+               "in " & projName & " projection the " & kind & " view goes " &
+               (if vertical: (if want > 0: "above" else: "below")
+                else: (if want > 0: "to the right of" else: "to the left of")) &
+               " the " & base["name"].str & " view",
+               "move the view, or set the sheet's `projection`" &
+               (if first: "" else: " to \"first\" if the drawing uses first angle"))
+      else:
+        let (r1, r2) = (outlineRange(base), outlineRange(v))
+        if not r1.empty and not r2.empty:
+          let axis = if vertical: 0 else: 1
+          let (a1, a2) = if axis == 0: ((r1.lo[0], r1.hi[0]), (r2.lo[0], r2.hi[0]))
+                         else: ((r1.lo[1], r1.hi[1]), (r2.lo[1], r2.hi[1]))
+          if abs(a1[0] - a2[0]) > tol or abs(a1[1] - a2[1]) > tol:
+            let xy = if axis == 0: "x" else: "y"
+            c.warn(path, jisViewProjection,
+                   "the " & kind & " view's outlines span " & xy & " " & $a2[0] & ".." & $a2[1] &
+                   ", the " & base["name"].str & " view's " & $a1[0] & ".." & $a1[1] &
+                   ": a projected view lines up with the view it is projected from",
+                   "draw the " & kind & " view's edges at the same " & xy &
+                   " as the matching edges of the " & base["name"].str & " view")
+    if kind == "section" or v.hasKey("section"):
+      let typ = v{"section"}{"type"}.getStr("full")
+      let es = members(v)
+      var hidden, hatched = false
+      for e in es:
+        if e{"layer"}.getStr == "HIDDEN": hidden = true
+        if e["type"].str == "hatch": hatched = true
+      if not hatched:
+        c.warn(path, jisViewSection, "the section view has no hatching",
+               "hatch the cut faces with a `hatch` on THIN")
+      if hidden and typ in ["full", "half"]:
+        c.warn(path, jisViewSection, "a " & typ & " section usually leaves out hidden lines",
+               "remove the hidden lines unless they are needed to read the part")
+      if typ == "partial":
+        var broken = false
+        let b = viewBox(v)
+        for e in spec["entities"]:
+          if e{"type"}.getStr == "break-line":
+            let (a, z) = ((e["from"][0].getFloat, e["from"][1].getFloat),
+                          (e["to"][0].getFloat, e["to"][1].getFloat))
+            if b.inside(a) and b.inside(z): broken = true
+        if not broken:
+          c.warn(path, jisViewSection, "a partial section is bounded by a break line",
+                 "add a `break-line` round the cut part")
 
 proc isCommandName*(s: string): bool =
   ## A letter, then letters, digits, `_` or `-`: what `specSchema` allows.
@@ -428,6 +618,10 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
                   "layer \"" & l["name"].str & "\" is declared twice", "remove one of them")
           layers.incl l["name"].str
 
+  if sheet.isSome: layers.incl specialLayer.name   # created when used, unless declared
+  var reserved: seq[Box]
+  if sheet.isSome: discard sheetNotes(spec["sheet"], reserved)
+
   if spec.hasKey("blocks"):
     let bs = spec["blocks"]
     if bs.kind != JArray:
@@ -455,6 +649,50 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
         else:
           for j, e in es.elems: c.checkEntity(at(join(path, "entities"), j), e, inner)
 
+  var viewNames: seq[string]
+  if spec.hasKey("views"):
+    let vs = spec["views"]
+    if vs.kind != JArray:
+      c.err("views", schemaType, "expected an array of views, got " & jsonKind(vs),
+            "write [{\"name\": \"front\", \"kind\": \"front\", \"box\": [[x0, y0], [x1, y1]]}, ...]")
+    else:
+      for i, v in vs.elems:
+        let path = at("views", i)
+        if v.kind != JObject:
+          c.err(path, schemaType, "expected a view object, got " & jsonKind(v),
+                "write the view as {\"name\": ..., \"kind\": ..., \"box\": ...}")
+          continue
+        let before = c.diags.len
+        c.checkFields(path, v, viewDesc.fields)
+        let wellFormed = not c.diags[before .. ^1].hasErrors
+        # Keep the name even when another field is wrong, so the views that
+        # refer to it are not also reported as naming an unknown view.
+        let name = v{"name"}.getStr
+        if name.len > 0:
+          if name in viewNames:
+            c.err(join(path, "name"), refDuplicateView, "view \"" & name & "\" is defined twice",
+                  "give each view its own name")
+          viewNames.add name
+        if not wellFormed: continue
+        if v["box"].len != 2:
+          c.err(join(path, "box"), geomTooFewVertices, "a box is two opposite corners",
+                "write [[x0, y0], [x1, y1]]")
+        else:
+          let b = viewBox(v)
+          if b.hi[0] - b.lo[0] <= 1e-9 or b.hi[1] - b.lo[1] <= 1e-9:
+            c.err(join(path, "box"), geomDegenerate, "the box has no area",
+                  "give two opposite corners that differ in x and in y")
+        if v.hasKey("detail") and v["detail"]["letter"].str.len == 0:
+          c.err(join(path, "detail.letter"), valueEmpty, "the detail needs a letter", "e.g. \"B\"")
+      for i, v in vs.elems:
+        if v.kind != JObject: continue
+        for (f, name) in [("projectedFrom", v{"projectedFrom"}.getStr),
+                          ("detail.of", v{"detail"}{"of"}.getStr)]:
+          if name.len > 0 and (name notin viewNames or name == v{"name"}.getStr):
+            c.err(join(at("views", i), f), refUnknownView,
+                  "\"" & name & "\" is not the name of another view",
+                  "use one of " & viewNames.join(", "))
+
   if not spec.hasKey("entities"):
     c.err("entities", schemaRequired, "missing required field \"entities\"",
           "an array of entities to draw")
@@ -463,14 +701,19 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
           jsonKind(spec["entities"]), "write [{\"type\": \"line\", ...}, ...]")
   else:
     let top = Scope(layers: layers, blocks: blocks, sheet: sheet, types: entityTypeNames(),
-                    standard: sheet.isSome)
+                    standard: sheet.isSome, reserved: reserved)
     for i, e in spec["entities"].elems:
       c.checkEntity(at("entities", i), e, top)
   if not c.diags.hasErrors:
     let ex = expandParts(spec)
+    if spec.hasKey("views"): c.checkViews(spec, ex)
     for a in dimAttachments(ex.spec):
       let o = ex.origin[a.index]
-      for f in a.loose:
+      if o.index < 0: continue
+      for f0 in a.loose:
+        var f = f0
+        for (x, y) in o.rename:
+          if x == f0: f = y
         let base = at("entities", o.index)
         let path = join(if o.field.len > 0: join(base, o.field) else: base, f)
         if f == "center":
@@ -484,7 +727,15 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
                  "no line end, polyline vertex, arc end or circle centre the spec draws is " &
                  "here, so the dimension will not follow the geometry",
                  "measure from a corner or centre of the drawn part, with exactly its coordinates")
-  c.diags
+  # A point two dimensions of a series share is reported once.
+  var seen: seq[(string, DiagCode)]
+  var kept: seq[Diagnostic]
+  for d in c.diags:
+    if d.code == dimUnattached:
+      if (d.path, d.code) in seen: continue
+      seen.add (d.path, d.code)
+    kept.add d
+  kept
 
 proc parseSpec*(text: string, diags: var seq[Diagnostic]): JsonNode =
   ## Parses JSON text; a syntax error becomes a `json.syntax` diagnostic and

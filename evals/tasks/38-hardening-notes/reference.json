@@ -1,0 +1,194 @@
+{
+ "specVersion": 1,
+ "command": "PLATE38",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "焼入れプレート",
+   "number": "E-038",
+   "material": "S50C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "layers": [
+  {
+   "name": "SPECIAL",
+   "linetype": "JIS_CENTER"
+  }
+ ],
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -50,
+     -25
+    ],
+    [
+     50,
+     -25
+    ],
+    [
+     50,
+     25
+    ],
+    [
+     -50,
+     25
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "hole",
+   "center": [
+    -35,
+    -12
+   ],
+   "bolt": "M6",
+   "callout": {
+    "count": 2,
+    "angle": {
+     "deg": 225
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    35,
+    -12
+   ],
+   "bolt": "M6"
+  },
+  {
+   "type": "line",
+   "layer": "SPECIAL",
+   "from": [
+    -30,
+    27
+   ],
+   "to": [
+    30,
+    27
+   ],
+   "lineweight": 50
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -30,
+    27
+   ],
+   "to": [
+    30,
+    27
+   ],
+   "at": [
+    0,
+    38
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -50,
+    25
+   ],
+   "to": [
+    -30,
+    27
+   ],
+   "at": [
+    -40,
+    38
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -50,
+    -25
+   ],
+   "to": [
+    50,
+    -25
+   ],
+   "at": [
+    0,
+    -42
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    50,
+    -25
+   ],
+   "to": [
+    50,
+    25
+   ],
+   "at": [
+    65,
+    0
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -35,
+    -12
+   ],
+   "to": [
+    35,
+    -12
+   ],
+   "at": [
+    0,
+    -35
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     20,
+     27
+    ],
+    [
+     35,
+     50
+    ],
+    [
+     50,
+     50
+    ]
+   ],
+   "text": "高周波焼入れ HRC50〜55"
+  },
+  {
+   "type": "mtext",
+   "layer": "THIN",
+   "text": "注記\\P1. 指示のない面取りは C0.5 とする。\\P2. 普通公差は JIS B 0405 の中級（m）とする。",
+   "at": [
+    -130,
+    85
+   ],
+   "height": 3.5
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "base", "what": "台", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-100, -20], [40, -20], [40, 0], [-100, 0]]},
+  {"id": "lever", "what": "レバー", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-70, 22], [30, 22], [30, 38], [-70, 38]]},
+  {"id": "pin", "what": "支点のピン ⌀10", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5, "centers": [[-60, 30]]},
+  {"id": "work", "what": "工作物（想像線）", "type": "LWPOLYLINE", "layer": "PHANTOM", "closed": true, "vertices": [[0, 0], [40, 0], [40, 22], [0, 22]]},
+  {"id": "raised", "what": "30° 上げたレバー（想像線）", "type": "LWPOLYLINE", "layer": "PHANTOM", "closed": true, "vertices": [[-64.660254, 18.071797], [21.942286, 68.071797], [13.942286, 81.928203], [-72.660254, 31.928203]]},
+  {"id": "dim-140", "what": "台の長さ 140", "type": "DIMENSION", "layer": "THIN", "measures": 140},
+  {"id": "dim-100", "what": "レバーの長さ 100", "type": "DIMENSION", "layer": "THIN", "measures": 100},
+  {"id": "dim-30", "what": "支点の高さ 30", "type": "DIMENSION", "layer": "THIN", "measures": 30},
+  {"id": "dim-22", "what": "工作物の高さ 22", "type": "DIMENSION", "layer": "THIN", "measures": 22},
+  {"id": "note-raised", "what": "「上げ位置」の注記", "type": "MTEXT", "layer": "THIN", "text_contains": "上げ位置"},
+  {"id": "note-work", "what": "「工作物」の注記", "type": "MTEXT", "layer": "THIN", "text_contains": "工作物"},
+  {"id": "post", "what": "支柱", "type": "LINE", "layer": "OUTLINE", "endpoints": [[-60, 0], [-60, 22]]},
+  {"id": "sheet-title", "what": "表題欄の図名「クランプレバー」", "type": "TEXT", "layer": "TITLE", "text_contains": "クランプレバー"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-033", "type": "TEXT", "layer": "TITLE", "text_contains": "E-033"},
+  {"id": "line-3", "what": "中心線 [-68, 30]–[-52, 30]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-68, 30], [-52, 30]]},
+  {"id": "line-4", "what": "中心線 [-60, 22]–[-60, 38]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-60, 22], [-60, 38]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

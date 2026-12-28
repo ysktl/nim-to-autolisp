@@ -1,0 +1,296 @@
+{
+ "specVersion": 1,
+ "command": "SHAFT49",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "projection": "third",
+  "title": {
+   "name": "軸と板",
+   "number": "E-049",
+   "material": "S45C"
+  }
+ },
+ "views": [
+  {
+   "name": "front",
+   "kind": "front",
+   "box": [
+    [
+     -180,
+     40
+    ],
+    [
+     -40,
+     85
+    ]
+   ]
+  },
+  {
+   "name": "top",
+   "kind": "top",
+   "box": [
+    [
+     -180,
+     95
+    ],
+    [
+     -40,
+     145
+    ]
+   ],
+   "projectedFrom": "front"
+  }
+ ],
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -130,
+     72.5
+    ],
+    [
+     -170,
+     72.5
+    ],
+    [
+     -170,
+     47.5
+    ],
+    [
+     -130,
+     47.5
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -85,
+     72.5
+    ],
+    [
+     -90,
+     72.5
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -90,
+     47.5
+    ],
+    [
+     -50,
+     47.5
+    ],
+    [
+     -50,
+     72.5
+    ],
+    [
+     -60,
+     72.5
+    ]
+   ]
+  },
+  {
+   "type": "break-line",
+   "from": [
+    -130,
+    47.5
+   ],
+   "to": [
+    -130,
+    72.5
+   ]
+  },
+  {
+   "type": "break-line",
+   "from": [
+    -90,
+    47.5
+   ],
+   "to": [
+    -90,
+    72.5
+   ]
+  },
+  {
+   "type": "keyseat-side",
+   "from": [
+    -85,
+    60
+   ],
+   "to": [
+    -60,
+    60
+   ],
+   "dia": 25,
+   "view": "side",
+   "toward": {
+    "deg": 90
+   }
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -173,
+    60
+   ],
+   "to": [
+    -47,
+    60
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -130,
+     132.5
+    ],
+    [
+     -170,
+     132.5
+    ],
+    [
+     -170,
+     107.5
+    ],
+    [
+     -130,
+     107.5
+    ]
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -90,
+     107.5
+    ],
+    [
+     -50,
+     107.5
+    ],
+    [
+     -50,
+     132.5
+    ],
+    [
+     -90,
+     132.5
+    ]
+   ]
+  },
+  {
+   "type": "break-line",
+   "from": [
+    -130,
+    107.5
+   ],
+   "to": [
+    -130,
+    132.5
+   ]
+  },
+  {
+   "type": "break-line",
+   "from": [
+    -90,
+    107.5
+   ],
+   "to": [
+    -90,
+    132.5
+   ]
+  },
+  {
+   "type": "keyseat-side",
+   "from": [
+    -85,
+    120
+   ],
+   "to": [
+    -60,
+    120
+   ],
+   "dia": 25,
+   "view": "plan"
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -173,
+    120
+   ],
+   "to": [
+    -47,
+    120
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -170,
+    47.5
+   ],
+   "to": [
+    -50,
+    47.5
+   ],
+   "at": [
+    -170,
+    30
+   ],
+   "direction": "horizontal",
+   "text": "300"
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     0,
+     -60
+    ],
+    [
+     80,
+     -60
+    ],
+    [
+     80,
+     -10
+    ],
+    [
+     0,
+     -10
+    ]
+   ]
+  },
+  {
+   "type": "slot",
+   "center": [
+    40,
+    -35
+   ],
+   "length": 30,
+   "width": 10
+  }
+ ]
+}

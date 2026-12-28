@@ -1,0 +1,349 @@
+{
+ "specVersion": 1,
+ "command": "POCKET30",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "ブロック",
+   "number": "E-030",
+   "material": "A5052",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -110,
+     -20
+    ],
+    [
+     -10,
+     -20
+    ],
+    [
+     -10,
+     40
+    ],
+    [
+     -110,
+     40
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -90,
+     0
+    ],
+    [
+     -50,
+     0
+    ],
+    [
+     -50,
+     20
+    ],
+    [
+     -90,
+     20
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "hole",
+   "center": [
+    -30,
+    10
+   ],
+   "dia": 10,
+   "depth": 20,
+   "callout": {
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     10,
+     -20
+    ],
+    [
+     40,
+     -20
+    ],
+    [
+     40,
+     40
+    ],
+    [
+     10,
+     40
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    20,
+    0
+   ],
+   "to": [
+    20,
+    20
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    10,
+    0
+   ],
+   "to": [
+    20,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    10,
+    20
+   ],
+   "to": [
+    20,
+    20
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    10,
+    15
+   ],
+   "to": [
+    30,
+    15
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    10,
+    5
+   ],
+   "to": [
+    30,
+    5
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    30,
+    15
+   ],
+   "to": [
+    32.886751,
+    10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "HIDDEN",
+   "from": [
+    30,
+    5
+   ],
+   "to": [
+    32.886751,
+    10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    7,
+    10
+   ],
+   "to": [
+    35.886751,
+    10
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -110,
+    -20
+   ],
+   "to": [
+    -10,
+    -20
+   ],
+   "at": [
+    -60,
+    -40
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -110,
+    -20
+   ],
+   "to": [
+    -110,
+    40
+   ],
+   "at": [
+    -130,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -90,
+    20
+   ],
+   "to": [
+    -50,
+    20
+   ],
+   "at": [
+    -70,
+    52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -110,
+    40
+   ],
+   "to": [
+    -90,
+    20
+   ],
+   "at": [
+    -100,
+    52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -90,
+    0
+   ],
+   "to": [
+    -90,
+    20
+   ],
+   "at": [
+    -98,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -110,
+    -20
+   ],
+   "to": [
+    -90,
+    0
+   ],
+   "at": [
+    -120,
+    -10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -10,
+    -20
+   ],
+   "to": [
+    -30,
+    10
+   ],
+   "at": [
+    -20,
+    -30
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    10,
+    -20
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    25,
+    -40
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    10,
+    20
+   ],
+   "to": [
+    20,
+    20
+   ],
+   "at": [
+    15,
+    52
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

@@ -11,6 +11,7 @@ type
   SnapMode* = enum
     snapEnd = "_end"         ## a line or arc end, or a polyline vertex: picked at the point itself
     snapCen = "_cen"         ## the centre of a circle or arc: picked on the curve
+    snapSkip = ""            ## leave this point as it is: Enter at its prompt
   Snap* = object
     mode*: SnapMode
     pick*: Point3d
@@ -20,6 +21,7 @@ type
     case
     of LinkPoints: ext1*, ext2*: Snap
     of LinkCurve: onCurve*: Point3d   ## a point on the curve, clear of the dimension's own lines
+    of LinkAngle: vertex*, side1*, side2*: Snap ## a 3-point angular dimension [to verify the prompts]
 
 const
   savedVar = "ntaSaved"
@@ -49,12 +51,15 @@ proc restoreVars(): LispNode =
 proc reassociate*(dim: string, link: DimLink): seq[LispNode] =
   ## `(command "_.DIMREASSOCIATE" dim "" ...)`, then Enter until it ends.
   var c = call("command", str("_.DIMREASSOCIATE"), sym(dim), str(""))
+  proc answer(c: var LispNode, s: Snap) =
+    c.add str($s.mode)
+    if s.mode != snapSkip: c.add ucsPoint(s.pick)
   case link
   of LinkPoints(ext1, ext2):
-    for s in [ext1, ext2]:
-      c.add str($s.mode)
-      c.add ucsPoint(s.pick)
+    for s in [ext1, ext2]: c.answer(s)
   of LinkCurve(onCurve): c.add ucsPoint(onCurve)
+  of LinkAngle(vertex, side1, side2):
+    for s in [vertex, side1, side2]: c.answer(s)
   @[c, finishCommand()]
 
 proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
@@ -70,8 +75,11 @@ proc associationPass*(links: openArray[DimLink]): seq[LispNode] =
     hi = pt(max(hi.x, p.x), max(hi.y, p.y), 0.0)
   for l in links:
     case l
-    of LinkPoints(e1, e2): (grow(e1.pick); grow(e2.pick))
+    of LinkPoints(e1, e2):
+      for s in [e1, e2]:
+        if s.mode != snapSkip: grow(s.pick)
     of LinkCurve(p): grow(p)
+    of LinkAngle(v, a, b): (grow(v.pick); grow(a.pick); grow(b.pick))
   let pad = max(0.1 * max(hi.x - lo.x, hi.y - lo.y), 1.0)
   let margin = pt(pad, pad, 0.0)
 

@@ -1,0 +1,16 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "軸の外形（溝を含む）", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-170, 25], [-81.6, 25], [-81.6, 25.7], [-80.0, 25.7], [-80.0, 25], [-50, 25], [-50, 55], [-80.0, 55], [-80.0, 54.3], [-81.6, 54.3], [-81.6, 55], [-170, 55]]},
+  {"id": "groove-side", "what": "溝の側面の線", "type": "LINE|LWPOLYLINE", "segment": [[-81.6, 25.7], [-81.6, 54.3]], "layer": "OUTLINE"},
+  {"id": "mark", "what": "拡大範囲の細い円 R5", "type": "CIRCLE", "layer": "THIN", "radius": 5, "centers": [[-80.8, 55.0]]},
+  {"id": "label", "what": "拡大図の名前 B (5:1)", "type": "TEXT|MTEXT", "text_contains": "(5:1)"},
+  {"id": "detail", "what": "拡大図の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "vertices": [[24.0, 71.75], [46.0, 71.75], [46.0, 68.25], [54.0, 68.25], [54.0, 71.75], [76.0, 71.75]]},
+  {"id": "width", "what": "溝の幅 1.6（実寸で）", "type": "DIMENSION", "layer": "THIN", "measures": 1.6},
+  {"id": "depth", "what": "溝の深さ 0.7（実寸で）", "type": "DIMENSION", "layer": "THIN", "measures": 0.7},
+  {"id": "dia-30", "what": "⌀30", "type": "DIMENSION", "layer": "THIN", "measures": 30},
+  {"id": "dia-28.6", "what": "⌀28.6", "type": "DIMENSION", "layer": "THIN", "measures": 28.6},
+  {"id": "pos", "what": "溝の位置 88.4", "type": "DIMENSION", "layer": "THIN", "measures": 88.4},
+  {"id": "axis", "what": "軸線", "type": "LINE|LWPOLYLINE", "segment": [[-173.0, 40.0], [-47.0, 40.0]], "layer": "CENTER"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「軸」", "type": "TEXT", "layer": "TITLE", "text_contains": "軸"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-045", "type": "TEXT", "layer": "TITLE", "text_contains": "E-045"},
+  {"id": "groove-side-2", "what": "溝の右の側面の線", "type": "LINE|LWPOLYLINE", "segment": [[-80.0, 25.7], [-80.0, 54.3]], "layer": "OUTLINE"}]}

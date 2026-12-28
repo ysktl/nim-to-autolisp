@@ -1,0 +1,15 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 ⌀120", "type": "CIRCLE", "layer": "OUTLINE", "radius": 60, "centers": [[-60.0, 10.0]]},
+  {"id": "bore", "what": "穴 ⌀40", "type": "CIRCLE", "layer": "OUTLINE", "radius": 20, "centers": [[-60.0, 10.0]]},
+  {"id": "pcd", "what": "ピッチ円 ⌀90", "type": "CIRCLE", "layer": "CENTER", "radius": 45, "centers": [[-60.0, 10.0]]},
+  {"id": "holes", "what": "⌀11 の穴 6 個を 60° おきに", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5.5, "count": 6, "centers": [[-15.0, 10.0], [-37.5, 48.971143], [-82.5, 48.971143], [-105.0, 10.0], [-82.5, -28.971143], [-37.5, -28.971143]]},
+  {"id": "callout", "what": "6×⌀11キリ", "type": "DIMENSION", "layer": "THIN", "text_contains": "6×", "measures": 11},
+  {"id": "angle", "what": "角度寸法 60°", "type": "DIMENSION", "layer": "THIN", "measures": 60},
+  {"id": "dim-120", "what": "⌀120", "type": "DIMENSION", "layer": "THIN", "measures": 120},
+  {"id": "dim-h7", "what": "⌀40H7", "type": "DIMENSION", "layer": "THIN", "measures": 40, "text_contains": "H7"},
+  {"id": "dim-90", "what": "⌀90", "type": "DIMENSION", "layer": "THIN", "measures": 90},
+  {"id": "center-h", "what": "横の中心線", "type": "LINE|LWPOLYLINE", "segment": [[-123.0, 10.0], [3.0, 10.0]], "layer": "CENTER"},
+  {"id": "center-v", "what": "縦の中心線", "type": "LINE|LWPOLYLINE", "segment": [[-60.0, -53.0], [-60.0, 73.0]], "layer": "CENTER"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「フランジ」", "type": "TEXT", "layer": "TITLE", "text_contains": "フランジ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-041", "type": "TEXT", "layer": "TITLE", "text_contains": "E-041"}]}

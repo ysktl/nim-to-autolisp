@@ -1,0 +1,15 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "板の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-180, -60], [-20, -60], [-20, 20], [-180, 20]]},
+  {"id": "holes", "what": "⌀10 の穴 4 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5, "count": 4, "centers": [[-160, -20], [-130, -20], [-80, -20], [-40, -20]]},
+  {"id": "callout", "what": "4×⌀10キリ", "type": "DIMENSION", "layer": "THIN", "text_contains": "4×", "measures": 10},
+  {"id": "base-20", "what": "並列寸法 20", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "base-50", "what": "並列寸法 50", "type": "DIMENSION", "layer": "THIN", "measures": 50, "count": 2},
+  {"id": "base-100", "what": "並列寸法 100", "type": "DIMENSION", "layer": "THIN", "measures": 100},
+  {"id": "base-140", "what": "並列寸法 140", "type": "DIMENSION", "layer": "THIN", "measures": 140},
+  {"id": "chain-30", "what": "直列寸法 30", "type": "DIMENSION", "layer": "THIN", "measures": 30},
+  {"id": "chain-40", "what": "直列寸法 40（と高さの位置 40）", "type": "DIMENSION", "layer": "THIN", "measures": 40, "count": 2},
+  {"id": "height", "what": "高さ 80", "type": "DIMENSION", "layer": "THIN", "measures": 80},
+  {"id": "dims", "what": "寸法は 10 個", "type": "DIMENSION", "count": 10},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「穴あき板」", "type": "TEXT", "layer": "TITLE", "text_contains": "穴あき板"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-043", "type": "TEXT", "layer": "TITLE", "text_contains": "E-043"}]}
