@@ -4,6 +4,8 @@ You describe a 2D drawing as JSON. The tool checks it, tells you exactly what
 is wrong, and turns a valid spec into an AutoLISP `.lsp` file that draws it
 in AutoCAD. You never write AutoLISP or Nim.
 
+Every field of the schema, in Japanese: [drawing-spec-ja.md](drawing-spec-ja.md).
+
 ## A spec at a glance
 
 ```json
