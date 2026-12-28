@@ -1,0 +1,212 @@
+{
+ "specVersion": 1,
+ "command": "PIN5",
+ "sheet": {
+  "size": "A4",
+  "scale": "5:1",
+  "center": [
+   10,
+   0
+  ],
+  "title": {
+   "name": "ピン",
+   "number": "E-023",
+   "material": "SUS304",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     0,
+     -2.5
+    ],
+    [
+     0.5,
+     -3
+    ],
+    [
+     19.5,
+     -3
+    ],
+    [
+     20,
+     -2.5
+    ],
+    [
+     20,
+     2.5
+    ],
+    [
+     19.5,
+     3
+    ],
+    [
+     0.5,
+     3
+    ],
+    [
+     0,
+     2.5
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    0.5,
+    3
+   ],
+   "to": [
+    0.5,
+    -3
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    19.5,
+    3
+   ],
+   "to": [
+    19.5,
+    -3
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -0.6,
+    0
+   ],
+   "to": [
+    20.6,
+    0
+   ]
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    15,
+    0
+   ],
+   "radius": 1
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    15,
+    -1.6
+   ],
+   "to": [
+    15,
+    1.6
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -2.5
+   ],
+   "to": [
+    20,
+    -2.5
+   ],
+   "at": [
+    10,
+    -7
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    -2.5
+   ],
+   "to": [
+    15,
+    0
+   ],
+   "at": [
+    7.5,
+    -5.4
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0.5,
+    3
+   ],
+   "to": [
+    0.5,
+    -3
+   ],
+   "at": [
+    -4,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "fit": "h7"
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    15,
+    0
+   ],
+   "radius": 1,
+   "angle": {
+    "deg": 60
+   }
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     19.75,
+     2.75
+    ],
+    [
+     22,
+     5.4
+    ],
+    [
+     24,
+     5.4
+    ]
+   ],
+   "text": "2×C0.5"
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "尺度 5:1",
+   "at": [
+    -14,
+    14
+   ],
+   "height": 1
+  }
+ ]
+}

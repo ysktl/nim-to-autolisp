@@ -1,0 +1,293 @@
+{
+ "specVersion": 1,
+ "command": "SLOTPL",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "長穴プレート",
+   "number": "E-029",
+   "material": "SS400",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "blocks": [
+  {
+   "name": "SLOT10",
+   "entities": [
+    {
+     "type": "line",
+     "layer": "OUTLINE",
+     "from": [
+      -10,
+      5
+     ],
+     "to": [
+      10,
+      5
+     ]
+    },
+    {
+     "type": "line",
+     "layer": "OUTLINE",
+     "from": [
+      -10,
+      -5
+     ],
+     "to": [
+      10,
+      -5
+     ]
+    },
+    {
+     "type": "arc",
+     "layer": "OUTLINE",
+     "center": [
+      -10,
+      0
+     ],
+     "radius": 5,
+     "start": {
+      "deg": 90
+     },
+     "end": {
+      "deg": 270
+     }
+    },
+    {
+     "type": "arc",
+     "layer": "OUTLINE",
+     "center": [
+      10,
+      0
+     ],
+     "radius": 5,
+     "start": {
+      "deg": -90
+     },
+     "end": {
+      "deg": 90
+     }
+    },
+    {
+     "type": "line",
+     "layer": "CENTER",
+     "from": [
+      -18,
+      0
+     ],
+     "to": [
+      18,
+      0
+     ]
+    },
+    {
+     "type": "line",
+     "layer": "CENTER",
+     "from": [
+      -10,
+      -8
+     ],
+     "to": [
+      -10,
+      8
+     ]
+    },
+    {
+     "type": "line",
+     "layer": "CENTER",
+     "from": [
+      10,
+      -8
+     ],
+     "to": [
+      10,
+      8
+     ]
+    }
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -150,
+     -40
+    ],
+    [
+     50,
+     -40
+    ],
+    [
+     50,
+     80
+    ],
+    [
+     -150,
+     80
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "insert",
+   "layer": "OUTLINE",
+   "block": "SLOT10",
+   "at": [
+    -120,
+    50
+   ]
+  },
+  {
+   "type": "insert",
+   "layer": "OUTLINE",
+   "block": "SLOT10",
+   "at": [
+    20,
+    50
+   ]
+  },
+  {
+   "type": "insert",
+   "layer": "OUTLINE",
+   "block": "SLOT10",
+   "at": [
+    -120,
+    -10
+   ],
+   "rotation": {
+    "deg": 90
+   }
+  },
+  {
+   "type": "insert",
+   "layer": "OUTLINE",
+   "block": "SLOT10",
+   "at": [
+    20,
+    -10
+   ],
+   "rotation": {
+    "deg": 90
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    -40
+   ],
+   "to": [
+    50,
+    -40
+   ],
+   "at": [
+    -50,
+    -60
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    50,
+    -40
+   ],
+   "to": [
+    50,
+    80
+   ],
+   "at": [
+    70,
+    20
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -130,
+    50
+   ],
+   "to": [
+    30,
+    50
+   ],
+   "at": [
+    -50,
+    95
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -130,
+    50
+   ],
+   "to": [
+    -110,
+    50
+   ],
+   "at": [
+    -120,
+    70
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    80
+   ],
+   "to": [
+    -130,
+    50
+   ],
+   "at": [
+    -140,
+    95
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-radius",
+   "layer": "THIN",
+   "center": [
+    -130,
+    50
+   ],
+   "radius": 5,
+   "angle": {
+    "deg": 135
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    20,
+    -20
+   ],
+   "to": [
+    20,
+    0
+   ],
+   "at": [
+    40,
+    -10
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

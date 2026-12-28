@@ -36,6 +36,8 @@ type
     fkScale      ## "drawn:actual", e.g. "1:2"
     fkObject     ## a nested object described by `fields`
     fkLabels     ## 1 .. 3 short strings, e.g. datum letters ["A", "B"]
+    fkStrings    ## at least one string, e.g. the lines of a note
+    fkObjects    ## at least `lo` (default one) objects, each described by `fields`
 
   NumRule* = enum nrAny, nrPositive, nrNonNegative
 
@@ -77,6 +79,11 @@ proc choice(name: string, choices: openArray[string], doc: string, default = "",
   FieldDesc(name: name, kind: fkEnum, choices: @choices, doc: doc, default: default,
             required: required)
 
+const gtolSymbolNames = @["straightness", "flatness", "circularity", "cylindricity",
+                          "line-profile", "surface-profile", "parallelism",
+                          "perpendicularity", "angularity", "position",
+                          "concentricity", "symmetry", "circular-runout", "total-runout"]
+
 const threadSizes* = ["M3", "M4", "M5", "M6", "M8", "M10", "M12", "M16", "M20", "M24"]
 
 let toleranceField = obj("tolerance",
@@ -87,6 +94,16 @@ let toleranceField = obj("tolerance",
     opt("plusMinus", fkNumber, "Symmetric deviation: 0.05 reads ±0.05.", rule = nrPositive),
     opt("fit", fkString, "ISO fit class: a hole is upper case (\"H7\"), a shaft lower (\"g6\").")])
 
+let dimSymbolField = FieldDesc(name: "symbol", kind: fkEnum,
+  choices: @["square", "sphere-dia", "sphere-r", "thickness"],
+  doc: "A dimension symbol (JIS B 0001) written before the value: \"square\" □ (dim-linear), " &
+       "\"sphere-dia\" S⌀ (dim-diameter), \"sphere-r\" SR (dim-radius), \"thickness\" t " &
+       "(dim-linear across a plate).")
+let dimReferenceField = FieldDesc(name: "reference", kind: fkBool, default: "false",
+  doc: "A reference dimension: the value is written in parentheses, (<>).")
+let dimBasicField = FieldDesc(name: "basic", kind: fkBool, default: "false",
+  doc: "A theoretically exact dimension (JIS B 0021): the value is framed. No tolerance.")
+
 const mtextAttachments* = ["top-left", "top-center", "top-right",
                            "middle-left", "middle-center", "middle-right",
                            "bottom-left", "bottom-center", "bottom-right"]
@@ -94,7 +111,8 @@ const mtextAttachments* = ["top-left", "top-center", "top-right",
 let commonFields* = @[
   opt("layer", fkName, "Layer to draw on. Omit to use the current layer. " &
       "Must be \"0\", a layer declared in `layers`, or, with a `sheet`, a standard " &
-      "layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE."),
+      "layer: OUTLINE, THIN, HIDDEN, CENTER, PHANTOM, FRAME, TITLE, or SPECIAL (thick " &
+      "long-dash dot, for a surface with a special requirement; created when used)."),
   intField("color", 0, 256, "ACI colour: 0 is ByBlock, 256 is ByLayer. Omit for ByLayer."),
   opt("linetype", fkName, "Linetype name. Omit for ByLayer."),
   intField("lineweight", -3, 211, "Lineweight in 1/100 mm, or -1 ByLayer, -2 ByBlock, -3 default.")]
@@ -166,7 +184,29 @@ let entityDescs* = @[
                   "\"%%c<>\" prefixes a diameter sign. Omit to show the value."),
               opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\"; " &
                   "otherwise omit it to use the current style."),
-              toleranceField]),
+              toleranceField,
+              FieldDesc(name: "half", kind: fkBool, default: "false",
+                        doc: "A half dimension of a symmetric part (a half section): `from` is " &
+                             "on the axis of symmetry, `to` on the feature. The value shown is " &
+                             "twice from-to, and only the `to` side gets an extension line and " &
+                             "an arrow."),
+              dimSymbolField, dimReferenceField, dimBasicField]),
+  ItemDesc(typeName: "dim-angular",
+    doc: "An angular DIMENSION (3-point): the angle at `center` between `from` and `to`, on " &
+         "the side where `at` is. The value is in degrees.",
+    fields: @[req("center", fkPoint, "Vertex of the angle: a circle centre or a line end."),
+              req("from", fkPoint, "A point on the first side, away from `center`."),
+              req("to", fkPoint, "A point on the second side, away from `center`."),
+              req("at", fkPoint, "A point the dimension arc passes through; its side of the " &
+                  "vertex picks which of the two angles is measured."),
+              opt("text", fkString, "Override text. \"<>\" stands for the measured value."),
+              opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\"."),
+              obj("tolerance", "A tolerance in degrees: `plusMinus`, or `upper` and `lower`.",
+                  @[opt("upper", fkNumber, "Upper deviation in degrees."),
+                    opt("lower", fkNumber, "Lower deviation in degrees."),
+                    opt("plusMinus", fkNumber, "Symmetric deviation in degrees.",
+                        rule = nrPositive)]),
+              dimReferenceField, dimBasicField]),
   ItemDesc(typeName: "dim-diameter",
     doc: "A diameter DIMENSION of a circle, drawn across it; the value gets the diameter sign.",
     fields: @[req("center", fkPoint, "Centre of the circle."),
@@ -176,7 +216,7 @@ let entityDescs* = @[
               opt("text", fkString, "Override text. \"<>\" stands for the measured value, " &
                   "e.g. \"6-<> キリ\"."),
               opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\"."),
-              toleranceField]),
+              toleranceField, dimSymbolField, dimReferenceField, dimBasicField]),
   ItemDesc(typeName: "dim-radius",
     doc: "A radius DIMENSION of a circle or arc, drawn from the centre; the value gets an R.",
     fields: @[req("center", fkPoint, "Centre of the arc."),
@@ -185,7 +225,7 @@ let entityDescs* = @[
                   default = "{\"deg\": 45}"),
               opt("text", fkString, "Override text. \"<>\" stands for the measured value."),
               opt("dimstyle", fkName, "Dimension style. With a `sheet` it defaults to \"JIS\"."),
-              toleranceField]),
+              toleranceField, dimSymbolField, dimReferenceField, dimBasicField]),
   ItemDesc(typeName: "hatch",
     doc: "Section lining (the ANSI31 pattern: thin lines at 45°) inside closed boundaries.",
     fields: @[req("boundaries", fkLoops, "Closed boundaries as lists of [x, y] vertices, " &
@@ -203,10 +243,7 @@ let entityDescs* = @[
          "in boxes, sized by the JIS dimension style. Put it on THIN.",
     fields: @[req("at", fkPoint, "The middle of the frame's left edge."),
               FieldDesc(name: "symbol", kind: fkEnum, required: true,
-                        choices: @["straightness", "flatness", "circularity", "cylindricity",
-                                   "line-profile", "surface-profile", "parallelism",
-                                   "perpendicularity", "angularity", "position",
-                                   "concentricity", "symmetry", "circular-runout", "total-runout"],
+                        choices: gtolSymbolNames,
                         doc: "The geometric characteristic."),
               req("value", fkString, "The tolerance value, e.g. \"0.05\"."),
               FieldDesc(name: "diameter", kind: fkBool, default: "false",
@@ -215,7 +252,17 @@ let entityDescs* = @[
               FieldDesc(name: "leader", kind: fkPoints2, lo: 1,
                         doc: "A leader from the frame to the feature: it starts at `at`, runs " &
                              "through these points and ends with the arrow at the last one, " &
-                             "on the feature or its extension line.")]),
+                             "on the feature or its extension line."),
+              FieldDesc(name: "common", kind: fkBool, default: "false",
+                        doc: "A common tolerance zone over several features: CZ after the value."),
+              obj("second", "A second row under the first (a composite frame), e.g. the " &
+                  "position of a pattern within a tighter zone.",
+                  @[FieldDesc(name: "symbol", kind: fkEnum, choices: gtolSymbolNames,
+                              doc: "The characteristic; omit to repeat the first row's."),
+                    req("value", fkString, "The tolerance value."),
+                    FieldDesc(name: "diameter", kind: fkBool, default: "false",
+                              doc: "Put ⌀ before the value."),
+                    opt("datums", fkLabels, "Datum letters of this row.")])]),
   ItemDesc(typeName: "leader", part: true, needsSheet: true,
     doc: "A leader line (THIN) from a feature to a note: the arrow at the first point.",
     fields: @[req("points", fkPoints2, "From the tip on the feature to the end of the line."),
@@ -244,10 +291,22 @@ let entityDescs* = @[
                         doc: "Draw the two centre lines (CENTER), 3 mm past the hole on paper."),
               obj("callout", "Write the JIS note with a diameter dimension, e.g. " &
                   "\"4×⌀9キリ ⌀14深ザグリ深さ8.6\".",
-                  @[intField("count", 1, 999, "How many such holes the note covers.",
-                             default = "1"),
+                  @[intField("count", 1, 999, "How many such holes the note covers. With a " &
+                             "`pattern` it defaults to the pattern's count, otherwise to 1."),
                     opt("angle", fkAngle, "Direction of the dimension line.",
-                        default = "{\"deg\": 45}")])]),
+                        default = "{\"deg\": 45}")]),
+              obj("pattern", "Repeat the hole: `polar` turns copies about `center` (equally " &
+                  "spaced on a pitch circle unless `step` is given); `linear` moves copies by " &
+                  "`offset`. The hole's own `center` is the first copy; only it gets the callout.",
+                  @[choice("type", ["polar", "linear"], "How the copies are placed.",
+                           required = true),
+                    intField("count", 2, 999, "How many holes in all, the first included."),
+                    opt("center", fkPoint, "polar: the centre of the pitch circle."),
+                    opt("step", fkAngle, "polar: the angle between neighbours; omit to space " &
+                        "`count` holes over 360°."),
+                    opt("offset", fkPoint, "linear: [dx, dy] from one hole to the next."),
+                    FieldDesc(name: "pitchCircle", kind: fkBool, default: "false",
+                              doc: "polar: draw the pitch circle (CENTER) through the centres.")])]),
   ItemDesc(typeName: "thread", part: true, needsSheet: true,
     doc: "An external thread seen from the side (JIS B 0002): thin minor-diameter lines " &
          "and a thick thread-end line. Draw the major diameter in the outline yourself.",
@@ -275,7 +334,12 @@ let entityDescs* = @[
               opt("value", fkString, "The requirement, e.g. \"Ra 1.6\"."),
               choice("process", ["removal", "any", "no-removal"],
                      "Material removal required, any process, or removal not allowed.",
-                     default = "\"removal\"")]),
+                     default = "\"removal\""),
+              FieldDesc(name: "leader", kind: fkPoints2, lo: 1,
+                        doc: "Put the symbol on a leader, for a face it cannot stand on (a " &
+                             "bottom face, a narrow face): the symbol stands at `at`, and the " &
+                             "leader runs from `at` through these points to the arrow at the " &
+                             "last one, on the surface or its extension line.")]),
   ItemDesc(typeName: "datum", part: true, needsSheet: true,
     doc: "A datum feature symbol (JIS B 0021): a filled triangle on the feature, joined " &
          "to a square with the letter.",
@@ -283,7 +347,124 @@ let entityDescs* = @[
                   "extension line."),
               opt("angle", fkAngle, "Direction from the feature to the letter.",
                   default = "{\"deg\": -90}"),
-              req("letter", fkString, "The datum letter, e.g. \"A\".")])]
+              req("letter", fkString, "The datum letter, e.g. \"A\".")]),
+  ItemDesc(typeName: "datum-target", part: true, needsSheet: true,
+    doc: "A datum target (JIS B 0021): an X at the target point, joined by a leader to a " &
+         "circle split in two, the target's size above and its letter and number below.",
+    fields: @[req("at", fkPoint, "The target point, on the feature."),
+              req("label", fkPoint, "Centre of the circle."),
+              req("letter", fkString, "Datum letter and number, e.g. \"A1\"."),
+              opt("size", fkString, "The target area above the line, e.g. \"⌀5\"; omit for a " &
+                  "point target.")]),
+  ItemDesc(typeName: "chamfer", part: true, needsSheet: true,
+    doc: "A 45° chamfer of a corner (JIS B 0001: C): the chamfer edge on OUTLINE, and " &
+         "optionally its note C1 on a leader. Draw the outline round the cut corner yourself.",
+    fields: @[req("corner", fkPoint, "The sharp corner the chamfer cuts off."),
+              FieldDesc(name: "edges", kind: fkPoints2, required: true,
+                        doc: "Two points, one on each edge that meets at the corner, " &
+                             "away from it. The edges must be at right angles."),
+              req("size", fkNumber, "The chamfer size C: how far it cuts along each edge.",
+                  nrPositive),
+              FieldDesc(name: "draw", kind: fkBool, default: "true",
+                        doc: "Draw the chamfer edge. Turn off when the outline already has it " &
+                             "and only the note is wanted."),
+              obj("callout", "Write C<size> (or 2×C<size>) at the end of a leader from the " &
+                  "middle of the chamfer edge.",
+                  @[req("at", fkPoint, "Where the leader ends and the note goes."),
+                    intField("count", 1, 999, "How many such chamfers the note covers.",
+                             default = "1")])]),
+  ItemDesc(typeName: "dim-chain", part: true, needsSheet: true,
+    doc: "Chain dimensioning (JIS Z 8317-1): one dim-linear between each pair of " &
+         "neighbouring points, all on one dimension line.",
+    fields: @[FieldDesc(name: "points", kind: fkPoints2, required: true,
+                        doc: "The points measured, in order along the dimension."),
+              req("at", fkPoint, "A point the dimension line passes through."),
+              choice("direction", ["horizontal", "vertical", "aligned"],
+                     "As for dim-linear; aligned measures along the first point to the last.",
+                     required = true)]),
+  ItemDesc(typeName: "dim-baseline", part: true, needsSheet: true,
+    doc: "Parallel dimensioning from a base (JIS Z 8317-1): one dim-linear from the first " &
+         "point to each other point, the dimension lines stacked away from the part at the " &
+         "JIS style's spacing (7 mm on paper).",
+    fields: @[FieldDesc(name: "points", kind: fkPoints2, required: true,
+                        doc: "The base first, then the points measured from it, nearest first."),
+              req("at", fkPoint, "A point the first (shortest) dimension line passes " &
+                  "through; the others step away from the part from there."),
+              choice("direction", ["horizontal", "vertical", "aligned"],
+                     "As for dim-linear; aligned measures along the first point to the last.",
+                     required = true)]),
+  ItemDesc(typeName: "section-line", part: true, needsSheet: true,
+    doc: "A cutting plane line (JIS Z 8316): a thin chain line, thick at its ends and " &
+         "bends, with arrows showing the direction of view and the section letter.",
+    fields: @[FieldDesc(name: "points", kind: fkPoints2, required: true,
+                        doc: "The cutting line, end to end; a bend at each inner point."),
+              req("letter", fkString, "The section letter, e.g. \"A\"."),
+              req("view", fkAngle, "The direction the arrows point: the direction of view."),
+              opt("label", fkPoint, "Where to write the section's name \"A-A\" (above the " &
+                  "section view), 5 mm on paper.")]),
+  ItemDesc(typeName: "break-line", part: true, needsSheet: true,
+    doc: "A break line (JIS Z 8312): where a view is broken off, thin, freehand or zigzag.",
+    fields: @[req("from", fkPoint, "One end."),
+              req("to", fkPoint, "The other end."),
+              choice("style", ["freehand", "zigzag"], "A wavy freehand line, or a straight " &
+                     "line with one zigzag.", default = "\"freehand\"")]),
+  ItemDesc(typeName: "slot", part: true, needsSheet: true,
+    doc: "A slot (long hole) seen end-on: two straight sides and two half circles on " &
+         "OUTLINE, with centre lines.",
+    fields: @[req("center", fkPoint, "The middle of the slot."),
+              req("length", fkNumber, "Distance between the centres of the two ends.",
+                  nrPositive),
+              req("width", fkNumber, "Width of the slot (the diameter of the ends).", nrPositive),
+              opt("angle", fkAngle, "Direction of the slot's length.", default = "{\"deg\": 0}"),
+              FieldDesc(name: "centerLines", kind: fkBool, default: "true",
+                        doc: "Draw the centre lines: along the slot and across each end.")]),
+  ItemDesc(typeName: "hole-side", part: true, needsSheet: true,
+    doc: "A round hole seen from the side or cut in a section (JIS B 0001, B 0002): drilled " &
+         "(`dia`), a bolt clearance hole (`bolt`) or tapped (`thread`), blind with a 120° " &
+         "drill point or through, optionally counterbored, with its centre line. Hidden " &
+         "lines in a view, outlines in a section.",
+    fields: @[req("from", fkPoint, "The axis point where the hole enters the part."),
+              req("dir", fkAngle, "Direction of the hole into the part."),
+              opt("dia", fkNumber, "Drill diameter.", rule = nrPositive),
+              choice("bolt", threadSizes, "A clearance hole for this bolt."),
+              choice("thread", threadSizes, "A tapped hole: the minor diameter is the drill, " &
+                     "the major diameter thin up to the thread depth (JIS B 0002)."),
+              req("depth", fkNumber, "Depth of the full diameter (the thread depth for " &
+                  "`thread`), or the thickness for a through hole.", nrPositive),
+              opt("drillDepth", fkNumber, "thread: depth of the tap drill; defaults to `depth` " &
+                  "plus three pitches.", rule = nrPositive),
+              FieldDesc(name: "through", kind: fkBool, default: "false",
+                        doc: "A through hole: no drill point."),
+              obj("counterbore", "A counterbore at the entry. With `bolt`, omitted sizes are " &
+                  "those for a hex socket head cap screw.",
+                  @[opt("dia", fkNumber, "Counterbore diameter.", rule = nrPositive),
+                    opt("depth", fkNumber, "Counterbore depth.", rule = nrPositive)]),
+              FieldDesc(name: "section", kind: fkBool, default: "false",
+                        doc: "The hole is cut by the section plane: outlines (and thin " &
+                             "thread lines) instead of hidden lines."),
+              FieldDesc(name: "centerLine", kind: fkBool, default: "true",
+                        doc: "Draw the axis (CENTER), 3 mm past the hole on paper.")]),
+  ItemDesc(typeName: "keyseat-side", part: true, needsSheet: true,
+    doc: "A shaft's parallel-key keyseat seen from the side (JIS B 1301), sized from the " &
+         "shaft diameter: in `plan` the end-milled slot seen from above, in `side` the " &
+         "keyseat's bottom line and ends. Leave the shaft's outline open over the keyseat " &
+         "in `side`.",
+    fields: @[req("from", fkPoint, "Axis point at one end of the keyseat."),
+              req("to", fkPoint, "Axis point at the other end."),
+              req("dia", fkNumber, "Shaft diameter, over 6 up to 130.", nrPositive),
+              choice("view", ["plan", "side"], "Looking at the keyseat, or across it.",
+                     required = true),
+              opt("toward", fkAngle, "side: direction from the axis to the side the keyseat " &
+                  "is on; defaults to a quarter turn left of from-to.")]),
+  ItemDesc(typeName: "outline", part: true, needsSheet: true,
+    doc: "An outline of circular bosses joined by tangent lines (a lever, a link): the " &
+         "tangent points are computed. A radius of 0 is a sharp corner.",
+    fields: @[FieldDesc(name: "circles", kind: fkObjects, lo: 2, required: true,
+                        doc: "The bosses (or corners) counter-clockwise round the outline.",
+                        fields: @[req("center", fkPoint, "Centre of the boss."),
+                                  req("radius", fkNumber, "Its radius; 0 for a corner.",
+                                      nrNonNegative)]),
+              opt("layer", fkName, "Layer of the outline.", default = "\"OUTLINE\"")])]
 
 const blockEntityTypes* = ["line", "circle", "arc", "polyline", "text", "mtext", "point", "hatch"]
 
@@ -314,7 +495,59 @@ let sheetDesc* = ItemDesc(typeName: "sheet",
         "Prefer a recommended scale (JIS Z 8314): 1:1, 1:2, 1:5, 1:10, 2:1, 5:1 ...",
         default = "\"1:1\""),
     opt("center", fkPoint, "The model point at the centre of the sheet.", default = "[0, 0]"),
-    FieldDesc(name: "title", kind: fkObject, fields: titleDesc.fields, doc: titleDesc.doc)])
+    FieldDesc(name: "title", kind: fkObject, fields: titleDesc.fields, doc: titleDesc.doc),
+    choice("projection", ["third", "first"], "The projection method (JIS Z 8315): the title " &
+           "block names it and draws its symbol. Omit to name third angle without a symbol, " &
+           "as before."),
+    obj("generalTolerance", "General tolerances, written above the title block: " &
+        "\"普通公差 JIS B 0405-m\".",
+        @[choice("linear", ["f", "m", "c", "v"], "JIS B 0405 class for lengths and angles."),
+          choice("geometric", ["H", "K", "L"], "JIS B 0419 class for geometrical tolerances.")]),
+    FieldDesc(name: "notes", kind: fkStrings,
+              doc: "Notes (注記), numbered and written above the title block, first at the top."),
+    obj("surface", "The simplified surface texture indication (JIS B 0031): the requirement " &
+        "for most surfaces, written above the title block, with the others in parentheses.",
+        @[req("value", fkString, "The requirement for most surfaces, e.g. \"Ra 6.3\"."),
+          choice("process", ["removal", "any", "no-removal"], "As for `surface`.",
+                 default = "\"removal\""),
+          FieldDesc(name: "except", kind: fkStrings,
+                    doc: "The other requirements on the drawing, e.g. [\"Ra 1.6\"].")]),
+    FieldDesc(name: "revisions", kind: fkObjects,
+              doc: "The revision table (Z 8311), in the top right corner inside the border.",
+              fields: @[req("mark", fkString, "Revision mark, e.g. \"A\"."),
+                        opt("date", fkString, "Date of the revision."),
+                        opt("note", fkString, "What changed.")])])
+
+const viewKinds* = ["front", "top", "bottom", "left", "right", "rear", "section", "detail",
+                    "auxiliary"]
+
+let viewDesc* = ItemDesc(typeName: "view",
+  doc: "A view of the part: a named area of the sheet. The entities stay in `entities`; an " &
+       "entity belongs to the view whose `box` holds it. Views let the tool check the " &
+       "projection, scale the dimensions of a detail view and label each view.",
+  fields: @[
+    req("name", fkString, "A name other views refer to, e.g. \"front\"."),
+    choice("kind", viewKinds, "What the view is: front, top, bottom, left, right or rear " &
+           "(placed by the sheet's projection), a section, a detail or an auxiliary view.",
+           required = true),
+    FieldDesc(name: "box", kind: fkPoints2, required: true,
+              doc: "Two opposite corners [x, y] of the area the view's entities lie in."),
+    opt("projectedFrom", fkString, "top, bottom, left, right, rear: the view it is projected " &
+        "from, usually \"front\". The tool warns when the two do not line up."),
+    opt("scale", fkScale, "detail: the view's own scale, e.g. \"5:1\". Draw its entities " &
+        "enlarged by it; dimensions inside it show the actual size."),
+    obj("detail", "detail: the area of another view it enlarges, marked there with a thin " &
+        "circle and the letter.",
+        @[req("of", fkString, "The view that holds the area."),
+          req("center", fkPoint, "Centre of the area, in that view."),
+          req("radius", fkNumber, "Radius of the marking circle.", nrPositive),
+          req("letter", fkString, "The detail's letter, e.g. \"B\".")]),
+    obj("section", "section: the kind of section the view is.",
+        @[choice("type", ["full", "half", "partial", "revolved"],
+                 "Full, half (one quarter cut away), partial (bounded by a break line), " &
+                 "or revolved in place.", required = true)]),
+    opt("label", fkString, "The view's name written above it, 5 mm on paper, e.g. \"A-A\". " &
+        "A detail view writes \"B (5:1)\" by itself.")])
 
 proc entityDesc*(typeName: string): int =
   ## Index into `entityDescs`, or -1.

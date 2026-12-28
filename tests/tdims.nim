@@ -204,11 +204,11 @@ suite "dimensions tied to geometry":
   proc snaps(l: DimLink): (Snap, Snap) =
     case l
     of LinkPoints(a, b): (a, b)
-    of LinkCurve: raise newException(AssertionDefect, "expected the two extension line snaps")
+    of LinkCurve, LinkAngle: raise newException(AssertionDefect, "expected the two extension line snaps")
   proc curvePick(l: DimLink): Point3d =
     case l
     of LinkCurve(p): p
-    of LinkPoints: raise newException(AssertionDefect, "expected a point on a curve")
+    of LinkPoints, LinkAngle: raise newException(AssertionDefect, "expected a point on a curve")
 
   test "a dimension on drawn corners is kept and reassociated with endpoint snaps":
     let s = lsp(spec("""

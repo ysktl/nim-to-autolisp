@@ -11,7 +11,7 @@
 ## itself. A tolerance frame's symbols are Unicode stand-ins.
 
 import std/[math, strutils, tables, unicode]
-import ./[program, dxf, readback, jisparts]
+import ./[program, dxf, readback, jisparts, entities]
 
 type
   Box = object
@@ -137,7 +137,63 @@ proc drawDimension(c: Canvas, a: Record, tag, color, stroke: string,
   let kind = int(a.num(gcDimType)) and 0x0f
   let text = a.str(gcText)
   let def = a.point(gcPoint)
+  let lfac = a.override(dimOverrideLfac)
+  let scale = if lfac == lfac: lfac else: 1.0
+  let skip1 = a.override(dimOverrideSe1) == 1.0     # a half dimension: no first side
+  let framed = a.override(dimOverrideGap) < 0       # a basic dimension: the value boxed
+  template boxed(p, q: (float, float), s: string) =
+    label(p, q, s)
+    if framed:
+      var ang = arctan2(q[1] - p[1], q[0] - p[0])
+      if ang > PI / 2 + 1e-9 or ang <= -PI / 2 + 1e-9: ang += PI
+      let (ux, uy) = (cos(ang), sin(ang))
+      let (mx, my) = ((p[0] + q[0]) / 2 - uy * look.gap, (p[1] + q[1]) / 2 + ux * look.gap)
+      let w = float(s.runeLen) * look.text * glyphWidthRatio / 2 + look.gap
+      let corners = [(-w, -look.gap), (w, -look.gap), (w, look.text + look.gap),
+                     (-w, look.text + look.gap)]
+      var pts: seq[string]
+      for (du, dv) in corners:
+        let (x, y) = (mx + du * ux - dv * uy, my + du * uy + dv * ux)
+        box.grow(x, y)
+        pts.add n(x) & "," & n(-y)
+      body.add "<polygon" & tag & " points=\"" & pts.join(" ") & "\" " & stroke & "/>"
   case kind
+  of 5:
+    # Angular: an arc through the definition point, from side 1 to side 2
+    # on the side the point is on, arrows at both ends.
+    let v = a.point(gcDimArcPoint)
+    let (p1, p2) = (a.point(gcDimExt1), a.point(gcDimExt2))
+    let r = hypot(def[0] - v[0], def[1] - v[1])
+    if r <= 0: return
+    var (a1, a2) = (arctan2(p1[1] - v[1], p1[0] - v[0]), arctan2(p2[1] - v[1], p2[0] - v[0]))
+    let at = arctan2(def[1] - v[1], def[0] - v[0])
+    var sweep = floorMod(a2 - a1, 2 * PI)
+    if floorMod(at - a1, 2 * PI) > sweep:
+      (a1, a2) = (a2, a1)
+      sweep = 2 * PI - sweep
+    proc on(t: float): (float, float) = (v[0] + r * cos(t), v[1] + r * sin(t))
+    for (p, t) in [(p1, arctan2(p1[1] - v[1], p1[0] - v[0])),
+                   (p2, arctan2(p2[1] - v[1], p2[0] - v[0]))]:
+      let d = hypot(p[0] - v[0], p[1] - v[1])
+      if abs(d - r) > look.extOffset:
+        let dir = if r > d: 1.0 else: -1.0
+        let (c, s0) = (cos(t), sin(t))
+        ln((v[0] + c * (d + dir * look.extOffset), v[1] + s0 * (d + dir * look.extOffset)),
+           (v[0] + c * (r + dir * look.extExtend), v[1] + s0 * (r + dir * look.extExtend)))
+    let (s0, e0) = (on(a1), on(a1 + sweep))
+    box.grow(s0[0], s0[1]); box.grow(e0[0], e0[1])
+    body.add "<path" & tag & " d=\"M " & n(s0[0]) & " " & n(-s0[1]) & " A " & n(r) & " " & n(r) &
+             " 0 " & (if sweep > PI: "1" else: "0") & " 0 " & n(e0[0]) & " " & n(-e0[1]) & "\" " &
+             stroke & "/>"
+    arrow(s0, (sin(a1), -cos(a1)))
+    arrow(e0, (-sin(a1 + sweep), cos(a1 + sweep)))
+    let mid = a1 + sweep / 2
+    let (m1, m2) = (on(mid - 0.01), on(mid + 0.01))
+    var shown = formatFloat(radToDeg(sweep), ffDecimal, look.decimals)
+    if '.' in shown: shown = shown.strip(leading = false, chars = {'0'}).strip(leading = false, chars = {'.'})
+    shown.add "°"
+    let t = if text.len == 0: shown elif "<>" in text: text.replace("<>", shown) else: text
+    boxed(m1, m2, plainText(t))
   of 0, 1:
     let (e1, e2) = (a.point(gcDimExt1), a.point(gcDimExt2))
     var u = if kind == 0: (cos(a.num(gcRotation)), sin(a.num(gcRotation)))
@@ -149,19 +205,22 @@ proc drawDimension(c: Canvas, a: Record, tag, color, stroke: string,
       let t = (p[0] - def[0]) * u[0] + (p[1] - def[1]) * u[1]
       (def[0] + u[0] * t, def[1] + u[1] * t)
     let (d1, d2) = (onLine(e1), onLine(e2))
-    for (e, d) in [(e1, d1), (e2, d2)]:
+    for (i, e, d) in [(1, e1, d1), (2, e2, d2)]:
+      if i == 1 and skip1: continue
       let (vx, vy) = (d[0] - e[0], d[1] - e[1])
       let vl = hypot(vx, vy)
       if vl > look.extOffset:
         let (wx, wy) = (vx / vl, vy / vl)
         ln((e[0] + wx * look.extOffset, e[1] + wy * look.extOffset),
            (d[0] + wx * look.extExtend, d[1] + wy * look.extExtend))
-    ln(d1, d2)
     let dl = hypot(d2[0] - d1[0], d2[1] - d1[1])
+    let start = if skip1: ((d1[0] + d2[0]) / 2, (d1[1] + d2[1]) / 2) else: d1
+    ln(start, d2)
     if dl > 0:
       let w = ((d2[0] - d1[0]) / dl, (d2[1] - d1[1]) / dl)
-      arrow(d1, (-w[0], -w[1])); arrow(d2, w)
-    label(d1, d2, measuredText(dl, text, look.decimals))
+      if not skip1: arrow(d1, (-w[0], -w[1]))
+      arrow(d2, w)
+    boxed(start, d2, measuredText(dl * scale, text, look.decimals))
   of 3, 4:
     let p = a.point(gcDimArcPoint)
     let r = hypot(p[0] - def[0], p[1] - def[1])
@@ -171,7 +230,7 @@ proc drawDimension(c: Canvas, a: Record, tag, color, stroke: string,
     arrow(p, w)
     if kind == 3: arrow(def, (-w[0], -w[1]))
     let mid = if kind == 3: ((def[0] + p[0]) / 2, (def[1] + p[1]) / 2) else: def
-    label(mid, p, measuredText(r, text, look.decimals, if kind == 3: "⌀" else: "R"))
+    boxed(mid, p, measuredText(r * scale, text, look.decimals, if kind == 3: "⌀" else: "R"))
   else:
     body.add "<!-- DIMENSION type " & $kind & " is not previewed -->"
 
@@ -216,22 +275,25 @@ proc drawTolerance(c: Canvas, a: Record, tag, color, stroke: string,
   ## edge: the symbol, the value, then each datum. Empty fields draw no box.
   let look = c.dimStyles.getOrDefault(a.str(gcDimStyleName), defaultDim)
   let h = look.text
-  let (x0, y0) = a.point(gcPoint)
-  var cells: seq[string]
-  for cell in a.str(gcText).split("%%v"):
-    if cell.len == 0: continue
-    var t = cell
-    for s in gtolSymbols: t = t.replace("{\\Fgdt;" & s.gdt & "}", s.glyph)
-    cells.add t.replace("{\\Fgdt;" & gdtDiameter & "}", "⌀")
-  var x = x0
-  let (top, bottom) = (y0 + h, y0 - h)
-  for i, t in cells:
-    let w = if i == 0: 2 * h else: max(2 * h, float(t.runeLen) * h * glyphWidthRatio + h)
-    body.add "<rect" & tag & " x=\"" & n(x) & "\" y=\"" & n(-top) & "\" width=\"" & n(w) &
-             "\" height=\"" & n(2 * h) & "\" " & stroke & "/>"
-    body.add textElement(tag, color, x + w / 2, y0 - h / 2, h, 0.0, t, "middle")
-    x += w
-  box.grow(x0, bottom); box.grow(x, top)
+  let (x0, y00) = a.point(gcPoint)
+  let rows = a.str(gcText).split("^J")
+  for row, rowText in rows:
+    let y0 = y00 - 2 * h * float(row)       # a second row sits under the first
+    var cells: seq[string]
+    for cell in rowText.split("%%v"):
+      if cell.len == 0: continue
+      var t = cell
+      for s in gtolSymbols: t = t.replace("{\\Fgdt;" & s.gdt & "}", s.glyph)
+      cells.add t.replace("{\\Fgdt;" & gdtDiameter & "}", "⌀")
+    var x = x0
+    let (top, bottom) = (y0 + h, y0 - h)
+    for i, t in cells:
+      let w = if i == 0: 2 * h else: max(2 * h, float(t.runeLen) * h * glyphWidthRatio + h)
+      body.add "<rect" & tag & " x=\"" & n(x) & "\" y=\"" & n(-top) & "\" width=\"" & n(w) &
+               "\" height=\"" & n(2 * h) & "\" " & stroke & "/>"
+      body.add textElement(tag, color, x + w / 2, y0 - h / 2, h, 0.0, t, "middle")
+      x += w
+    box.grow(x0, bottom); box.grow(x, top)
 
 proc draw(c: var Canvas, a: Record, inherit: string, body: var seq[string], box: var Box)
 

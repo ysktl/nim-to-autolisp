@@ -1,0 +1,263 @@
+{
+ "specVersion": 1,
+ "command": "GROOVE45",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "軸",
+   "number": "E-045",
+   "material": "S45C"
+  }
+ },
+ "views": [
+  {
+   "name": "front",
+   "kind": "front",
+   "box": [
+    [
+     -190,
+     10
+    ],
+    [
+     -40,
+     80
+    ]
+   ]
+  },
+  {
+   "name": "B",
+   "kind": "detail",
+   "box": [
+    [
+     0,
+     50
+    ],
+    [
+     100,
+     100
+    ]
+   ],
+   "scale": "5:1",
+   "detail": {
+    "of": "front",
+    "center": [
+     -80.8,
+     55.0
+    ],
+    "radius": 5,
+    "letter": "B"
+   }
+  }
+ ],
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -170,
+     25
+    ],
+    [
+     -81.6,
+     25
+    ],
+    [
+     -81.6,
+     25.7
+    ],
+    [
+     -80.0,
+     25.7
+    ],
+    [
+     -80.0,
+     25
+    ],
+    [
+     -50,
+     25
+    ],
+    [
+     -50,
+     55
+    ],
+    [
+     -80.0,
+     55
+    ],
+    [
+     -80.0,
+     54.3
+    ],
+    [
+     -81.6,
+     54.3
+    ],
+    [
+     -81.6,
+     55
+    ],
+    [
+     -170,
+     55
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -81.6,
+    25.7
+   ],
+   "to": [
+    -81.6,
+    54.3
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -80.0,
+    25.7
+   ],
+   "to": [
+    -80.0,
+    54.3
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -173,
+    40
+   ],
+   "to": [
+    -47,
+    40
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     24.0,
+     71.75
+    ],
+    [
+     46.0,
+     71.75
+    ],
+    [
+     46.0,
+     68.25
+    ],
+    [
+     54.0,
+     68.25
+    ],
+    [
+     54.0,
+     71.75
+    ],
+    [
+     76.0,
+     71.75
+    ]
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -170,
+    25
+   ],
+   "to": [
+    -170,
+    55
+   ],
+   "at": [
+    -185,
+    25
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -80.0,
+    25.7
+   ],
+   "to": [
+    -80.0,
+    54.3
+   ],
+   "at": [
+    -60,
+    25.7
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -170,
+    55
+   ],
+   "to": [
+    -81.6,
+    55
+   ],
+   "at": [
+    -170,
+    70
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    46.0,
+    71.75
+   ],
+   "to": [
+    54.0,
+    71.75
+   ],
+   "at": [
+    50,
+    85
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    54.0,
+    68.25
+   ],
+   "to": [
+    54.0,
+    71.75
+   ],
+   "at": [
+    65,
+    70
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

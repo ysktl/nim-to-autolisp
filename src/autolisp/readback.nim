@@ -3,7 +3,7 @@
 ## what the `.lsp` actually draws, not what the spec meant to draw.
 
 import std/options
-import ./[sexp, program]
+import ./[sexp, program, dxf]
 
 type
   Record* = seq[(int, LispNode)]     ## one entmake list: group code → value node
@@ -98,3 +98,38 @@ proc points*(r: Record, code: int): seq[Pt] =
 proc point*(r: Record, code: int): Pt =
   let ps = r.points(code)
   if ps.len > 0: ps[0] else: (0.0, 0.0)
+
+proc override*(r: Record, code: int): float =
+  ## A DIMENSION's DIMSTYLE override `code` from its ACAD DSTYLE xdata, or NaN:
+  ## (-3 ("ACAD" (1000 . "DSTYLE") (1002 . "{") (1070 . code) (1040 . value) ... (1002 . "}"))).
+  result = NaN
+  let x = r.get(gcXdata)
+  if x.isNil: return
+  var values: seq[LispNode]          # the xdata values after "{", in order
+  case x
+  of LispList(outer):
+    if outer.len < 2: return
+    case outer[1]
+    of LispList(app):
+      var open = false
+      for it in app:
+        case it
+        of LispDotted(_, cdr):
+          case cdr
+          of LispStr(t):
+            if t == "{": open = true
+            elif t == "}": open = false
+          else:
+            if open: values.add cdr
+        else: discard
+    else: discard
+  else: discard
+  proc number(n: LispNode): float =
+    case n
+    of LispInt(i): float(i)
+    of LispReal(f): f
+    else: NaN
+  var i = 0
+  while i + 1 < values.len:
+    if number(values[i]) == float(code): return number(values[i + 1])
+    i += 2

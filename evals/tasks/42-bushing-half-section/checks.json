@@ -1,0 +1,17 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "cut-face", "what": "切り口の外形（面取りを含む）", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-150.0, 15], [-150.0, 24], [-149.0, 25], [-71.0, 25], [-70.0, 24], [-70.0, 15]]},
+  {"id": "hatch", "what": "切り口のハッチング", "type": "HATCH", "layer": "THIN", "name": "ANSI31"},
+  {"id": "bore-end-left", "what": "穴の奥の左端の線", "type": "LINE|LWPOLYLINE", "segment": [[-150.0, 0.0], [-150.0, 15.0]], "layer": "OUTLINE"},
+  {"id": "bore-end-right", "what": "穴の奥の右端の線", "type": "LINE|LWPOLYLINE", "segment": [[-70.0, 0.0], [-70.0, 15.0]], "layer": "OUTLINE"},
+  {"id": "chamfer-lower", "what": "外形図の面取りの稜線", "type": "LINE|LWPOLYLINE", "segment": [[-149.0, -24.0], [-149.0, 0.0]], "layer": "OUTLINE"},
+  {"id": "chamfer-edge", "what": "外形図の面取り", "type": "LINE|LWPOLYLINE", "segment": [[-71.0, -25.0], [-70.0, -24.0]], "layer": "OUTLINE"},
+  {"id": "no-hidden", "what": "かくれ線を描かない", "type": "LINE|LWPOLYLINE", "layer": "HIDDEN", "count": 0},
+  {"id": "dia-50", "what": "外径 ⌀50（片側寸法）", "type": "DIMENSION", "layer": "THIN", "measures": 50, "text_contains": "%%c"},
+  {"id": "dia-30", "what": "内径 ⌀30（片側寸法）", "type": "DIMENSION", "layer": "THIN", "measures": 30, "text_contains": "%%c"},
+  {"id": "len-80", "what": "長さ 80", "type": "DIMENSION", "layer": "THIN", "measures": 80},
+  {"id": "chamfer-note", "what": "2×C1", "type": "TEXT|MTEXT", "text_contains": "2×C1"},
+  {"id": "axis", "what": "軸線", "type": "LINE|LWPOLYLINE", "segment": [[-153.0, 0.0], [-67.0, 0.0]], "layer": "CENTER"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「ブシュ」", "type": "TEXT", "layer": "TITLE", "text_contains": "ブシュ"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-042", "type": "TEXT", "layer": "TITLE", "text_contains": "E-042"},
+  {"id": "chamfer-lower-right", "what": "外形図の右の面取りの稜線", "type": "LINE|LWPOLYLINE", "segment": [[-71.0, -24.0], [-71.0, 0.0]], "layer": "OUTLINE"}]}

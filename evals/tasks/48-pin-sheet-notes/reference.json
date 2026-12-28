@@ -1,0 +1,135 @@
+{
+ "specVersion": 1,
+ "command": "PIN48",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "projection": "first",
+  "title": {
+   "name": "ピン",
+   "number": "E-048",
+   "material": "S45C"
+  },
+  "generalTolerance": {
+   "linear": "m"
+  },
+  "surface": {
+   "value": "Ra 6.3",
+   "except": [
+    "Ra 0.8"
+   ]
+  },
+  "notes": [
+   "高周波焼入れ HRC 55 以上",
+   "指示なき角は C0.5"
+  ],
+  "revisions": [
+   {
+    "mark": "A",
+    "date": "2026-12-28",
+    "note": "初版"
+   }
+  ]
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -150,
+     10
+    ],
+    [
+     -50,
+     10
+    ],
+    [
+     -50,
+     30
+    ],
+    [
+     -150,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -153,
+    20
+   ],
+   "to": [
+    -47,
+    20
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "SPECIAL",
+   "from": [
+    -120,
+    31
+   ],
+   "to": [
+    -70,
+    31
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    31
+   ],
+   "to": [
+    -70,
+    31
+   ],
+   "at": [
+    -120,
+    40
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    10
+   ],
+   "to": [
+    -150,
+    30
+   ],
+   "at": [
+    -160,
+    10
+   ],
+   "direction": "vertical",
+   "text": "%%c<>"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    10
+   ],
+   "to": [
+    -50,
+    10
+   ],
+   "at": [
+    -150,
+    0
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

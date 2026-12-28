@@ -27,6 +27,7 @@ type
     scale*: DrawingScale
     center*: Point2d               ## model point at the centre of the sheet
     title*: TitleBlock
+    projection*: string            ## "third", "first", or "" (third angle named, no symbol)
   StandardLayer* = object
     name*, use*: string
     color*: int
@@ -99,6 +100,13 @@ const standardLayers* = [
   StandardLayer(name: "TITLE", use: "paper edge, title block rules and text (thin)", color: 8,
                 linetype: "Continuous", lineweight: thinWeight)]
 
+const specialLayer* = StandardLayer(name: "SPECIAL",
+  use: "surfaces with a special requirement, e.g. hardening (thick long-dash dot)",
+  color: 5, linetype: "JIS_CENTER", lineweight: thickWeight)
+  ## JIS Z 8312 / B 0001 [to verify]: the special-purpose line. Unlike the
+  ## standard layers it is created only when an entity uses it, so drawings
+  ## that do not use it are unchanged, and a spec may still declare its own.
+
 proc isStandardLayer*(name: string): bool =
   for l in standardLayers:
     if l.name == name: return true
@@ -139,10 +147,26 @@ proc isJisTextHeight*(paperHeight: float): bool =
 
 proc newSheet*(size: SheetSize, scale = DrawingScale(drawn: 1, actual: 1),
                orientation = landscape, center = pt(0.0, 0.0),
-               title = TitleBlock()): Sheet =
+               title = TitleBlock(), projection = ""): Sheet =
   if scale.drawn < 1 or scale.actual < 1:
     raiseAutoLisp("scale " & $scale & " must have positive sides")
-  Sheet(size: size, orientation: orientation, scale: scale, center: center, title: title)
+  if projection notin ["", "third", "first"]:
+    raiseAutoLisp("projection must be third or first, got " & projection)
+  Sheet(size: size, orientation: orientation, scale: scale, center: center, title: title,
+        projection: projection)
+
+proc paperPoint*(s: Sheet, x, y: float): Point2d =
+  ## The model point at (x, y) mm from the paper's bottom left corner.
+  let (w, h) = paperSize(s)
+  let k = factor(s.scale)
+  pt(s.center.x + (x - w / 2) * k, s.center.y + (y - h / 2) * k)
+
+proc titleBox*(s: Sheet): tuple[lo, hi: Point2d] =
+  ## The title block's rectangle in model coordinates.
+  let (w, _) = paperSize(s)
+  let m = borderMargin[s.size]
+  (s.paperPoint(w - m - titleWidth, m),
+   s.paperPoint(w - m, m + 2 * titleRowHeight + titleNameRowHeight))
 
 proc jisDimStyle*(s: Sheet): DimStyleDef =
   newDimStyle(dimStyleName, styleName, factor(s.scale), dimTextHeight, dimArrowSize,
@@ -201,7 +225,20 @@ proc addSheet*(p: var Program, s: Sheet) =
   text(s.title.name, x0 + 1.5, yNameRow + 2.0, 5.0)
   cell(0, yMid, "図番", s.title.number)
   cell(1, yMid, "尺度", $s.scale)
-  cell(2, yMid, "投影法", "第三角法")
+  cell(2, yMid, "投影法", if s.projection == "first": "第一角法" else: "第三角法")
+  if s.projection.len > 0:
+    # The projection symbol (a truncated cone seen from the side and from its
+    # small end, ISO 5456-2 [to verify against JIS Z 8315]) at the right of the
+    # cell: third angle puts the end view on the left, first angle on the right.
+    let yc = yMid + 4.5
+    let cx = cols[2]
+    let (circleX, coneX) = if s.projection == "third": (cx + 20.5, cx + 25.0)
+                           else: (cx + 31.5, cx + 18.0)
+    q.draw newCircle(at(circleX, yc), 3.0 * k, onLayer("TITLE"))
+    q.draw newCircle(at(circleX, yc), 1.5 * k, onLayer("TITLE"))
+    q.draw newPolyline([at(coneX, yc - 1.5).to2d, at(coneX + 7.0, yc - 3.0).to2d,
+                        at(coneX + 7.0, yc + 3.0).to2d, at(coneX, yc + 1.5).to2d],
+                       closed = true, props = onLayer("TITLE"))
   cell(0, y0, "材質", s.title.material)
   cell(1, y0, "作成", s.title.drawnBy)
   cell(2, y0, "日付", s.title.date)

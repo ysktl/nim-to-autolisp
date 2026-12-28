@@ -1,0 +1,166 @@
+{
+ "specVersion": 1,
+ "command": "PLATE43",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "穴あき板",
+   "number": "E-043",
+   "material": "SS400"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -180,
+     -60
+    ],
+    [
+     -20,
+     -60
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -180,
+     20
+    ]
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -160,
+    -20
+   ],
+   "dia": 10,
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 135
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -130,
+    -20
+   ],
+   "dia": 10
+  },
+  {
+   "type": "hole",
+   "center": [
+    -80,
+    -20
+   ],
+   "dia": 10
+  },
+  {
+   "type": "hole",
+   "center": [
+    -40,
+    -20
+   ],
+   "dia": 10
+  },
+  {
+   "type": "dim-baseline",
+   "points": [
+    [
+     -180,
+     -60
+    ],
+    [
+     -160,
+     -20
+    ],
+    [
+     -130,
+     -20
+    ],
+    [
+     -80,
+     -20
+    ],
+    [
+     -40,
+     -20
+    ]
+   ],
+   "at": [
+    -180,
+    -70
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-chain",
+   "points": [
+    [
+     -160,
+     -20
+    ],
+    [
+     -130,
+     -20
+    ],
+    [
+     -80,
+     -20
+    ],
+    [
+     -40,
+     -20
+    ]
+   ],
+   "at": [
+    -160,
+    30
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -20,
+    -60
+   ],
+   "to": [
+    -20,
+    20
+   ],
+   "at": [
+    -5,
+    -60
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -180,
+    -60
+   ],
+   "to": [
+    -160,
+    -20
+   ],
+   "at": [
+    -195,
+    -60
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

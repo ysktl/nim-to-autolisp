@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "boss-a", "what": "R20 の円弧", "type": "ARC", "layer": "OUTLINE", "radius": 20, "centers": [[-60, 0]]},
+  {"id": "boss-b", "what": "R12 の円弧", "type": "ARC", "layer": "OUTLINE", "radius": 12, "centers": [[40, 0]]},
+  {"id": "tangent-upper", "what": "上の接線（両円に接する）", "type": "LINE", "layer": "OUTLINE", "endpoints": [[-58.4, 19.935897], [40.96, 11.961538]]},
+  {"id": "tangent-lower", "what": "下の接線", "type": "LINE", "layer": "OUTLINE", "endpoints": [[-58.4, -19.935897], [40.96, -11.961538]]},
+  {"id": "hole-a", "what": "⌀16 の穴", "type": "CIRCLE", "layer": "OUTLINE", "radius": 8, "centers": [[-60, 0]]},
+  {"id": "hole-b", "what": "⌀10 の穴", "type": "CIRCLE", "layer": "OUTLINE", "radius": 5, "centers": [[40, 0]]},
+  {"id": "dim-100", "what": "中心間 100±0.1", "type": "DIMENSION", "layer": "THIN", "measures": 100, "text_contains": "%%p0.1"},
+  {"id": "dim-r20", "what": "R20", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "dim-r12", "what": "R12", "type": "DIMENSION", "layer": "THIN", "measures": 12},
+  {"id": "dim-h7", "what": "⌀16H7", "type": "DIMENSION", "layer": "THIN", "measures": 16, "text_contains": "H7"},
+  {"id": "dim-10", "what": "⌀10", "type": "DIMENSION", "layer": "THIN", "measures": 10},
+  {"id": "axis", "what": "横の中心線（外形から 3 mm）", "type": "LINE", "layer": "CENTER", "endpoints": [[-83, 0], [55, 0]]},
+  {"id": "sheet-title", "what": "表題欄の図名「レバー」", "type": "TEXT", "layer": "TITLE", "text_contains": "レバー"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-037", "type": "TEXT", "layer": "TITLE", "text_contains": "E-037"},
+  {"id": "line-7", "what": "中心線 [-60, -23]–[-60, 23]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-60, -23], [-60, 23]]},
+  {"id": "line-8", "what": "中心線 [40, -15]–[40, 15]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[40, -15], [40, 15]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

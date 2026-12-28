@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outer", "what": "外径 ⌀90", "type": "CIRCLE", "layer": "OUTLINE", "radius": 45, "centers": [[-40, 10]]},
+  {"id": "bore", "what": "穴 ⌀30", "type": "CIRCLE", "layer": "OUTLINE", "radius": 15, "centers": [[-40, 10]]},
+  {"id": "pcd", "what": "ピッチ円 ⌀70", "type": "CIRCLE", "layer": "CENTER", "radius": 35, "centers": [[-40, 10]]},
+  {"id": "tap-minor", "what": "M5 の谷の径の円 6 個", "type": "CIRCLE", "layer": "OUTLINE", "radius": 2.067, "count": 6, "centers": [[-9.689111, 27.5], [-40, 45], [-70.310889, 27.5], [-70.310889, -7.5], [-40, -25], [-9.689111, -7.5]]},
+  {"id": "tap-major", "what": "M5 の呼び径の 3/4 円 6 個", "type": "ARC", "layer": "THIN", "radius": 2.5, "count": 6},
+  {"id": "callout", "what": "6×M5深さ10", "type": "DIMENSION", "layer": "THIN", "text_contains": "6×M5深さ10"},
+  {"id": "frame", "what": "位置度 ⌀0.1 A の枠", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;j}%%v{\\Fgdt;n}0.1%%v%%vA"},
+  {"id": "datum", "what": "データム文字 A", "type": "MTEXT", "layer": "THIN", "text_contains": "A"},
+  {"id": "dim-90", "what": "⌀90", "type": "DIMENSION", "layer": "THIN", "measures": 90},
+  {"id": "dim-h7", "what": "⌀30H7", "type": "DIMENSION", "layer": "THIN", "measures": 30, "text_contains": "H7"},
+  {"id": "dim-70", "what": "⌀70", "type": "DIMENSION", "layer": "THIN", "measures": 70},
+  {"id": "thickness", "what": "板厚 t15", "type": "TEXT", "layer": "THIN", "text_contains": "t15"},
+  {"id": "sheet-title", "what": "表題欄の図名「カバー」", "type": "TEXT", "layer": "TITLE", "text_contains": "カバー"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-026", "type": "TEXT", "layer": "TITLE", "text_contains": "E-026"},
+  {"id": "line-3", "what": "中心線 [-88, 10]–[8, 10]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-88, 10], [8, 10]]},
+  {"id": "line-4", "what": "中心線 [-40, -38]–[-40, 58]", "type": "LINE|LWPOLYLINE", "layer": "CENTER", "segment": [[-40, -38], [-40, 58]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

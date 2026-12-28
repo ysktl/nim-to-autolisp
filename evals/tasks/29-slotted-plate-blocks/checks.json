@@ -1,0 +1,11 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "200 × 120 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-150, -40], [50, -40], [50, 80], [-150, 80]]},
+  {"id": "inserts", "what": "長穴ブロックの配置 4 つ", "type": "INSERT", "name": "SLOT10", "count": 4},
+  {"id": "dim-200", "what": "幅 200", "type": "DIMENSION", "layer": "THIN", "measures": 200},
+  {"id": "dim-120", "what": "高さ 120", "type": "DIMENSION", "layer": "THIN", "measures": 120},
+  {"id": "dim-160", "what": "長穴の間隔 160", "type": "DIMENSION", "layer": "THIN", "measures": 160},
+  {"id": "dim-20", "what": "円弧の中心間・端からの距離 20 が 3 つ", "type": "DIMENSION", "layer": "THIN", "measures": 20, "count": 3},
+  {"id": "dim-r5", "what": "R5", "type": "DIMENSION", "layer": "THIN", "measures": 5},
+  {"id": "sheet-title", "what": "表題欄の図名「長穴プレート」", "type": "TEXT", "layer": "TITLE", "text_contains": "長穴プレート"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-029", "type": "TEXT", "layer": "TITLE", "text_contains": "E-029"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

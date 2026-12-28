@@ -1,0 +1,563 @@
+{
+ "specVersion": 1,
+ "command": "GCOVER40",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "ギヤケースカバー",
+   "number": "E-040",
+   "material": "FC250",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -160,
+     -40
+    ],
+    [
+     -20,
+     -40
+    ],
+    [
+     -10,
+     -30
+    ],
+    [
+     -10,
+     50
+    ],
+    [
+     -20,
+     60
+    ],
+    [
+     -160,
+     60
+    ],
+    [
+     -170,
+     50
+    ],
+    [
+     -170,
+     -30
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -90,
+    10
+   ],
+   "radius": 20
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -173,
+    10
+   ],
+   "to": [
+    -7,
+    10
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -90,
+    -43
+   ],
+   "to": [
+    -90,
+    63
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -150,
+    -20
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "hole",
+   "center": [
+    -30,
+    -20
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "hole",
+   "center": [
+    -30,
+    40
+   ],
+   "bolt": "M8",
+   "counterbore": {}
+  },
+  {
+   "type": "hole",
+   "center": [
+    -150,
+    40
+   ],
+   "bolt": "M8",
+   "counterbore": {},
+   "callout": {
+    "count": 4,
+    "angle": {
+     "deg": 135
+    }
+   }
+  },
+  {
+   "type": "hole",
+   "center": [
+    -130,
+    10
+   ],
+   "thread": "M6",
+   "depth": 12,
+   "centerLines": false
+  },
+  {
+   "type": "hole",
+   "center": [
+    -50,
+    10
+   ],
+   "thread": "M6",
+   "depth": 12,
+   "centerLines": false,
+   "callout": {
+    "count": 2,
+    "angle": {
+     "deg": 45
+    }
+   }
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -90,
+    63
+   ],
+   "to": [
+    -90,
+    68
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -90,
+    -43
+   ],
+   "to": [
+    -90,
+    -48
+   ]
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     -98,
+     66
+    ],
+    [
+     -90,
+     66
+    ]
+   ]
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     -98,
+     -46
+    ],
+    [
+     -90,
+     -46
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "A",
+   "at": [
+    -104,
+    70
+   ],
+   "height": 5
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "A",
+   "at": [
+    -104,
+    -56
+   ],
+   "height": 5
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     10,
+     30
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     30,
+     60
+    ],
+    [
+     10,
+     60
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     10,
+     -40
+    ],
+    [
+     30,
+     -40
+    ],
+    [
+     30,
+     -10
+    ],
+    [
+     10,
+     -10
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "hatch",
+   "layer": "THIN",
+   "boundaries": [
+    [
+     [
+      10,
+      30
+     ],
+     [
+      30,
+      30
+     ],
+     [
+      30,
+      60
+     ],
+     [
+      10,
+      60
+     ]
+    ],
+    [
+     [
+      10,
+      -40
+     ],
+     [
+      30,
+      -40
+     ],
+     [
+      30,
+      -10
+     ],
+     [
+      10,
+      -10
+     ]
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    7,
+    10
+   ],
+   "to": [
+    33,
+    10
+   ]
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "A-A",
+   "at": [
+    12,
+    72
+   ],
+   "height": 5
+  },
+  {
+   "type": "datum",
+   "at": [
+    20,
+    -10
+   ],
+   "angle": {
+    "deg": 90
+   },
+   "letter": "A"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    -60,
+    85
+   ],
+   "symbol": "position",
+   "diameter": true,
+   "value": "0.2",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     -150,
+     85
+    ],
+    [
+     -150,
+     47
+    ]
+   ]
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    45,
+    85
+   ],
+   "symbol": "flatness",
+   "value": "0.05",
+   "leader": [
+    [
+     5,
+     85
+    ],
+    [
+     5,
+     75
+    ],
+    [
+     10,
+     55
+    ]
+   ]
+  },
+  {
+   "type": "surface",
+   "at": [
+    30,
+    45
+   ],
+   "angle": {
+    "deg": 0
+   },
+   "value": "Ra 6.3"
+  },
+  {
+   "type": "surface",
+   "at": [
+    20,
+    30
+   ],
+   "angle": {
+    "deg": -90
+   },
+   "value": "Ra 1.6"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -170,
+    -30
+   ],
+   "to": [
+    -10,
+    -30
+   ],
+   "at": [
+    -90,
+    -62
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -160,
+    -40
+   ],
+   "to": [
+    -160,
+    60
+   ],
+   "at": [
+    -188,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    -20
+   ],
+   "to": [
+    -30,
+    -20
+   ],
+   "at": [
+    -90,
+    -52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -150,
+    -20
+   ],
+   "to": [
+    -150,
+    40
+   ],
+   "at": [
+    -180,
+    10
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -90,
+    10
+   ],
+   "radius": 20,
+   "angle": {
+    "deg": 45
+   },
+   "tolerance": {
+    "fit": "H7"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    10,
+    -40
+   ],
+   "to": [
+    30,
+    -40
+   ],
+   "at": [
+    20,
+    -55
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -130,
+    10
+   ],
+   "to": [
+    -50,
+    10
+   ],
+   "at": [
+    -90,
+    25
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     -165,
+     55
+    ],
+    [
+     -185,
+     75
+    ],
+    [
+     -195,
+     75
+    ]
+   ],
+   "text": "4×C10"
+  },
+  {
+   "type": "mtext",
+   "layer": "THIN",
+   "text": "注記\\P1. 指示のない鋳物の角は R3 とする。\\P2. 合わせ面は黒皮を残さない。",
+   "at": [
+    -195,
+    130
+   ],
+   "height": 3.5
+  }
+ ]
+}

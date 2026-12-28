@@ -107,10 +107,24 @@ proc dimAttachments*(spec: JsonNode): seq[DimAttachment] =
     case kind
     of "dim-linear":
       var a = DimAttachment(index: i)
-      let (s1, s2) = (g.snapAt(p3(n["from"])), g.snapAt(p3(n["to"])))
+      let half = n{"half"}.getBool
+      # A half dimension's first point is the mirror of `to` across the axis,
+      # where nothing is drawn: only `to` is tied.
+      let s1 = if half: some(Snap(mode: snapSkip)) else: g.snapAt(p3(n["from"]))
+      let s2 = g.snapAt(p3(n["to"]))
       if s1.isNone: a.loose.add "from"
       if s2.isNone: a.loose.add "to"
       if a.loose.len == 0: a.link = some(LinkPoints(ext1: s1.get, ext2: s2.get))
+      result.add a
+    of "dim-angular":
+      var a = DimAttachment(index: i)
+      var snaps: seq[Snap]
+      for f in ["center", "from", "to"]:
+        let s = g.snapAt(p3(n[f]))
+        if s.isNone: a.loose.add f
+        else: snaps.add s.get
+      if a.loose.len == 0:
+        a.link = some(LinkAngle(vertex: snaps[0], side1: snaps[1], side2: snaps[2]))
       result.add a
     of "dim-diameter", "dim-radius":
       var a = DimAttachment(index: i, loose: @["center"])

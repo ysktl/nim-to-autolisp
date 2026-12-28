@@ -1,0 +1,258 @@
+{
+ "specVersion": 1,
+ "command": "CLAMP33",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "クランプレバー",
+   "number": "E-033",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -100,
+     -20
+    ],
+    [
+     40,
+     -20
+    ],
+    [
+     40,
+     0
+    ],
+    [
+     -100,
+     0
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -70,
+     22
+    ],
+    [
+     30,
+     22
+    ],
+    [
+     30,
+     38
+    ],
+    [
+     -70,
+     38
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -60,
+    30
+   ],
+   "radius": 5
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -68,
+    30
+   ],
+   "to": [
+    -52,
+    30
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -60,
+    22
+   ],
+   "to": [
+    -60,
+    38
+   ]
+  },
+  {
+   "type": "polyline",
+   "layer": "PHANTOM",
+   "vertices": [
+    [
+     0,
+     0
+    ],
+    [
+     40,
+     0
+    ],
+    [
+     40,
+     22
+    ],
+    [
+     0,
+     22
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "polyline",
+   "layer": "PHANTOM",
+   "vertices": [
+    [
+     -64.660254,
+     18.071797
+    ],
+    [
+     21.942286,
+     68.071797
+    ],
+    [
+     13.942286,
+     81.928203
+    ],
+    [
+     -72.660254,
+     31.928203
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -60,
+    0
+   ],
+   "to": [
+    -60,
+    22
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    -20
+   ],
+   "to": [
+    40,
+    -20
+   ],
+   "at": [
+    -30,
+    -40
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -70,
+    38
+   ],
+   "to": [
+    30,
+    38
+   ],
+   "at": [
+    -20,
+    52
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    0
+   ],
+   "to": [
+    -60,
+    30
+   ],
+   "at": [
+    -110,
+    15
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    0,
+    0
+   ],
+   "to": [
+    0,
+    22
+   ],
+   "at": [
+    -8,
+    11
+   ],
+   "direction": "vertical"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     13.942286,
+     81.928203
+    ],
+    [
+     10,
+     105
+    ],
+    [
+     30,
+     105
+    ]
+   ],
+   "text": "上げ位置（30°）"
+  },
+  {
+   "type": "leader",
+   "points": [
+    [
+     40,
+     11
+    ],
+    [
+     55,
+     30
+    ],
+    [
+     70,
+     30
+    ]
+   ],
+   "text": "工作物"
+  }
+ ]
+}

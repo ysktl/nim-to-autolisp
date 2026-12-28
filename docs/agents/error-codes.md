@@ -33,6 +33,8 @@ Warnings do not block the build; errors do.
 | `ref.unknown_block` | error | An insert of an undefined block |
 | `ref.duplicate_layer` | error | A layer declared twice |
 | `ref.duplicate_block` | error | A block defined twice |
+| `ref.unknown_view` | error | A view named (`projectedFrom`, `detail.of`) but not defined |
+| `ref.duplicate_view` | error | A view name used twice |
 | `block.unsupported_entity` | error | An entity a block cannot hold |
 | `part.invalid` | error | A combination a part does not have |
 | `part.size` | error | A part's size is missing or given twice |
@@ -44,4 +46,7 @@ Warnings do not block the build; errors do.
 | `jis.no_layer` | warning | An entity with no layer |
 | `jis.layer_use` | warning | An entity on the wrong standard layer |
 | `jis.gtol_datum` | warning | A datum where the tolerance takes none, or none where it needs one |
+| `jis.overlaps_title` | warning | The drawing runs into the title block, or the notes and revision table the sheet writes |
+| `jis.view_projection` | warning | A view is not placed, or not lined up, as the sheet's projection method puts it |
+| `jis.view_section` | warning | A section view with hidden lines or no hatching, or a partial section with no break line |
 | `dim.unattached` | warning | A dimension not tied to drawn geometry |

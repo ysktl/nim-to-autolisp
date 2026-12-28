@@ -1,0 +1,286 @@
+{
+ "specVersion": 1,
+ "command": "GROOVE39",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "止め輪溝付き軸",
+   "number": "E-039",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -120,
+     -8
+    ],
+    [
+     -120,
+     8
+    ],
+    [
+     -80,
+     8
+    ],
+    [
+     -80,
+     7.6
+    ],
+    [
+     -78.9,
+     7.6
+    ],
+    [
+     -78.9,
+     8
+    ],
+    [
+     -60,
+     8
+    ],
+    [
+     -60,
+     -8
+    ],
+    [
+     -78.9,
+     -8
+    ],
+    [
+     -78.9,
+     -7.6
+    ],
+    [
+     -80,
+     -7.6
+    ],
+    [
+     -80,
+     -8
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -80,
+    7.6
+   ],
+   "to": [
+    -80,
+    -7.6
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -78.9,
+    7.6
+   ],
+   "to": [
+    -78.9,
+    -7.6
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -123,
+    0
+   ],
+   "to": [
+    -57,
+    0
+   ]
+  },
+  {
+   "type": "circle",
+   "layer": "THIN",
+   "center": [
+    -79.45,
+    8
+   ],
+   "radius": 6
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "B",
+   "at": [
+    -77,
+    16
+   ],
+   "height": 5
+  },
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     12.25,
+     40
+    ],
+    [
+     37.25,
+     40
+    ],
+    [
+     37.25,
+     38
+    ],
+    [
+     42.75,
+     38
+    ],
+    [
+     42.75,
+     40
+    ],
+    [
+     67.25,
+     40
+    ]
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    37.25,
+    38
+   ],
+   "to": [
+    37.25,
+    25
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    42.75,
+    38
+   ],
+   "to": [
+    42.75,
+    25
+   ]
+  },
+  {
+   "type": "text",
+   "layer": "THIN",
+   "text": "B (5:1)",
+   "at": [
+    25,
+    60
+   ],
+   "height": 5
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    37.25,
+    38
+   ],
+   "to": [
+    42.75,
+    38
+   ],
+   "at": [
+    40,
+    25
+   ],
+   "direction": "horizontal",
+   "text": "1.1",
+   "tolerance": {
+    "upper": 0.14,
+    "lower": 0
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    42.75,
+    40
+   ],
+   "to": [
+    42.75,
+    38
+   ],
+   "at": [
+    62,
+    40
+   ],
+   "direction": "vertical",
+   "text": "0.4"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    8
+   ],
+   "to": [
+    -120,
+    -8
+   ],
+   "at": [
+    -135,
+    0
+   ],
+   "direction": "vertical",
+   "text": "%%c<>",
+   "tolerance": {
+    "fit": "h7"
+   }
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    8
+   ],
+   "to": [
+    -60,
+    8
+   ],
+   "at": [
+    -90,
+    25
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -120,
+    -8
+   ],
+   "to": [
+    -80,
+    -8
+   ],
+   "at": [
+    -100,
+    -18
+   ],
+   "direction": "horizontal"
+  }
+ ]
+}

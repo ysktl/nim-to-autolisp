@@ -1,0 +1,14 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "holes", "what": "⌀8 の穴 4 個（25 おき）", "type": "CIRCLE", "layer": "OUTLINE", "radius": 4, "count": 4, "centers": [[-160, 0], [-135, 0], [-110, 0], [-85, 0]]},
+  {"id": "callout", "what": "4×⌀8キリ", "type": "DIMENSION", "layer": "THIN", "text_contains": "4×"},
+  {"id": "targets", "what": "データムターゲットの円 2 つ", "type": "CIRCLE", "layer": "THIN", "count": 2, "centers": [[-170, -60], [-70, -60]]},
+  {"id": "target-a1", "what": "A1", "type": "TEXT|MTEXT", "text_contains": "A1"},
+  {"id": "target-a2", "what": "A2", "type": "TEXT|MTEXT", "text_contains": "A2"},
+  {"id": "frame", "what": "2 段の位置度 ⌀0.2 A / ⌀0.05 A", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;j}%%v{\\Fgdt;n}0.2%%v%%vA^J{\\Fgdt;j}%%v{\\Fgdt;n}0.05%%v%%vA"},
+  {"id": "pitch", "what": "穴の間隔 25", "type": "DIMENSION", "layer": "THIN", "measures": 25},
+  {"id": "width", "what": "参考寸法 (120)", "type": "DIMENSION", "layer": "THIN", "measures": 120, "text_contains": "(<>)"},
+  {"id": "surface", "what": "下の面 Ra 3.2", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 3.2"},
+  {"id": "arrows", "what": "引出線の矢印 2 つ（枠と表面性状）", "type": "HATCH", "name": "SOLID", "count": 2},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「位置決め板」", "type": "TEXT", "layer": "TITLE", "text_contains": "位置決め板"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-050", "type": "TEXT", "layer": "TITLE", "text_contains": "E-050"}]}

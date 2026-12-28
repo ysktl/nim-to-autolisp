@@ -1,0 +1,138 @@
+{
+ "specVersion": 1,
+ "command": "FLANGE41",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "フランジ",
+   "number": "E-041",
+   "material": "S45C"
+  }
+ },
+ "entities": [
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "radius": 60
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "radius": 20
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -123.0,
+    10.0
+   ],
+   "to": [
+    3.0,
+    10.0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -60.0,
+    -53.0
+   ],
+   "to": [
+    -60.0,
+    73.0
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -15.0,
+    10.0
+   ],
+   "dia": 11,
+   "callout": {
+    "angle": {
+     "deg": 30
+    }
+   },
+   "pattern": {
+    "type": "polar",
+    "center": [
+     -60.0,
+     10.0
+    ],
+    "count": 6,
+    "pitchCircle": true
+   }
+  },
+  {
+   "type": "dim-angular",
+   "layer": "THIN",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "from": [
+    -15.0,
+    10.0
+   ],
+   "to": [
+    -37.5,
+    48.971143
+   ],
+   "at": [
+    0.621778,
+    45.0
+   ]
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "radius": 60,
+   "angle": {
+    "deg": 135
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "radius": 20,
+   "angle": {
+    "deg": 225
+   },
+   "tolerance": {
+    "fit": "H7"
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -60.0,
+    10.0
+   ],
+   "radius": 45,
+   "angle": {
+    "deg": 160
+   }
+  }
+ ]
+}

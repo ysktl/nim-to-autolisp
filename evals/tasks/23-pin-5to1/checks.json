@@ -1,0 +1,16 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "面取り付きの外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[0, -2.5], [0.5, -3], [19.5, -3], [20, -2.5], [20, 2.5], [19.5, 3], [0.5, 3], [0, 2.5]]},
+  {"id": "hole", "what": "⌀2 の穴", "type": "CIRCLE", "layer": "OUTLINE", "radius": 1, "centers": [[15, 0]]},
+  {"id": "axis", "what": "軸線（用紙上 3 mm = 0.6 はみ出す）", "type": "LINE", "layer": "CENTER", "endpoints": [[-0.6, 0], [20.6, 0]]},
+  {"id": "dim-20", "what": "全長 20", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "dim-15", "what": "穴の位置 15", "type": "DIMENSION", "layer": "THIN", "measures": 15},
+  {"id": "dim-h7", "what": "⌀6h7", "type": "DIMENSION", "layer": "THIN", "measures": 6, "text_contains": "h7"},
+  {"id": "dim-2", "what": "穴 ⌀2", "type": "DIMENSION", "layer": "THIN", "measures": 2},
+  {"id": "chamfer", "what": "2×C0.5 の指示", "type": "MTEXT", "layer": "THIN", "text_contains": "2×C0.5"},
+  {"id": "scale-note", "what": "「尺度 5:1」", "type": "TEXT", "layer": "THIN", "text_contains": "尺度 5:1"},
+  {"id": "chamfer-edge", "what": "面取りの稜線", "type": "LINE", "layer": "OUTLINE", "endpoints": [[0.5, 3], [0.5, -3]]},
+  {"id": "hole-centre", "what": "穴の中心線（用紙上 3 mm = 0.6）", "type": "LINE", "layer": "CENTER", "endpoints": [[15, -1.6], [15, 1.6]]},
+  {"id": "sheet-title", "what": "表題欄の図名「ピン」", "type": "TEXT", "layer": "TITLE", "text_contains": "ピン"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-023", "type": "TEXT", "layer": "TITLE", "text_contains": "E-023"},
+  {"id": "line-2", "what": "外形線 [19.5, 3]–[19.5, -3]", "type": "LINE|LWPOLYLINE", "layer": "OUTLINE", "segment": [[19.5, 3], [19.5, -3]]},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}

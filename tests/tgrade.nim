@@ -3,17 +3,18 @@ import autolisp
 import autolisp/grade
 
 proc gradeFile(checks, spec: string): JsonNode =
-  grade(buildSpec(parseJson(spec)), parseFile(checks))
+  let s = parseJson(spec)
+  grade(buildSpec(s), parseFile(checks), validateSpec(s), validated = true)
 
 suite "eval tasks":
-  test "there are twenty tasks, each with a prompt, checks and a reference":
+  test "there are fifty tasks, each with a prompt, checks and a reference":
     var n = 0
     for dir in walkDirs("evals/tasks/*"):
       inc n
       for f in ["prompt.md", "checks.json", "reference.json"]:
         checkpoint dir / f
         check fileExists(dir / f)
-    check n == 20
+    check n == 50
 
   test "every reference spec passes every check of its task":
     for dir in walkDirs("evals/tasks/*"):

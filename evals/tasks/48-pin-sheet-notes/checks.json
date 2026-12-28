@@ -1,0 +1,18 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "special-layer", "what": "特殊指定線の画層（太い一点鎖線）", "type": "LAYER", "lineweight": 50, "name": "SPECIAL"},
+  {"id": "special-line", "what": "焼入れ範囲の特殊指定線", "type": "LINE|LWPOLYLINE", "lineweight": 50, "segment": [[-120, 31], [-70, 31]]},
+  {"id": "zone", "what": "焼入れ範囲 50", "type": "DIMENSION", "layer": "THIN", "measures": 50},
+  {"id": "dia", "what": "⌀20", "type": "DIMENSION", "layer": "THIN", "measures": 20},
+  {"id": "len", "what": "長さ 100", "type": "DIMENSION", "layer": "THIN", "measures": 100},
+  {"id": "projection", "what": "投影法 第一角法", "type": "TEXT", "text_contains": "第一角法"},
+  {"id": "projection-symbol", "what": "投影法の記号の円 2 つ", "type": "CIRCLE", "layer": "TITLE", "count": 2},
+  {"id": "general", "what": "普通公差 JIS B 0405-m", "type": "TEXT|MTEXT", "text_contains": "JIS B 0405-m"},
+  {"id": "surface-main", "what": "簡略指示 Ra 6.3", "type": "TEXT|MTEXT", "text_contains": "Ra 6.3"},
+  {"id": "surface-other", "what": "かっこ内の Ra 0.8", "type": "TEXT|MTEXT", "text_contains": "Ra 0.8"},
+  {"id": "note-1", "what": "注記 1", "type": "TEXT|MTEXT", "text_contains": "高周波焼入れ HRC 55 以上"},
+  {"id": "note-2", "what": "注記 2", "type": "TEXT|MTEXT", "text_contains": "指示なき角は C0.5"},
+  {"id": "revision", "what": "改訂 A 初版", "type": "TEXT|MTEXT", "text_contains": "初版"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0},
+  {"id": "sheet-title", "what": "表題欄の図名「ピン」", "type": "TEXT", "layer": "TITLE", "text_contains": "ピン"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-048", "type": "TEXT", "layer": "TITLE", "text_contains": "E-048"},
+  {"id": "axis", "what": "軸線", "type": "LINE|LWPOLYLINE", "segment": [[-153.0, 20.0], [-47.0, 20.0]], "layer": "CENTER"}]}

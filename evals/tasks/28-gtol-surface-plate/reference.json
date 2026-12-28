@@ -1,0 +1,174 @@
+{
+ "specVersion": 1,
+ "command": "PLATE28",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "定盤ブロック",
+   "number": "E-028",
+   "material": "FC250",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "vertices": [
+    [
+     -100,
+     -10
+    ],
+    [
+     20,
+     -10
+    ],
+    [
+     20,
+     30
+    ],
+    [
+     -100,
+     30
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "type": "datum",
+   "at": [
+    -70,
+    -10
+   ],
+   "letter": "A"
+  },
+  {
+   "type": "datum",
+   "at": [
+    -100,
+    10
+   ],
+   "angle": {
+    "deg": 180
+   },
+   "letter": "B"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    -60,
+    50
+   ],
+   "symbol": "flatness",
+   "value": "0.02",
+   "leader": [
+    [
+     -65,
+     50
+    ],
+    [
+     -65,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    -20,
+    50
+   ],
+   "symbol": "parallelism",
+   "value": "0.03",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     -25,
+     50
+    ],
+    [
+     -25,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    40,
+    10
+   ],
+   "symbol": "perpendicularity",
+   "value": "0.05",
+   "datums": [
+    "A"
+   ],
+   "leader": [
+    [
+     20,
+     10
+    ]
+   ]
+  },
+  {
+   "type": "surface",
+   "at": [
+    -45,
+    30
+   ],
+   "value": "Ra 0.8"
+  },
+  {
+   "type": "surface",
+   "at": [
+    20,
+    22
+   ],
+   "angle": {
+    "deg": 0
+   },
+   "value": "Ra 3.2"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -100,
+    -10
+   ],
+   "to": [
+    20,
+    -10
+   ],
+   "at": [
+    -40,
+    -35
+   ],
+   "direction": "horizontal"
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    20,
+    -10
+   ],
+   "to": [
+    20,
+    30
+   ],
+   "at": [
+    70,
+    10
+   ],
+   "direction": "vertical"
+  }
+ ]
+}

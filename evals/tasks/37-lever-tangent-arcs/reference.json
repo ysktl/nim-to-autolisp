@@ -1,0 +1,196 @@
+{
+ "specVersion": 1,
+ "command": "LEVER37",
+ "sheet": {
+  "size": "A4",
+  "scale": "1:1",
+  "title": {
+   "name": "レバー",
+   "number": "E-037",
+   "material": "S45C",
+   "drawnBy": "eval",
+   "date": "2026-12-28"
+  }
+ },
+ "entities": [
+  {
+   "type": "arc",
+   "layer": "OUTLINE",
+   "center": [
+    -60,
+    0
+   ],
+   "radius": 20,
+   "start": {
+    "deg": 85.411434
+   },
+   "end": {
+    "deg": 274.588566
+   }
+  },
+  {
+   "type": "arc",
+   "layer": "OUTLINE",
+   "center": [
+    40,
+    0
+   ],
+   "radius": 12,
+   "start": {
+    "deg": -85.411434
+   },
+   "end": {
+    "deg": 85.411434
+   }
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -58.4,
+    19.935897
+   ],
+   "to": [
+    40.96,
+    11.961538
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "OUTLINE",
+   "from": [
+    -58.4,
+    -19.935897
+   ],
+   "to": [
+    40.96,
+    -11.961538
+   ]
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    -60,
+    0
+   ],
+   "radius": 8
+  },
+  {
+   "type": "circle",
+   "layer": "OUTLINE",
+   "center": [
+    40,
+    0
+   ],
+   "radius": 5
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -83,
+    0
+   ],
+   "to": [
+    55,
+    0
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    -60,
+    -23
+   ],
+   "to": [
+    -60,
+    23
+   ]
+  },
+  {
+   "type": "line",
+   "layer": "CENTER",
+   "from": [
+    40,
+    -15
+   ],
+   "to": [
+    40,
+    15
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -60,
+    0
+   ],
+   "to": [
+    40,
+    0
+   ],
+   "at": [
+    -10,
+    -35
+   ],
+   "direction": "horizontal",
+   "tolerance": {
+    "plusMinus": 0.1
+   }
+  },
+  {
+   "type": "dim-radius",
+   "layer": "THIN",
+   "center": [
+    -60,
+    0
+   ],
+   "radius": 20,
+   "angle": {
+    "deg": 135
+   }
+  },
+  {
+   "type": "dim-radius",
+   "layer": "THIN",
+   "center": [
+    40,
+    0
+   ],
+   "radius": 12,
+   "angle": {
+    "deg": 45
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    -60,
+    0
+   ],
+   "radius": 8,
+   "angle": {
+    "deg": 225
+   },
+   "tolerance": {
+    "fit": "H7"
+   }
+  },
+  {
+   "type": "dim-diameter",
+   "layer": "THIN",
+   "center": [
+    40,
+    0
+   ],
+   "radius": 5,
+   "angle": {
+    "deg": 300
+   }
+  }
+ ]
+}

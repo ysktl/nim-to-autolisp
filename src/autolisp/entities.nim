@@ -80,16 +80,18 @@ type
     dkAligned = 1                  ## linear, measured along the two points
     dkDiameter = 3
     dkRadius = 4
+    dkAngular3 = 5                 ## angular, by its vertex and a point on each side
   Dimension* = object              ## a DIMENSION; AutoCAD draws its graphics
     props*: CommonProps
     kind*: DimKind
-    defPoint*: Point3d             ## 10: dimension line end (linear), far chord end (diameter), centre (radius)
+    defPoint*: Point3d             ## 10: dimension line end (linear), far chord end (diameter), centre (radius), a point on the arc (angular)
     textMid*: Point3d              ## 11: where the text goes before AutoCAD places it
     ext1*, ext2*: Point3d          ## 13, 14: extension line origins (linear only)
-    arcPoint*: Point3d             ## 15: point on the circle (diameter, radius)
+    arcPoint*: Point3d             ## 15: point on the circle (diameter, radius), the vertex (angular)
     rotation*: Radians             ## dkRotated only
     text*: string                  ## "" is the measured value; "<>" stands for it in an override
     style*: string                 ## DIMSTYLE name; "" means the current one
+    overrides*: seq[DxfPair]       ## DIMSTYLE overrides of this dimension: (DIMxxx code, value)
   Hatch* = object                  ## a HATCH of closed polyline boundaries: ANSI31 or a solid fill
     props*: CommonProps
     boundaries*: seq[seq[Point2d]] ## the first is the outer one; the rest are islands
@@ -291,6 +293,30 @@ proc newRadiusDim*(center: Point3d, radius: float, angle = toRadians(deg(45.0)),
   Dimension(props: props, kind: dkRadius, defPoint: center, textMid: center + u * 0.5,
             arcPoint: center + u, text: text, style: style)
 
+proc newAngularDim*(vertex, a, b, arcAt: Point3d, text = "", style = "",
+                    props = CommonProps()): Dimension =
+  ## The angle at `vertex` between `a` and `b`, with the dimension arc through `arcAt`.
+  checkProps props
+  if style.len > 0: checkName("dimension style", style)
+  for p in [a, b, arcAt]:
+    if distance(p, vertex) <= 1e-9:
+      raiseAutoLisp("an angular dimension needs its points away from the vertex")
+  Dimension(props: props, kind: dkAngular3, defPoint: arcAt, textMid: arcAt,
+            ext1: a, ext2: b, arcPoint: vertex, text: text, style: style)
+
+const
+  dimOverrideLfac* = 144           ## DIMLFAC: the measured length is multiplied by it
+  dimOverrideSe1* = 75             ## DIMSE1: suppress the first extension line
+  dimOverrideSd1* = 281            ## DIMSD1: suppress the first dimension line
+  dimOverrideGap* = 147            ## DIMGAP: negative frames the text (a basic dimension)
+
+proc withOverride*(d: Dimension, code: int, value: float): Dimension =
+  ## `d` with the DIMSTYLE variable `code` overridden: an integer variable
+  ## (75, 281) takes the value rounded, a real one (144, 147) as it is.
+  result = d
+  if code in [dimOverrideSe1, dimOverrideSd1]: result.overrides.add pair(code, int(value))
+  else: result.overrides.add pair(code, value)
+
 proc loopArea*(vs: openArray[Point2d]): float =
   ## Signed area (shoelace); 0 for a degenerate loop.
   for i in 0 ..< vs.len:
@@ -458,6 +484,22 @@ proc toDxf*(e: Dimension): seq[DxfPair] =
                     if e.kind == dkDiameter: "AcDbDiametricDimension" else: "AcDbRadialDimension")
     result.add pair(gcDimArcPoint, e.arcPoint)
     result.add pair(gcDimLeader, 0.0)
+  of dkAngular3:
+    result.add pair(gcSubclass, "AcDb3PointAngularDimension")
+    result.add pair(gcDimExt1, e.ext1)
+    result.add pair(gcDimExt2, e.ext2)
+    result.add pair(gcDimArcPoint, e.arcPoint)
+  if e.overrides.len > 0:
+    # Per-dimension DIMSTYLE overrides: (1070 . code) then (1070 . int) or (1040 . real).
+    var data = @[pair(gcXdString, "DSTYLE"), pair(gcXdControl, "{")]
+    for o in e.overrides:
+      data.add pair(gcXdInt, o.code)
+      case o.value
+      of DxfInt(i): data.add pair(gcXdInt, i)
+      of DxfReal(f): data.add pair(gcXdReal, f)
+      else: raiseAutoLisp("a dimension override is an integer or a real")
+    data.add pair(gcXdControl, "}")
+    result.add xdata("ACAD", data)
 
 proc toDxf*(e: Hatch): seq[DxfPair] =
   ## One polyline path per boundary, then the ANSI31 line family at

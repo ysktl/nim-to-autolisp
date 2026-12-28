@@ -35,7 +35,7 @@ Claude Code をヘッドレスで動かし、MCP サーバー経由で仕様を�
 結果と未確認事項は [P1検証記録](../docs/agents/p1-verification.md) を参照。
 P2で全20課題・明示opt-inの隔離backend・比較/中断集計入口を追加しました。[評価backendガイド](backends/README.md)を参照。実モデル比較・採用判断は未実施です。
 
-## 今の課題（0.7、20 枚）
+## 今の課題（50 枚）
 
 01〜05 は図形だけで描ける易しい課題（0.4）、06〜20 は JIS の図面（図枠・寸法・断面・部品・記号）です。
 判定は図面が実際に描くものを読み戻して見るので、部品（`hole` など）を使っても、線と円で描いても、結果が同じなら合格です。
@@ -64,6 +64,44 @@ P2で全20課題・明示opt-inの隔離backend・比較/中断集計入口を�
 | 20-gear-blank | 歯車素材: ハブのキー溝、はめあい、データム、円周振れ、表面性状 |
 
 0.7 の通過条件は、20 枚の合格率 80% 以上です。
+
+### 21〜50
+
+21〜40 は JIS の約束ごとを自分で当てはめる課題（2026-12-28）、41〜50 はそのとき足した項目（角度寸法、片側寸法、直列・並列寸法、面取り、切断線、部分拡大図、側面の穴とめねじ、接線の外形、注記と普通公差、データムターゲットなど）を使う課題です。
+21〜50 には「検証の警告が 0 件」（`{"type": "WARNING", "count": 0}`）の判定があり、図形を 1 つ取り除くとどれかの判定が落ちるようにしてあります（22・30 の寸法 4 つと 40 の引出線 1 本を除く）。01〜20 は過去の成績と比べられるよう変えていません。
+
+| 課題 | 内容 |
+| --- | --- |
+| 21-bearing-block-3view | 軸受ブロックの三面図、かくれ線 |
+| 22-shaft-keyseat-section | 段付き軸、M20、C1、キー溝の断面 |
+| 23-pin-5to1 | 5:1 のピン、文字の高さ |
+| 24-machine-base-1to5 | 1:5 の機械ベース、穴、注記 |
+| 25-l-bracket-portrait | 縦置きの L 形ブラケット、曲げの R |
+| 26-cover-pcd-taps | PCD 上の M5 × 6、位置度 |
+| 27-sleeve-full-section | スリーブの全断面 |
+| 28-gtol-surface-plate | 平面度・平行度・直角度、表面性状 |
+| 29-slotted-plate-blocks | ブロックで定義した長穴 4 か所 |
+| 30-pocket-blind-hole-2view | ポケットと止まり穴、先端 120° |
+| 31-link-tolerances | 許容差 4 種 |
+| 32-hex-flange-aligned | 六角形、平行寸法、皿ザグリ |
+| 33-clamp-phantom-lines | 想像線 |
+| 34-pulley-hub-section | プーリの断面、全振れ |
+| 35-large-flange-1to2 | 1:2 のフランジ、8 穴 |
+| 36-surface-texture-faces | 面ごとの表面性状 |
+| 37-lever-tangent-arcs | 接線でつながるボス |
+| 38-hardening-notes | 特殊指定線、焼入れ、普通公差 |
+| 39-groove-detail-view | 止め輪溝の部分拡大図 |
+| 40-gear-case-cover | 総合課題 |
+| 41-flange-angular-pcd | 6 穴の等配（`pattern`）、角度寸法 60° |
+| 42-bushing-half-section | 半断面、片側寸法 ⌀50・⌀30、2×C1 |
+| 43-plate-baseline-chain | 並列寸法と直列寸法 |
+| 44-block-section-aa | 切断線 A と A-A 断面、ザグリ穴の断面 |
+| 45-groove-detail-5to1 | 部分拡大図 5:1、拡大図の寸法を実寸で |
+| 46-tapped-blind-section | めねじと止まり穴の断面 |
+| 47-lever-outline | 接線の外形（接点を計算） |
+| 48-pin-sheet-notes | 第一角法、普通公差、表面性状の簡略指示、注記、改訂欄、特殊指定線 |
+| 49-shaft-keyseat-break | 破断線、キー溝の側面と平面、長穴 |
+| 50-plate-datum-targets | データムターゲット、2 段の位置度、理論的に正確な寸法、参考寸法 |
 
 ## 結果
 

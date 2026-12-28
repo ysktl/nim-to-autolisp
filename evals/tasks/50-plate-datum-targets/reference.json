@@ -1,0 +1,172 @@
+{
+ "specVersion": 1,
+ "command": "DATUM50",
+ "sheet": {
+  "size": "A3",
+  "scale": "1:1",
+  "title": {
+   "name": "位置決め板",
+   "number": "E-050",
+   "material": "SS400"
+  }
+ },
+ "entities": [
+  {
+   "type": "polyline",
+   "layer": "OUTLINE",
+   "closed": true,
+   "vertices": [
+    [
+     -180,
+     -40
+    ],
+    [
+     -60,
+     -40
+    ],
+    [
+     -60,
+     40
+    ],
+    [
+     -180,
+     40
+    ]
+   ]
+  },
+  {
+   "type": "hole",
+   "center": [
+    -160,
+    0
+   ],
+   "dia": 8,
+   "callout": {
+    "angle": {
+     "deg": 225
+    }
+   },
+   "pattern": {
+    "type": "linear",
+    "count": 4,
+    "offset": [
+     25,
+     0
+    ]
+   }
+  },
+  {
+   "type": "datum-target",
+   "at": [
+    -160,
+    -40
+   ],
+   "label": [
+    -170,
+    -60
+   ],
+   "letter": "A1"
+  },
+  {
+   "type": "datum-target",
+   "at": [
+    -80,
+    -40
+   ],
+   "label": [
+    -70,
+    -60
+   ],
+   "letter": "A2"
+  },
+  {
+   "type": "gtol",
+   "layer": "THIN",
+   "at": [
+    -40,
+    20
+   ],
+   "symbol": "position",
+   "value": "0.2",
+   "diameter": true,
+   "datums": [
+    "A"
+   ],
+   "second": {
+    "value": "0.05",
+    "diameter": true,
+    "datums": [
+     "A"
+    ]
+   },
+   "leader": [
+    [
+     -60,
+     20
+    ],
+    [
+     -140,
+     20
+    ],
+    [
+     -152,
+     4
+    ]
+   ]
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -160,
+    0
+   ],
+   "to": [
+    -135,
+    0
+   ],
+   "at": [
+    -160,
+    15
+   ],
+   "direction": "horizontal",
+   "basic": true
+  },
+  {
+   "type": "dim-linear",
+   "layer": "THIN",
+   "from": [
+    -180,
+    40
+   ],
+   "to": [
+    -60,
+    40
+   ],
+   "at": [
+    -180,
+    55
+   ],
+   "direction": "horizontal",
+   "reference": true
+  },
+  {
+   "type": "surface",
+   "at": [
+    -100,
+    -55
+   ],
+   "value": "Ra 3.2",
+   "leader": [
+    [
+     -118,
+     -55
+    ],
+    [
+     -110,
+     -40
+    ]
+   ]
+  }
+ ]
+}

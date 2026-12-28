@@ -1,0 +1,16 @@
+{"tolerance": 0.01, "checks": [
+  {"id": "outline", "what": "120 × 40 の外形", "type": "LWPOLYLINE", "layer": "OUTLINE", "closed": true, "vertices": [[-100, -10], [20, -10], [20, 30], [-100, 30]]},
+  {"id": "flatness", "what": "平面度 0.02（データムなし）", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;c}%%v0.02"},
+  {"id": "flatness-no-datum", "what": "平面度の枠にデータムがない", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;c}%%v0.02%%v", "count": 0},
+  {"id": "parallel", "what": "平行度 0.03 A", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;f}%%v0.03%%v%%vA"},
+  {"id": "perp", "what": "直角度 0.05 A", "type": "TOLERANCE", "layer": "THIN", "text_contains": "{\\Fgdt;b}%%v0.05%%v%%vA"},
+  {"id": "frames", "what": "公差記入枠 3 つ", "type": "TOLERANCE", "layer": "THIN", "count": 3},
+  {"id": "datum-a", "what": "データム文字 A", "type": "MTEXT", "layer": "THIN", "text_contains": "A"},
+  {"id": "datum-b", "what": "データム文字 B", "type": "MTEXT", "layer": "THIN", "text_contains": "B"},
+  {"id": "ra-08", "what": "Ra 0.8", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 0.8"},
+  {"id": "ra-32", "what": "Ra 3.2", "type": "TEXT", "layer": "THIN", "text_contains": "Ra 3.2"},
+  {"id": "dim-120", "what": "幅 120", "type": "DIMENSION", "layer": "THIN", "measures": 120},
+  {"id": "dim-40", "what": "高さ 40", "type": "DIMENSION", "layer": "THIN", "measures": 40},
+  {"id": "sheet-title", "what": "表題欄の図名「定盤ブロック」", "type": "TEXT", "layer": "TITLE", "text_contains": "定盤ブロック"},
+  {"id": "sheet-number", "what": "表題欄の図番 E-028", "type": "TEXT", "layer": "TITLE", "text_contains": "E-028"},
+  {"id": "no-warnings", "what": "検証の警告が 0 件", "type": "WARNING", "count": 0}]}
