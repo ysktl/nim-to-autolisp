@@ -210,6 +210,12 @@ suite "views, detail views and their dimensions (3-1, 3-2, 1-7, 2-4)":
     check ds.codes == @[("views[1].name", "ref.duplicate_view"), ("views[1].box", "geom.degenerate"),
                         ("views[1].projectedFrom", "ref.unknown_view")]
 
+  test "a view with a wrong field still counts as named":
+    let ds = diagnose(spec(front, extra = """"views": [
+      {"name": "front", "kind": "front", "box": [[0, 0], [10, 10]], "label": 5},
+      {"name": "top", "kind": "top", "box": [[0, 20], [10, 30]], "projectedFrom": "front"}], """))
+    check ds.codes == @[("views[0].label", "schema.type")]
+
 suite "section views (3-3)":
   test "hidden lines, no hatching, a partial section without a break line":
     proc warns(section, entities: string): seq[(string, string)] =
@@ -288,6 +294,15 @@ suite "the title block area (3-4)":
                        sheet = """{"size": "A3", "notes": ["a", "b", "c"]}""")
     check diagnose(inNotes).codes(sevWarning) == @[("entities[0]", "jis.overlaps_title")]
     check diagnose(spec(plate)).len == 0
+
+  test "an arc warns only where its own sweep runs, not its whole circle":
+    # The circle through this arc reaches into the title block (y -138.5..-102.5);
+    # its upper half stays above y -80.
+    proc arc(start, finish: float): string =
+      spec("""{"type": "arc", "layer": "OUTLINE", "center": [130, -80], "radius": 45,
+               "start": {"deg": """ & $start & """}, "end": {"deg": """ & $finish & "}}")
+    check diagnose(arc(0, 180)).len == 0
+    check diagnose(arc(180, 360)).codes(sevWarning) == @[("entities[0]", "jis.overlaps_title")]
 
 suite "hole-side, keyseat-side, slot (4-1, 4-2, 4-3)":
   test "a blind drilled hole in a view: hidden sides and a 120° point":

@@ -304,7 +304,23 @@ proc touches(n: JsonNode, k: float, box: Box): bool =
       for v in loop: vs.add p(v)
       if path(vs, true): hit = true
     hit
-  of "circle", "arc", "dim-diameter", "dim-radius":
+  of "arc":
+    # Only the arc's own sweep, as a fine polyline: its full circle may reach
+    # the box where the arc does not.
+    proc angle(j: JsonNode): float =
+      if j.hasKey("deg"): degToRad(j["deg"].getFloat) else: j["rad"].getFloat
+    let c = p(n["center"])
+    let r = n["radius"].getFloat
+    let a0 = angle(n["start"])
+    var sweep = floorMod(angle(n["end"]) - a0, 2 * PI)
+    if sweep <= 1e-12: sweep = 2 * PI
+    let steps = max(8, int(ceil(sweep / (PI / 64))))
+    var vs: seq[(float, float)]
+    for i in 0 .. steps:
+      let t = a0 + sweep * float(i) / float(steps)
+      vs.add (c[0] + r * cos(t), c[1] + r * sin(t))
+    path(vs, false)
+  of "circle", "dim-diameter", "dim-radius":
     let (cx, cy) = p(n["center"])
     let r = n["radius"].getFloat
     let (qx, qy) = (clamp(cx, box.lo[0], box.hi[0]), clamp(cy, box.lo[1], box.hi[1]))
@@ -648,12 +664,16 @@ proc validateSpec*(spec: JsonNode): seq[Diagnostic] =
           continue
         let before = c.diags.len
         c.checkFields(path, v, viewDesc.fields)
-        if c.diags[before .. ^1].hasErrors: continue
-        let name = v["name"].str
-        if name in viewNames:
-          c.err(join(path, "name"), refDuplicateView, "view \"" & name & "\" is defined twice",
-                "give each view its own name")
-        viewNames.add name
+        let wellFormed = not c.diags[before .. ^1].hasErrors
+        # Keep the name even when another field is wrong, so the views that
+        # refer to it are not also reported as naming an unknown view.
+        let name = v{"name"}.getStr
+        if name.len > 0:
+          if name in viewNames:
+            c.err(join(path, "name"), refDuplicateView, "view \"" & name & "\" is defined twice",
+                  "give each view its own name")
+          viewNames.add name
+        if not wellFormed: continue
         if v["box"].len != 2:
           c.err(join(path, "box"), geomTooFewVertices, "a box is two opposite corners",
                 "write [[x0, y0], [x1, y1]]")
