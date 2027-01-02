@@ -1,0 +1,72 @@
+# `autolispc` CLI
+
+`autolispc` は DrawingSpec JSON のためのコマンドラインの入口です。`./dev build` で `bin/autolispc` ができ、`./dev cli <args...>` でコンテナ内から実行できます。Windows では `autolispc.exe` です。
+
+## コマンド
+
+| コマンド | すること |
+|---|---|
+| `autolispc validate SPEC` | 仕様を検証し、レポートを JSON で出す |
+| `autolispc preview SPEC [-o OUT]` | 検証してから、SVG プレビューを `OUT`（なければ標準出力）に書く |
+| `autolispc build SPEC [-o OUT]` | 検証してから、`.lsp` を `OUT`（なければ標準出力）に書く |
+| `autolispc schema` | 仕様の JSON Schema を出す |
+| `autolispc mcp` | 同じ処理を MCP のツールとして標準入出力で提供する（[MCP](/ja/guide/mcp) を参照） |
+| `autolispc grade CHECKS SPEC` | 評価課題の checks で仕様を採点する（`evals/` が使う） |
+| `autolispc version` | 版を出す |
+
+`SPEC` はパスか、標準入力を読む `-` です。
+
+```sh
+cat my_part.json | ./dev cli validate -
+```
+
+## レポート
+
+`validate` は常にレポートを出します。`preview` と `build` は、仕様にエラーがあるときと、`-o` でファイルに書いたとき（このときレポートに `"output"` がつきます）にレポートを出します。
+
+```json
+{
+  "ok": false,
+  "errors": [
+    {
+      "severity": "error",
+      "path": "entities[0].radius",
+      "code": "value.not_positive",
+      "message": "radius must be greater than 0, got -1.0",
+      "hint": "use a positive radius"
+    },
+    {
+      "severity": "error",
+      "path": "entities[1].start",
+      "code": "angle.unit",
+      "message": "an angle must be {\"deg\": n} or {\"rad\": n}",
+      "hint": "write the unit explicitly, e.g. {\"deg\": 90}"
+    }
+  ],
+  "warnings": []
+}
+```
+
+- 問題は一度に全件返ります。全部直してから、もう一度検証します。
+- 判定には `code` と `path` を使います。`message` と `hint` は版によって言い回しが変わることがありますが、code は変わりません。一覧は [`docs/agents/error-codes.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/error-codes.md) にあります。メッセージは 1.0.0 まで英語です。
+- **エラー**があるとビルドできません。**警告**（例: `jis.text_height`、`jis.outside_frame`、`dim.unattached`）はビルドを止めませんが、仕上がった図面には残さないでください。
+
+## 終了コード
+
+| コード | 意味 |
+|---|---|
+| `0` | 正常（`grade` ではすべての check に合格） |
+| `1` | 仕様にエラーがある（`grade` では不合格か、仕様が不正） |
+| `2` | 使い方の誤り、またはファイルの読み書きに失敗 |
+
+## 生成した `.lsp` の確認
+
+`./dev check` は `.lsp` を AutoCAD の字句・構文の規則で読み直します（[`tools/lspcheck.nim`](/ja/reference/tools-lspcheck) を参照）。
+
+```sh
+./dev check out/cover_plate.lsp
+```
+
+:::warning 検証が保証しないこと
+`ok: true` は、仕様の形が正しく描けることを示すだけで、欲しい部品の図面であることは示しません。必ずプレビューを見て、寸法・穴数・位置・尺度・画層を要求と照らし合わせてください。
+:::

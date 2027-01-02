@@ -1,88 +1,119 @@
 import { Tabs, Tab } from '@rspress/core/theme';
 
-# はじめかた（環境構築と実行）
+# はじめに
 
 ## 必要なもの
 
-ホスト側に必要なのは **Podman** だけです。ホスト環境に Nim コンパイラや Nimble を直接インストールする必要はありません。ツールチェインはリポジトリ直下の `Dockerfile`（`docker.io/nimlang/nim:2.4.0` ベース）から構築されるコンテナイメージの内部に完全に閉じ込められています。
+- **Linux、macOS、WSL**: [Podman](https://podman.io/) だけです。ホストに Nim は入れません。ツールチェーンはリポジトリの `Dockerfile`（`docker.io/nimlang/nim:2.4.0` ベース）から作るコンテナイメージの中にあります。
+- **Windows**: ビルド済みの `autolispc.exe` なら Nim も Podman も要りません。[Windows](#windows) を見てください。
 
-:::info コンテナの設計について
-`Dockerfile` では書き込み先パスがバインドマウント内（`/work/.nimbledeps`, `/work/.cache`）または `/tmp` に設定されており、`./dev` が `--userns=keep-id` でホストユーザーをマップします。そのため、コンテナが生成したファイルが root 所有になることはありません。
+:::info コンテナについて
+`Dockerfile` は書き込み先をすべてバインドマウントの中（`/work/.nimbledeps`、`/work/.cache`）か `/tmp` に向け、`./dev` は `--userns=keep-id` でホストのユーザーを対応させます。コンテナが作るファイルが root の持ち物になることはありません。
 :::
 
-## `./dev` コマンド一覧
-
-リポジトリ直下の `dev` スクリプトが、Nim ツールチェインを利用するための単一エントリーポイントです。初回実行時はコンテナイメージ（`localhost/nim-to-autolisp:dev`）が自動的にビルドされます（数分かかります）。
-
-| コマンド | 説明 |
-|---|---|
-| `./dev image` | ツールチェイン用コンテナイメージをビルド（または再ビルド）する |
-| `./dev test` | `nimble --accept test` を実行し、`tests/*.nim` の全テストを走らせる |
-| `./dev build` | `nimble --accept build` を実行し、ライブラリとサンプルをコンパイルする |
-| `./dev example <name>` | `examples/<name>.nim` をコンパイル・実行し、`out/<name>.lsp` を生成する |
-| `./dev examples` | `examples/*.nim` をすべてコンパイル・実行し、`out/` に `.lsp` を書き出す |
-| `./dev check FILE...` | `tools/lspcheck.nim` をビルドし、指定した `.lsp` ファイルが AutoCAD で読める形式か検証する（引数なしなら標準入力を読む） |
-| `./dev shell` | コンテナ内で対話型 bash シェルを開く |
-| `./dev exec <cmd...>` | コンテナ内で任意のコマンドを実行する |
-| `./dev help` | ヘルプメッセージを表示する |
-
-## 最初の実行手順
+## 最初の部品を描く
 
 <Tabs>
-<Tab label="1. テストを実行する">
+<Tab label="1. ビルド">
 
 ```sh
-./dev test
+git clone https://github.com/ysktl/nim-to-autolisp.git
+cd nim-to-autolisp
+./dev build
 ```
 
-`tests/tsexp.nim`・`trender.nim`・`tgeom.nim`・`tdxf.nim`・`tentities.nim`・`tprogram.nim`・`tsexpcheck.nim` が順にコンパイル・実行されます。
+初回はコンテナイメージ（`localhost/nim-to-autolisp:dev`）を作るので数分かかります。`./dev build` は CLI を `bin/autolispc` に書き出します。
 
 </Tab>
-<Tab label="2. サンプルから .lsp を生成する">
+<Tab label="2. 検証">
 
 ```sh
-./dev examples
+./dev cli validate examples/cover_plate_a3.json
 ```
 
-`bin/hello_line` と `bin/floor_plan` がビルド・実行され、以下のファイルが出力されます。
+正しい仕様なら次のように出ます。
 
-- `out/hello_line.lsp`
-- `out/floor_plan.lsp`
-
-個別に実行したい場合は `./dev example hello_line` のように指定します。
+```json
+{
+  "ok": true,
+  "errors": [],
+  "warnings": []
+}
+```
 
 </Tab>
-<Tab label="3. 生成された .lsp を検証する">
+<Tab label="3. プレビュー">
 
 ```sh
-./dev check out/*.lsp
+./dev cli preview examples/cover_plate_a3.json -o out/cover_plate.svg
 ```
 
-すべて問題なければ次のように出力され、終了コード `0` で終了します。
+`out/cover_plate.svg` をブラウザで開き、仕様と要求に照らして確認し、警告があれば読みます。
 
-```text
-out/floor_plan.lsp: well formed
-out/hello_line.lsp: well formed
+</Tab>
+<Tab label="4. .lsp の生成">
+
+```sh
+./dev cli build examples/cover_plate_a3.json -o out/cover_plate.lsp
 ```
 
 </Tab>
 </Tabs>
 
-:::tip `./dev check` の終了コード
-`./dev check` は、入力の `.lsp` に構文エラーがある場合は **終了コード `1`**、`tools/lspcheck.nim` 自体のビルドに失敗した場合は **終了コード `2`** を返します。また、渡すファイルパスはリポジトリ配下にある必要があります（コンテナ内の `/work` へ相対パスとして渡すため）。リポジトリ外のファイルをチェックしたい場合は標準入力パイプを使用できます。
+## AutoCAD への読み込み
 
-```sh
-cat /path/to/external.lsp | ./dev check
-```
+1. AutoCAD で新しい図面を開きます。
+2. `APPLOAD` で `.lsp` ファイルを選ぶか、コマンドラインに `(load "C:/path/to/cover_plate.lsp")` と入力します。
+3. 仕様の `command` に書いたコマンド名（ここでは `COVERPLATE`）を入力して Enter を押します。
+
+自分の部品を描くには、`examples/` の仕様をコピーして書き換え、検証とプレビューを繰り返します。[図面仕様の書き方](/ja/guide/drawing-spec)を見てください。
+
+:::info 確認済みの環境
+Nim の例（`out/hello_line.lsp`、`out/floor_plan.lsp`）は **AutoCAD 2024** で確認しました。`examples/cover_plate_a3.json` と `examples/shaft_a3.json` は **AutoCAD 2027** で確認し、`examples/drill_press_a2.json` は AutoCAD 2027 で正常に作図できたと利用者から報告がありました。AutoCAD 2018 は未確認です。
 :::
 
-## AutoCAD へのロード方法
+## Windows
 
-生成された `out/*.lsp` を AutoCAD で読み込む手順は以下の通りです。
+`autolispc.exe` は 64 ビット Windows で Nim も Podman もなしに動きます。
 
-1. AutoCAD 上で `APPLOAD` コマンドを実行して `.lsp` ファイルを選択するか、コマンドラインに `(load "floor_plan.lsp")`（またはフルパス）と入力します。
-2. ロード完了後、コマンドプロンプトに定義したコマンド名（`HELLO` や `FLOORPLAN` など）を入力して Enter を押すと、定義した画層・図形が作図されます。
+1. [Releases](https://github.com/ysktl/nim-to-autolisp/releases) に `autolispc-<版>-windows-x64.zip` が公開されていればダウンロードします。なければ Linux か WSL で `./dev windows` を実行すると、zip と `.sha256` が `dist/` にできます。
+2. zip を好きな場所（例: `C:\tools`）に展開します。`autolispc.exe`、例の仕様（`examples\`）、JSON Schema（`schema\`）、仕様の書き方（`docs\agents\`）が入っています。
+3. そのフォルダで PowerShell を開きます。
 
-:::info 動作確認済み環境
-`out/` に出力された `.lsp` ファイル（`out/hello_line.lsp`、`out/floor_plan.lsp`）は **AutoCAD 2024** で正常にロードおよび使用できることが確認されています。
+```powershell
+.\autolispc.exe version
+.\autolispc.exe validate examples\cover_plate_a3.json
+.\autolispc.exe preview  examples\cover_plate_a3.json -o cover_plate.svg
+.\autolispc.exe build    examples\cover_plate_a3.json -o cover_plate.lsp
+```
+
+:::tip Windows でうまくいかないとき
+- **SmartScreen が止める**: 署名のない exe だからです。「詳細情報」→「実行」で動きます。先に zip を `.sha256` と比べることもできます（`Get-FileHash .\autolispc-<版>-windows-x64.zip -Algorithm SHA256`）。
+- **PowerShell で JSON が文字化けする**: `validate` の出力は UTF-8 です。`-o` で書いたファイルは化けません。Windows Terminal を使うか `chcp 65001` を実行してください。
+:::
+
+詳しくは [`docs/windows.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/windows.md) にあります。
+
+## `./dev` のコマンド
+
+リポジトリ直下の `dev` スクリプトが Nim ツールチェーンへの唯一の入口です。
+
+| コマンド | 説明 |
+|---|---|
+| `./dev image` | ツールチェーンのコンテナイメージを作る（作り直す） |
+| `./dev build` | ライブラリ、例、`bin/autolispc` をコンパイルする |
+| `./dev cli <args...>` | コンテナ内で `autolispc` を実行する（[CLI](/ja/guide/cli) を参照） |
+| `./dev test` | テストを実行する |
+| `./dev example <name>` | `examples/<name>.nim` を実行して `out/<name>.lsp` を書く |
+| `./dev examples` | Nim の例をすべて実行し、`examples/*.json` をすべてビルドして対になる `.nim` の出力と一致するか確かめる |
+| `./dev check FILE...` | 各 `.lsp` を AutoCAD が読めるか確かめる（ファイル指定なしなら標準入力） |
+| `./dev windows` | `dist/autolispc-<版>-windows-x64.zip` を作る |
+| `./dev workbench` | 任意のローカル製図ワークベンチを起動する（ホストの Python 3.10+） |
+| `./dev agent-test` | 任意のオフライン エージェント試験を実行する（ホストの Python 3.10+） |
+| `./dev shell` | コンテナ内の対話シェルを開く |
+| `./dev exec <cmd...>` | コンテナ内で任意のコマンドを実行する |
+| `./dev help` | ヘルプを表示する |
+
+:::tip パスと `./dev check`
+`./dev` はリポジトリを `/work` にマウントしたコンテナ内で動くので、ファイル引数はリポジトリの中に置いてください。外の `.lsp` を確かめるときは標準入力に流します: `cat /path/to/external.lsp | ./dev check`。入力に構文エラーがあると `./dev check` は終了コード `1` で終わります。
 :::

@@ -1,0 +1,53 @@
+# AI エージェントと MCP
+
+`autolispc mcp` は、検証・プレビュー・生成と同じ処理を MCP のツールとして標準入出力で提供します。Claude Code、Codex、Freehand などの MCP クライアントが、仕様を書いて直し、検証し、プレビューし、`.lsp` を生成できます。AutoCAD の操作はエージェントに任せません。
+
+## ツール
+
+| ツール | すること |
+|---|---|
+| `describe_schema` | 仕様の書き方（`docs/agents/drawing-spec.md`）と JSON Schema を返す |
+| `list_parts` | 置ける項目（図形・寸法・ハッチ・JIS 部品と記号）と各フィールドの意味・既定値 |
+| `validate_spec` | 仕様を検証し、`{ok, errors, warnings}` を返す。エラーは `path` `code` `message` `hint` つきで全件 |
+| `preview_svg` | 検証してから SVG を返す。`output_path` を渡すとファイルにも書く |
+| `build_lsp` | 検証してから `.lsp` を返す。`output_path` を渡すとファイルにも書く |
+
+:::warning 通信の成功や `isError` だけで判定しない
+`validate_spec` の仕様エラーは、`isError: false` の text 結果の中に JSON `{ok: false, errors: [...], warnings: [...]}` として返ります。`ok: true` と `errors: []` の両方を確かめてください。`preview_svg` と `build_lsp` は、検証に失敗すると `isError: true` と検証レポートを返します。
+:::
+
+## Claude Code に登録する
+
+先に `./dev build` で `bin/autolispc` を作ってから:
+
+```sh
+claude mcp add autolisp -- /絶対パス/nim-to-autolisp/bin/autolispc mcp
+```
+
+プロジェクトの `.mcp.json` に書く場合:
+
+```json
+{"mcpServers": {"autolisp": {"command": "/絶対パス/nim-to-autolisp/bin/autolispc", "args": ["mcp"]}}}
+```
+
+Windows では `autolispc.exe` を指定します。
+
+```powershell
+claude mcp add autolisp -- C:\tools\autolispc-<版>-windows-x64\autolispc.exe mcp
+```
+
+あとは「100 × 60 の板に M8 の座ぐり穴 4 個、A4、1:1 で」のように頼むと、エージェントが仕様を書いて検証し、`.lsp` を出します。
+
+## プロトコルの版
+
+従来の `initialize` ハンドシェイク（2025-11-25、2025-06-18、2025-03-26、2024-11-05）と、2026-07-28 版の `server/discover`（リクエストごとの `_meta` で版を指定）の両方に応えます。知らない版を `_meta` で指定されたときは `-32022` を返します。
+
+## Freehand と Codex
+
+- **設定と作業手順**: [`docs/agents/agent-workflow.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/agent-workflow.md)。既定の推奨は Codex 単独＋決定的 runner です。Freehand を生成役、別セッションの Codex を独立レビュー役にする二役構成は任意です。
+- **評価**: [`evals/backends/README.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/evals/backends/README.md)。既定はオフラインの mock（`python3 -m integrations.runner --task 01-base-plate --mock`）です。Freehand と Codex は ChatGPT/Codex のサブスクリプション枠だけで使います。API キー・従量課金・他 provider への fallback は使わず、実モデルの呼び出しには明示の許可が要ります。
+- **任意のローカルワークベンチ**: `./dev workbench` はループバック限定の UI を起動します。版の保存、検証、プレビュー、独立レビューの記録、同じ版への人の承認、承認した `.lsp` のダウンロードができます。[`docs/agents/workbench.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/workbench.md) を参照。
+
+:::info 人の確認は省けない
+ユーザー設定への自動登録や、モデルの自動起動は行いません。モデルの自己申告は正しさの証拠になりません。要求を独立に照合し、同じ版のプレビューを人が確認してから `.lsp` を使ってください。
+:::

@@ -7,6 +7,7 @@ This section covers, file by file, every `.nim` file outside `src/`: the CLI too
 | Category | File | Summary |
 |---|---|---|
 | Tool | [`tools/lspcheck.nim`](/reference/tools-lspcheck) | The program behind `./dev check`. Checks `.lsp` files or standard input and reports problems with line and column |
+| Example | [`examples/*.json`](/reference/examples#json-drawing-specs) | JSON drawing specs: cover plate, shaft, bushing, flange, bench drill press, and the JSON twins of the Nim examples |
 | Example | [`examples/hello_line.nim`](/reference/examples#exampleshello_linenim) | Generates `HELLO`, a minimal command that draws a layer, a line, a circle and Japanese text |
 | Example | [`examples/floor_plan.nim`](/reference/examples#examplesfloor_plannim) | Generates `FLOORPLAN`, a parametric floor plan with four layers, closed polyline walls, a door, dimensions and a room label |
 | Test | [`tests/tsexp.nim`](/reference/tests#tsexpnim) | Smart constructors, bounds and arity in `sexp.nim` / `forms.nim` |
@@ -16,3 +17,5 @@ This section covers, file by file, every `.nim` file outside `src/`: the CLI too
 | Test | [`tests/tentities.nim`](/reference/tests#tentitiesnim) | All nine entities, required code order and validation in `entities.nim` |
 | Test | [`tests/tprogram.nim`](/reference/tests#tprogramnim) | Adding statements, `asCommand` and UTF-8 file output in `program.nim` |
 | Test | [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim) | The `golden` / `assertWellFormed` test helpers and `sexpcheck.nim` itself |
+
+The test pages cover the seven original library tests. Later suites test the spec and its tools: `tspec` (validation and paths), `tcodes` (stable diagnostic codes), `tpreview`, `tjis`, `tdims`, `tparts`, `tgaps`, `tmcp`, `tgrade` and `tdrillpress`. `./dev test` runs them all.

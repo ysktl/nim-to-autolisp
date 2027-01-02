@@ -45,7 +45,12 @@ errors.nim
   └─────────────────────────┴──▶ program.nim (imports errors, sexp, render, forms, entities)
 
 sexpcheck.nim (standalone: depends only on std/options, std/strutils)
-autolisp.nim  (imports and exports all 9 modules above)
+autolisp.nim  (imports and exports the 9 modules above, plus the spec modules)
+```
+
+The modules added later for the JSON spec (`diagnostics`, `spec`, `preview`, `jis`, `jisparts`, `dimassoc`, `readback`, `grade`, `mcp`) sit on top of these; see the [module overview](/modules/overview).
+
+```text
 ```
 
 ## Six invariants the renderer guarantees

@@ -1,6 +1,10 @@
-# 基本的な使い方
+# Nim ライブラリ
 
-このページでは、`nim-to-autolisp` を使って Nim コードから AutoLISP（`.lsp`）ファイルを生成する流れと、主要な API の使い方を説明します。
+ほとんどの図面は [JSON の仕様](/ja/guide/drawing-spec)で書きます。このページは Nim でプログラムを書く場合のためのもので、`autolisp` ライブラリで Nim コードから AutoLISP（`.lsp`）ファイルを生成する流れと、主要な API の使い方を説明します。
+
+:::tip Nim から仕様を使う
+`compileSpec(text)` は CLI と同じ検証とビルドを行い、診断と、エラーがなければ `Program` を返します。`previewSvg(program)` と `render(program)` で SVG と `.lsp` のテキストが得られます。
+:::
 
 ## 30 秒の例（`examples/hello_line.nim`）
 
@@ -130,17 +134,18 @@ body.add raw("(setq *pi2* (* 2 pi))")
 
 `sexpcheck` は出力テキストを再読込し、括弧の過不足、閉じられていない文字列やブロックコメント、不正なエスケープ、ドット対の誤配置、および AutoLISP が読めない数値（`10.` や `1e-07`、32 ビット範囲外整数）がないかを検査します。
 
-## 既知の制約と `0.1.0` のスコープ外
+## 既知の制約とライブラリの対象外
 
 :::warning 既知の制約・注意点
 - **ファイルエンコーディング**: `writeLspFile` は **BOM なしの UTF-8** でファイルを出力します。`out/` に出力された `.lsp` は **AutoCAD 2024** で正常にロード・使用できることが確認されていますが、システムの ANSI コードページで `.lsp` を読み込む旧バージョンの AutoCAD 環境などでは非 ASCII 文字が文字化けする可能性があります（その場合は BOM 付与や Shift-JIS 変換を行ってください）。
 - **整形時の折り返し幅**: `render.nim` の `prettyWidth`（`78` 桁）は Unicode のコードポイント数（`runeLen`）で文字幅を数えています。日本語などの全角文字を多く含む行では表示上の桁幅が 78 を超える場合があります（表示上の見た目のみの問題です）。
 :::
 
-### `0.1.0` の対象外（`docs/design/0001-ast-shape.md` より）
+### 対象外（`docs/design/0001-ast-shape.md` より）
 
 - AutoLISP テキストを読み戻して `LispNode` AST を復元するフルパーサ（`sexpcheck` は検証用の簡易リーダ `SNode` のみを提供）
 - `(command "LINE" ...)` 形式の対話コマンド生成専用 API（`call("command", ...)` で代用）
 - DCL ダイアログ生成
 - `vla-*` ActiveX ラッパ（`call` と `raw` で対応）
-- 寸法（DIMENSION）・ハッチング（HATCH）・Nim 側からのブロック定義（BLOCK/ENDBLK）
+
+寸法（`newLinearDim`、`newAlignedDim`、`newAngularDim`、`newDiameterDim`、`newRadiusDim`）、ハッチ（`newHatch`）、幾何公差枠（`newTolerance`）、寸法・文字スタイル、線種、ブロック定義（`ensureBlock`）は JSON 仕様のために後から加わり、Nim からも使えます。

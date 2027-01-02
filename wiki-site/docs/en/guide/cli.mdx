@@ -1,0 +1,72 @@
+# The `autolispc` CLI
+
+`autolispc` is the command-line entry point for DrawingSpec JSON files. `./dev build` writes it to `bin/autolispc`; `./dev cli <args...>` runs it in the container, and on Windows it is `autolispc.exe`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `autolispc validate SPEC` | Check the spec and print the report as JSON |
+| `autolispc preview SPEC [-o OUT]` | Validate, then write an SVG preview to `OUT` (or standard output) |
+| `autolispc build SPEC [-o OUT]` | Validate, then write the `.lsp` to `OUT` (or standard output) |
+| `autolispc schema` | Print the JSON Schema of the spec |
+| `autolispc mcp` | Serve the same operations as MCP tools over standard input and output (see [MCP](/guide/mcp)) |
+| `autolispc grade CHECKS SPEC` | Grade a spec against an evaluation task's checks (used by `evals/`) |
+| `autolispc version` | Print the release number |
+
+`SPEC` is a path, or `-` to read standard input:
+
+```sh
+cat my_part.json | ./dev cli validate -
+```
+
+## The report
+
+`validate` always prints a report. `preview` and `build` print it when the spec has errors, or when they write to a file with `-o` (the report then also has `"output"`).
+
+```json
+{
+  "ok": false,
+  "errors": [
+    {
+      "severity": "error",
+      "path": "entities[0].radius",
+      "code": "value.not_positive",
+      "message": "radius must be greater than 0, got -1.0",
+      "hint": "use a positive radius"
+    },
+    {
+      "severity": "error",
+      "path": "entities[1].start",
+      "code": "angle.unit",
+      "message": "an angle must be {\"deg\": n} or {\"rad\": n}",
+      "hint": "write the unit explicitly, e.g. {\"deg\": 90}"
+    }
+  ],
+  "warnings": []
+}
+```
+
+- Every problem is reported at once. Fix them all, then validate again.
+- Match on `code` and `path`. The `message` and `hint` may be reworded between releases; the codes may not. The full list is in [`docs/agents/error-codes.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/error-codes.md).
+- **Errors** block the build. **Warnings** (for example `jis.text_height`, `jis.outside_frame`, `dim.unattached`) do not, but a finished drawing should have none.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | OK (for `grade`: every check passed) |
+| `1` | The spec has errors (for `grade`: a check failed or the spec is invalid) |
+| `2` | Usage error, or a file could not be read or written |
+
+## Checking a generated `.lsp`
+
+`./dev check` re-reads `.lsp` files with AutoCAD's lexical and syntax rules (see [`tools/lspcheck.nim`](/reference/tools-lspcheck)):
+
+```sh
+./dev check out/cover_plate.lsp
+```
+
+:::warning What validation does not prove
+`ok: true` means the spec is well formed and can be drawn. It does not mean the drawing is the part you want. Always look at the preview and check the dimensions, hole counts, positions, scale and layers against the requirements.
+:::

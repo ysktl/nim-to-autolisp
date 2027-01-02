@@ -4,85 +4,116 @@ import { Tabs, Tab } from '@rspress/core/theme';
 
 ## Requirements
 
-The host only needs **Podman**. You do not install the Nim compiler or Nimble on the host. The toolchain lives entirely inside a container image built from the `Dockerfile` at the repository root (based on `docker.io/nimlang/nim:2.4.0`).
+- **Linux, macOS or WSL**: only [Podman](https://podman.io/). You do not install Nim on the host; the toolchain lives in a container image built from the repository's `Dockerfile` (based on `docker.io/nimlang/nim:2.4.0`).
+- **Windows**: a ready-built `autolispc.exe` needs neither Nim nor Podman. See [Windows](#windows).
 
 :::info About the container
 The `Dockerfile` points every writable path inside the bind mount (`/work/.nimbledeps`, `/work/.cache`) or at `/tmp`, and `./dev` maps the host user with `--userns=keep-id`. Files the container creates are therefore never owned by root.
 :::
 
-## `./dev` commands
-
-The `dev` script at the repository root is the single entry point to the Nim toolchain. The first run builds the container image (`localhost/nim-to-autolisp:dev`) automatically, which takes a few minutes.
-
-| Command | Description |
-|---|---|
-| `./dev image` | Build (or rebuild) the toolchain container image |
-| `./dev test` | Run `nimble --accept test`, which runs every test in `tests/*.nim` |
-| `./dev build` | Run `nimble --accept build`, which compiles the library and examples |
-| `./dev example <name>` | Compile and run `examples/<name>.nim`, producing `out/<name>.lsp` |
-| `./dev examples` | Compile and run every `examples/*.nim`, writing the `.lsp` files to `out/` |
-| `./dev check FILE...` | Build `tools/lspcheck.nim` and check that the given `.lsp` files are readable by AutoCAD (reads standard input when no file is given) |
-| `./dev shell` | Open an interactive bash shell in the container |
-| `./dev exec <cmd...>` | Run any command in the container |
-| `./dev help` | Show the help message |
-
-## First run
+## Draw your first part
 
 <Tabs>
-<Tab label="1. Run the tests">
+<Tab label="1. Build">
 
 ```sh
-./dev test
+git clone https://github.com/ysktl/nim-to-autolisp.git
+cd nim-to-autolisp
+./dev build
 ```
 
-`tests/tsexp.nim`, `trender.nim`, `tgeom.nim`, `tdxf.nim`, `tentities.nim`, `tprogram.nim` and `tsexpcheck.nim` are compiled and run in turn.
+The first run builds the container image (`localhost/nim-to-autolisp:dev`), which takes a few minutes. `./dev build` writes the CLI to `bin/autolispc`.
 
 </Tab>
-<Tab label="2. Generate .lsp from the examples">
+<Tab label="2. Validate">
 
 ```sh
-./dev examples
+./dev cli validate examples/cover_plate_a3.json
 ```
 
-`bin/hello_line` and `bin/floor_plan` are built and run, writing these files:
+A valid spec prints:
 
-- `out/hello_line.lsp`
-- `out/floor_plan.lsp`
-
-To run one example, name it: `./dev example hello_line`.
+```json
+{
+  "ok": true,
+  "errors": [],
+  "warnings": []
+}
+```
 
 </Tab>
-<Tab label="3. Check the generated .lsp">
+<Tab label="3. Preview">
 
 ```sh
-./dev check out/*.lsp
+./dev cli preview examples/cover_plate_a3.json -o out/cover_plate.svg
 ```
 
-When everything is fine, it prints the following and exits with code `0`.
+Open `out/cover_plate.svg` in a browser. Check it against the spec and your requirements, and review any warnings.
 
-```text
-out/floor_plan.lsp: well formed
-out/hello_line.lsp: well formed
+</Tab>
+<Tab label="4. Build the .lsp">
+
+```sh
+./dev cli build examples/cover_plate_a3.json -o out/cover_plate.lsp
 ```
 
 </Tab>
 </Tabs>
 
-:::tip Exit codes of `./dev check`
-`./dev check` exits with **code `1`** when an input `.lsp` has a syntax error, and with **code `2`** when `tools/lspcheck.nim` itself fails to build. File paths must be inside the repository, because they are passed to the container as paths relative to `/work`. To check a file outside the repository, pipe it to standard input.
-
-```sh
-cat /path/to/external.lsp | ./dev check
-```
-:::
-
 ## Loading into AutoCAD
 
-To load the generated `out/*.lsp` in AutoCAD:
+1. Open a new drawing in AutoCAD.
+2. Run `APPLOAD` and select the `.lsp` file, or type `(load "C:/path/to/cover_plate.lsp")` on the command line.
+3. Type the command the spec names in `command` (here `COVERPLATE`) and press Enter.
 
-1. Run the `APPLOAD` command in AutoCAD and select the `.lsp` file, or type `(load "floor_plan.lsp")` (or a full path) on the command line.
-2. Once it has loaded, type the command name you defined (such as `HELLO` or `FLOORPLAN`) at the command prompt and press Enter. The layers and shapes are drawn.
+To draw your own part, copy an example spec from `examples/`, edit it, and repeat validate and preview. See [Drawing specs](/guide/drawing-spec).
 
-:::info Verified environment
-The `.lsp` files generated in `out/` (`out/hello_line.lsp`, `out/floor_plan.lsp`) have been verified to load and run normally in **AutoCAD 2024**.
+:::info Verified environments
+The Nim examples (`out/hello_line.lsp`, `out/floor_plan.lsp`) were checked in **AutoCAD 2024**. `examples/cover_plate_a3.json` and `examples/shaft_a3.json` were checked in **AutoCAD 2027**, and a user reported normal drawing of `examples/drill_press_a2.json` in AutoCAD 2027. AutoCAD 2018 is unverified.
+:::
+
+## Windows
+
+`autolispc.exe` runs on 64-bit Windows without Nim or Podman.
+
+1. Download `autolispc-<version>-windows-x64.zip` from [Releases](https://github.com/ysktl/nim-to-autolisp/releases) if one is published. Otherwise run `./dev windows` on Linux or WSL, which writes the zip and its `.sha256` to `dist/`.
+2. Extract the zip anywhere (for example `C:\tools`). It contains `autolispc.exe`, the example specs (`examples\`), the JSON Schema (`schema\`) and the spec guide (`docs\agents\`).
+3. Open PowerShell in that folder:
+
+```powershell
+.\autolispc.exe version
+.\autolispc.exe validate examples\cover_plate_a3.json
+.\autolispc.exe preview  examples\cover_plate_a3.json -o cover_plate.svg
+.\autolispc.exe build    examples\cover_plate_a3.json -o cover_plate.lsp
+```
+
+:::tip Troubleshooting on Windows
+- **SmartScreen blocks the exe**: it is unsigned. Choose "More info" → "Run anyway", or compare the zip with its `.sha256` first (`Get-FileHash .\autolispc-<version>-windows-x64.zip -Algorithm SHA256`).
+- **Garbled JSON in PowerShell**: the output of `validate` is UTF-8. Files written with `-o` are not affected. Use Windows Terminal or run `chcp 65001`.
+:::
+
+More detail, in Japanese: [`docs/windows.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/windows.md).
+
+## `./dev` commands
+
+The `dev` script at the repository root is the single entry point to the Nim toolchain.
+
+| Command | Description |
+|---|---|
+| `./dev image` | Build (or rebuild) the toolchain container image |
+| `./dev build` | Compile the library, the examples and `bin/autolispc` |
+| `./dev cli <args...>` | Run `autolispc` in the container (see [CLI](/guide/cli)) |
+| `./dev test` | Run the test suite |
+| `./dev example <name>` | Run `examples/<name>.nim`, writing `out/<name>.lsp` |
+| `./dev examples` | Run every Nim example, then build every `examples/*.json` and check it matches its `.nim` twin |
+| `./dev check FILE...` | Check that AutoCAD can read each `.lsp` (reads standard input when no file is given) |
+| `./dev windows` | Build `dist/autolispc-<version>-windows-x64.zip` |
+| `./dev workbench` | Run the optional local drawing workbench (host Python 3.10+) |
+| `./dev agent-test` | Run the optional offline agent tests (host Python 3.10+) |
+| `./dev shell` | Open an interactive shell in the container |
+| `./dev exec <cmd...>` | Run any command in the container |
+| `./dev help` | Show the help message |
+
+:::tip Paths and `./dev check`
+`./dev` runs inside the container with the repository mounted at `/work`, so file arguments must be inside the repository. To check a `.lsp` outside it, pipe it to standard input: `cat /path/to/external.lsp | ./dev check`. `./dev check` exits with code `1` when an input has a syntax error.
 :::

@@ -1,0 +1,53 @@
+# AI agents and MCP
+
+`autolispc mcp` serves the same validate, preview and build operations as MCP tools over standard input and output. Claude Code, Codex, Freehand and other MCP clients can then write and revise a spec, validate it, preview it and generate the `.lsp`. AutoCAD itself is not operated by the agent.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `describe_schema` | Returns the spec guide (`docs/agents/drawing-spec.md`) and the JSON Schema |
+| `list_parts` | Lists what can be placed (geometry, dimensions, hatches, JIS parts and symbols) with each field's meaning and default |
+| `validate_spec` | Validates a spec and returns `{ok, errors, warnings}`; every error has `path`, `code`, `message` and `hint` |
+| `preview_svg` | Validates, then returns the SVG; with `output_path` it also writes the file |
+| `build_lsp` | Validates, then returns the `.lsp`; with `output_path` it also writes the file |
+
+:::warning Do not judge by transport success or `isError` alone
+`validate_spec` returns spec errors inside a text result with `isError: false`, as the JSON `{ok: false, errors: [...], warnings: [...]}`. Check both `ok: true` and `errors: []`. `preview_svg` and `build_lsp` return `isError: true` with the report when validation fails.
+:::
+
+## Register with Claude Code
+
+Build `bin/autolispc` with `./dev build` first, then:
+
+```sh
+claude mcp add autolisp -- /absolute/path/to/nim-to-autolisp/bin/autolispc mcp
+```
+
+Or in a project's `.mcp.json`:
+
+```json
+{"mcpServers": {"autolisp": {"command": "/absolute/path/to/nim-to-autolisp/bin/autolispc", "args": ["mcp"]}}}
+```
+
+On Windows, point at `autolispc.exe` instead:
+
+```powershell
+claude mcp add autolisp -- C:\tools\autolispc-<version>-windows-x64\autolispc.exe mcp
+```
+
+Then ask, for example, "a 100 × 60 plate with four M8 counterbored holes, A4, 1:1", and the agent writes the spec, validates it and produces the `.lsp`.
+
+## Protocol versions
+
+The server answers both the classic `initialize` handshake (2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05) and the 2026-07-28 `server/discover` (the version given per request in `_meta`). An unknown version in `_meta` gets error `-32022`.
+
+## Freehand and Codex
+
+- **Setup and workflow**: [`docs/agents/agent-workflow.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/agent-workflow.md) (Japanese). The recommended default is Codex alone plus the deterministic runner; using Freehand as the generator and a separate Codex session as the reviewer is optional.
+- **Evaluation**: [`evals/backends/README.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/evals/backends/README.md). The default is the offline mock (`python3 -m integrations.runner --task 01-base-plate --mock`). Freehand and Codex are used only within a ChatGPT/Codex subscription: no API keys, pay-as-you-go billing or fallback to other providers, and live calls need explicit permission.
+- **Optional local workbench**: `./dev workbench` serves a loopback-only UI for saving revisions, validating, previewing, recording an independent review and human approval of the same revision, and downloading the approved `.lsp`. See [`docs/agents/workbench.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/workbench.md) (Japanese).
+
+:::info Human review stays required
+Nothing is registered in your user settings or started automatically. A model's own report is not evidence of correctness: check the requirements independently, and have a person review the preview of the same revision before the `.lsp` is used.
+:::

@@ -1,6 +1,10 @@
-# Usage
+# Nim library
 
-This page walks through generating an AutoLISP (`.lsp`) file from Nim code with `nim-to-autolisp`, and how to use the main APIs.
+Most drawings are written as [JSON specs](/guide/drawing-spec). This page is for writing the program in Nim instead: it walks through generating an AutoLISP (`.lsp`) file from Nim code with the `autolisp` library, and how to use the main APIs.
+
+:::tip From a spec in Nim
+`compileSpec(text)` runs the same validation and build as the CLI and returns the diagnostics and, when there are no errors, a `Program`. `previewSvg(program)` and `render(program)` give the SVG and the `.lsp` text.
+:::
 
 ## A 30-second example (`examples/hello_line.nim`)
 
@@ -130,17 +134,18 @@ After writing a `.lsp` file, check it with `./dev check` (or `checkSexps` / `rea
 
 `sexpcheck` re-reads the output text and looks for unbalanced parentheses, unterminated strings or block comments, bad escapes, misplaced dotted pairs, and numbers AutoLISP cannot read (`10.`, `1e-07`, integers beyond 32 bits).
 
-## Known limitations and what `0.1.0` leaves out
+## Known limitations and what the library leaves out
 
 :::warning Known limitations
 - **File encoding**: `writeLspFile` writes **UTF-8 without a BOM**. The `.lsp` files generated in `out/` have been verified to load and run normally in **AutoCAD 2024**, but older AutoCAD releases that read `.lsp` with the system ANSI code page may still garble non-ASCII text (in that case, add a BOM or convert to Shift-JIS).
 - **Wrapping width when pretty-printing**: `prettyWidth` (`78` columns) in `render.nim` counts Unicode code points (`runeLen`). Lines with many full-width characters, such as Japanese, can look wider than 78 columns (a cosmetic issue only).
 :::
 
-### Out of scope for `0.1.0` (from `docs/design/0001-ast-shape.md`)
+### Out of scope (from `docs/design/0001-ast-shape.md`)
 
 - A full parser that reads AutoLISP text back into a `LispNode` AST (`sexpcheck` only provides the minimal `SNode` reader for checking)
 - A dedicated API for interactive `(command "LINE" ...)` calls (use `call("command", ...)` instead)
 - DCL dialog generation
 - `vla-*` ActiveX wrappers (use `call` and `raw`)
-- Dimensions (DIMENSION), hatches (HATCH), and block definitions (BLOCK/ENDBLK) from Nim
+
+Dimensions (`newLinearDim`, `newAlignedDim`, `newAngularDim`, `newDiameterDim`, `newRadiusDim`), hatches (`newHatch`), tolerance frames (`newTolerance`), dimension and text styles, linetypes and block definitions (`ensureBlock`) were added later for the JSON spec and are available from Nim too.

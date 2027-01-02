@@ -11,7 +11,7 @@
 #   ./dev example <name>   run examples/<name>.nim, writing to out/
 #   ./dev examples         run every example in examples/, then build every
 #                          examples/*.json and check it matches its .nim twin
-#   ./dev cli <args...>    run autolispc (validate | build | schema)
+#   ./dev cli <args...>    run autolispc (validate | preview | build | schema | mcp ...)
 #   ./dev check FILE...    check that AutoCAD can read each .lsp (no files: stdin)
 #   ./dev windows          build dist/autolispc-<version>-windows-x64.zip
 #   ./dev shell            interactive shell in the container

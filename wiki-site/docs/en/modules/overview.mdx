@@ -1,20 +1,23 @@
 # `src/autolisp.nim` — Package entry point
 
-`src/autolisp.nim` is the public facade (entry point) of the `nim-to-autolisp` library. With a single `import autolisp`, you get every type, procedure, template and constant the nine internal submodules export.
+`src/autolisp.nim` is the public facade (entry point) of the `nim-to-autolisp` library. With a single `import autolisp`, you get every type, procedure, template and constant its submodules export.
 
-## Full source (8 lines)
+## Source
 
 ```nim
-import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck]
-export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck
+import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck,
+                diagnostics, spec, preview, jis, jisparts, dimassoc]
+export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck,
+       diagnostics, spec, preview, jis, jisparts, dimassoc
 
-const autolispVersion* = "0.1.0"
+import autolisp/version
+export version
 ```
 
 ## Public symbols
 
-- `autolispVersion* = "0.1.0"`: the library version string.
-- Re-exports (`export`) all nine modules below.
+- `autolispVersion*`: the release number, read from `autolisp.nimble` at compile time (from `version.nim`), so the CLI, the MCP server and the library report the same one.
+- Re-exports (`export`) the modules below.
 
 ## Modules
 
@@ -29,3 +32,17 @@ const autolispVersion* = "0.1.0"
 | [`entities.nim`](/modules/entities) | Typed entities, `CommonProps`, `toDxf`, `entmake`, `ensureLayer` |
 | [`program.nim`](/modules/program) | Collecting statements in `Program`, `asCommand`, `writeLspFile` |
 | [`sexpcheck.nim`](/modules/sexpcheck) | An S-expression re-reading checker that follows AutoLISP's rules |
+
+The pages in this section cover the nine core modules above. The modules added for the JSON spec are described in their source comments and in `docs/design/`:
+
+| File | Role |
+|---|---|
+| `diagnostics.nim` | `Diagnostic` records (path, code, message, hint) and the JSON report |
+| `spec.nim`, `spec/` | Parse, validate and build DrawingSpec JSON; `compileSpec`, `specSchema` |
+| `preview.nim` | `previewSvg`: an SVG of what the `.lsp` draws |
+| `jis.nim` | JIS conventions as data: linetypes, text style, standard layers, sheets and title blocks |
+| `jisparts.nim` | JIS sizes for threads, bolt holes, counterbores, keys and symbols |
+| `dimassoc.nim` | Ties dimensions to the geometry they measure (DIMREASSOCIATE) |
+| `version.nim` | `autolispVersion` |
+| `mcp.nim` | The MCP server behind `autolispc mcp` (not re-exported) |
+| `readback.nim`, `grade.nim` | Read a `Program` back as entity records, and grade it against eval checks (not re-exported) |
