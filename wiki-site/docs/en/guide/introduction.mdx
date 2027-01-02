@@ -1,51 +1,53 @@
 # Introduction
 
-`nim-to-autolisp` (version `0.1.0`, license: MIT) is **a library that builds AutoLISP programs as a typed Nim AST and emits `.lsp` source code**.
+`nim-to-autolisp` (license: MIT) **generates AutoLISP (`.lsp`) for 2D mechanical part drawings from a JSON spec**. You describe the drawing as a DrawingSpec v1 JSON file, validate it, preview it as SVG, and build a `.lsp` that draws it in AutoCAD.
 
-It is designed so that drawing automation can be written in Nim, a language with a compiler and a type system, instead of writing `.lsp` by hand while counting parentheses.
+![Cover plate preview](https://raw.githubusercontent.com/ysktl/nim-to-autolisp/main/docs/gallery/cover_plate_a3.svg)
 
-## Why this library exists
+Example: [`examples/cover_plate_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/cover_plate_a3.json)
 
-Writing AutoLISP by hand invites fatal mistakes such as these:
+## What you can draw
 
-- **Floating-point notation**: in AutoLISP, `(setq r 10)` is an integer and `10.0` is a real, and DXF codes such as `10`, `40` and `41` require reals. The AutoLISP reader may also fail to read notations like `10.` or `1e-07`.
-- **Integers beyond 32 bits**: AutoLISP integers are 32-bit (`-2147483648 .. 2147483647`), and an integer literal outside that range is silently read as a real.
-- **String escaping and garbled text**: handling backslashes, quotes and control characters, and passing UTF-8 strings through.
-- **Forbidden characters in symbols**: whitespace, `( ) ' " ; .`, control characters, or a leading digit (except `1+` and `1-`) break the syntax.
-- **Missing or misordered DXF group codes**: `LWPOLYLINE`, `MTEXT` and `LAYER` require subclass markers (code `100`) such as `AcDbEntity` and `AcDbPolyline`, and a vertex count (`90`).
-- **Mixing up angle units (degrees and radians)**: DXF files store angles in degrees, while AutoLISP's `entget` / `entmake` pass group codes `50` and `51` in **radians**.
+- **Geometry**: lines, circles, arcs, polylines, points, text and multiline text, hatches (ANSI31, SOLID) and blocks.
+- **Dimensions**: linear, aligned, angular, diameter and radius, with chains, baselines, half dimensions, chamfer notes and tolerances (deviations, ±, fit classes). Dimensions are tied to the geometry they measure.
+- **JIS parts and symbols**: holes (drilled, clearance, tapped, counterbored, countersunk, in patterns), side views of holes, external threads, keyways and keyseats, slots, surface texture symbols, datums, datum targets, geometric tolerance frames and leaders.
+- **Sheets**: A0-A4 sheets with borders, title blocks, projection symbols, general tolerances, notes and revision tables; standard layers with JIS line types and thicknesses; named views (projected, section and detail views) that are checked.
 
-`nim-to-autolisp` stops every one of these mistakes before generation, either in the **Nim compiler (type checking)** or in a **smart constructor (raising `AutoLispError`)**.
+## How it works
 
-## Build stages
+```text
+DrawingSpec JSON ──▶ validate ──▶ preview (SVG) ──▶ build (.lsp) ──▶ AutoCAD: APPLOAD, then run the command
+                      │
+                      └─ errors and warnings as JSON: path, code, message, hint
+```
 
-The library is layered bottom-up as an acyclic graph (DAG), and each module has one responsibility.
+- **Same input, same output**: the same spec always produces the same `.lsp` bytes.
+- **Stable diagnostics**: within one `specVersion`, a diagnostic code is never renamed or removed (see the [compatibility rules](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/design/0006-compatibility.md)).
+- **Two interfaces**: the [`autolispc` CLI](/guide/cli) for people and scripts, and the [MCP server](/guide/mcp) for AI agents. Both run the same code.
+- **A typed Nim library underneath**: the spec compiles to a typed Nim AST that rules out AutoLISP pitfalls such as reals without a decimal point, integers beyond 32 bits, bad string escapes and mixed-up angle units. You can also [use the library directly from Nim](/guide/usage).
 
-| Stage (module) | Role |
-|---|---|
-| [`errors`](/modules/errors) | `AutoLispError` and `raiseAutoLisp`, raised by constructors and the renderer |
-| [`sexp`](/modules/sexp) | The core AST type `LispNode` and its safe smart constructors |
-| [`render`](/modules/render) | Turns a `LispNode` into compact (one line) or pretty (wrapped at 78 columns) text |
-| [`forms`](/modules/forms) | Special and basic forms: `defun`, `setq`, `ifx`, `progn`, loops, `princ` |
-| [`geom`](/modules/geom) | `Point2d`, `Point3d`, the unmixable `Radians` / `Degrees` types, `polar` and `distance` |
-| [`dxf`](/modules/dxf) | DXF group code constants (`gc*`) and `DxfValue` / `DxfPair` / `pair` / `toLisp` |
-| [`entities`](/modules/entities) | Typed entities, `CommonProps`, and `toDxf` / `entmake` / `ensureLayer`, which fill in required codes |
-| [`program`](/modules/program) | `Program` to collect statements, `c:` commands (`asCommand`), and `.lsp` output (`writeLspFile`) |
-| [`sexpcheck`](/modules/sexpcheck) | An S-expression checker that re-reads generated `.lsp` text and finds what AutoCAD cannot read |
+## Limitations
 
-All of them are re-exported from the entry point [`src/autolisp.nim`](/modules/overview), so `import autolisp` is all you need.
+:::warning Read before you rely on a drawing
+- Only 2D part drawings are in scope. Selected examples were checked in AutoCAD 2024 and 2027; AutoCAD 2018 is unverified, and AutoCAD LT and compatible CADs are out of scope.
+- JIS table values and callout wording have not been fully checked against the source standards. JIS compliance and manufacturability are not guaranteed.
+- A successful `validate` does not prove that the drawing meets your requirements. Check the requirements independently, and have a person review the preview of the same revision.
+:::
 
 ## Repository layout
 
 ```text
-Dockerfile                 Toolchain image definition based on Nim 2.4.0
+src/autolispc.nim          The autolispc CLI (validate, build, preview, schema, mcp, grade, version)
+src/autolisp.nim           The library entry point: re-exports every module
+src/autolisp/*.nim         Library modules (AST, rendering, entities, spec, preview, JIS, MCP ...)
+schema/                    JSON Schema of DrawingSpec v1
+examples/*.json            Example drawing specs; examples/golden/ holds their expected .lsp
+examples/*.nim             Nim library examples (hello_line, floor_plan)
+docs/agents/               Drawing spec guide, error codes and agent workflow
+docs/design/               Design records
+evals/                     Evaluation tasks for AI agents
+integrations/              Optional runner and local workbench for agents (host Python)
+tools/lspcheck.nim         The .lsp syntax checker behind ./dev check
+tests/                     Unit and golden tests
 dev                        The single entry point on the host (Podman wrapper)
-autolisp.nimble            Nimble package definition (nim >= 2.0.0)
-src/autolisp.nim           Re-exports every submodule
-src/autolisp/*.nim         The modules in the table above (9 files)
-tools/lspcheck.nim         The CLI checker behind ./dev check
-examples/*.nim             Practical examples: hello_line.nim and floor_plan.nim
-tests/*.nim                Tests for each module's behavior and invariants (7 files)
-docs/design/0001-*.md      Record of the AST-shape decision, accepted changes and known risks
-out/                       Output directory for generated .lsp files (gitignored)
 ```

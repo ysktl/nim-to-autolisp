@@ -3,41 +3,41 @@ pageType: home
 
 hero:
   name: nim-to-autolisp
-  text: Generate AutoLISP from a typed Nim AST
-  tagline: A library that emits safe .lsp source through the Nim compiler and smart constructors, instead of counting parentheses by hand
+  text: AutoLISP part drawings from a JSON spec
+  tagline: Describe a 2D mechanical part drawing as JSON, validate it, preview it as SVG, and generate a .lsp that draws it in AutoCAD
   actions:
     - theme: brand
       text: Getting Started
       link: /guide/getting-started
     - theme: alt
-      text: Modules
-      link: /modules/overview
+      text: Drawing specs
+      link: /guide/drawing-spec
   image:
     src: /rspress-icon.png
     alt: nim-to-autolisp Logo
 features:
-  - title: AutoLISP pitfalls blocked by types and checks
-    details: The 32-bit integer range, decimal points and exponent notation in reals, string escaping, and symbol character classes are all guaranteed on the Nim side.
-    icon: 🛡️
-    link: /modules/sexp
-  - title: Angle units enforced at compile time
-    details: Degrees and Radians are separate distinct types. A missing conversion to the radians entmake expects is a compile error.
-    icon: 📐
-    link: /modules/geom
-  - title: Entity model with the required DXF codes
-    details: Required group codes and subclass markers for LINE, CIRCLE, ARC, LWPOLYLINE, TEXT, MTEXT, POINT, INSERT and LAYER are added automatically from an internal table.
-    icon: 🏗️
-    link: /modules/entities
-  - title: A checker that re-reads the output .lsp
-    details: sexpcheck and ./dev check (tools/lspcheck.nim) validate the generated .lsp against AutoCAD-compatible lexical and syntax rules before you load it.
+  - title: One JSON spec per drawing
+    details: Geometry, dimensions, hatches and blocks; holes, threads, keyways, surface symbols and geometric tolerances. You never write AutoLISP or Nim.
+    icon: 📝
+    link: /guide/drawing-spec
+  - title: Diagnostics with locations and fix hints
+    details: validate reports every problem at once, each with a path, a stable code, a message and a hint. The same spec always produces the same .lsp bytes.
     icon: 🔍
-    link: /modules/sexpcheck
-  - title: Reproducible Podman environment
-    details: Without installing Nim on the host, ./dev runs tests, examples and checks inside a Nim 2.4.0 container.
-    icon: 📦
-    link: /guide/getting-started
-  - title: Flexible escape hatches
-    details: The hundreds of AutoLISP built-ins that are not modeled stay reachable through call() and raw().
-    icon: 🔌
+    link: /guide/cli
+  - title: SVG preview before AutoCAD
+    details: autolispc preview draws the spec as SVG, so you can check it against the requirements before loading anything in AutoCAD.
+    icon: 🖼️
+    link: /guide/cli
+  - title: JIS sheet conventions
+    details: Sheets A0-A4, title blocks, standard layers with JIS line types and thicknesses, paper text heights and recommended scales.
+    icon: 📐
+    link: /guide/drawing-spec#a-jis-drawing-sheet
+  - title: CLI and MCP for people and AI agents
+    details: autolispc validate / preview / build for the shell, and autolispc mcp for Claude Code, Codex and other MCP clients.
+    icon: 🤖
+    link: /guide/mcp
+  - title: A typed Nim library underneath
+    details: The JSON spec compiles to a typed Nim AST that rules out AutoLISP pitfalls (real notation, 32-bit integers, escaping, angle units). You can also use it directly from Nim.
+    icon: 🛡️
     link: /guide/usage
 ---

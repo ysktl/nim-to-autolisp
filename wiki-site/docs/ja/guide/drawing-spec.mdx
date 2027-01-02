@@ -1,0 +1,88 @@
+# 図面仕様の書き方
+
+図面 1 枚は DrawingSpec v1 の JSON ファイル 1 つです。このページは要約です。全体は [`docs/agents/drawing-spec.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/drawing-spec.md)（英語）、全フィールドの日本語の説明は [`docs/agents/drawing-spec-ja.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/drawing-spec-ja.md)、機械が読む定義は [JSON Schema](https://github.com/ysktl/nim-to-autolisp/blob/main/schema/drawing-spec.schema.json)（`autolispc schema`）にあります。
+
+## 仕様の例
+
+```json
+{"specVersion": 1, "command": "PLATE",
+ "sheet": {"size": "A4", "scale": "1:1", "title": {"name": "プレート", "number": "A-001"}},
+ "entities": [
+   {"type": "polyline", "layer": "OUTLINE", "closed": true,
+    "vertices": [[-50, -30], [50, -30], [50, 30], [-50, 30]]},
+   {"type": "dim-linear", "layer": "THIN", "from": [-50, -30], "to": [50, -30],
+    "at": [0, -45], "direction": "horizontal"}]}
+```
+
+必須は `specVersion`（常に `1`）、`command`、`entities` です。`command` は `.lsp` が定義する AutoCAD のコマンド名です（英字・数字・`_`・`-`）。
+
+:::tip エディタの補完
+`examples/` のファイルと同じく先頭に `"$schema": "../schema/drawing-spec.schema.json"` を書くと、VS Code などで入力の補完と検査が効きます。
+:::
+
+## 約束ごと
+
+- 単位は mm。+X が右、+Y が上。部品の基準（中心か角）を原点に置きます。
+- 点は `[x, y]`（または `[x, y, z]`）。ポリラインの頂点は `[x, y]` だけです。
+- 角度には必ず単位をつけます: `{"deg": 90}` か `{"rad": 1.5708}`。数だけはエラーです。角度は +X から反時計回りで、円弧は `start` から `end` へ反時計回りです。
+- 閉じた外形は 4 本の線ではなく、`"closed": true` の `polyline` 1 本で描きます。
+- エンティティが使う画層は `layers` で宣言します。`"0"` と、`sheet` があるときの標準画層は不要です。
+
+## JIS の図面用紙
+
+部品図には `sheet` をつけます。
+
+```json
+"sheet": {"size": "A3", "scale": "1:2",
+          "title": {"name": "段付き軸", "number": "A-001", "material": "S45C",
+                    "drawnBy": "...", "date": "2026-12-16"}}
+```
+
+- 部品は**実寸**で、原点（または `sheet.center`）を中心に描きます。輪郭線、中心マーク、表題欄は尺度の分母倍に拡大してその周りに描かれます。
+- 標準画層は宣言が要らず、JIS の線種と太さを持ちます。
+
+| 画層 | 用途 | 線 |
+|---|---|---|
+| `OUTLINE` | 外形線 | 太い実線 |
+| `THIN` | 寸法線・寸法補助線・引出線・注記・ハッチング | 細い実線 |
+| `HIDDEN` | かくれ線 | 細い破線 |
+| `CENTER` | 中心線・ピッチ円・軸 | 細い一点鎖線 |
+| `PHANTOM` | 想像線・隣接部品 | 細い二点鎖線 |
+| `SPECIAL` | 特殊指定線（使うときだけ作る） | 太い一点鎖線 |
+
+- 文字高さは用紙上の値（2.5、3.5、5、7、10、14、20 mm）です。仕様には尺度の分母を掛けて書きます。
+- `projection`、`generalTolerance`、`notes`、`surface`、`revisions` で、投影法の記号、普通公差、番号つきの注記、表面性状の簡略指示、改訂欄を加えます。
+
+## `entities` に置けるもの
+
+| 分類 | type |
+|---|---|
+| 図形 | `line`、`circle`、`arc`、`polyline`、`point`、`text`、`mtext`、`hatch`、`insert`（`blocks` のブロック） |
+| 寸法 | `dim-linear`、`dim-angular`、`dim-diameter`、`dim-radius`、`dim-chain`、`dim-baseline`、`chamfer`。どの寸法にも `tolerance` をつけられる |
+| JIS 部品 | `hole`（`pattern` つき）、`hole-side`、`thread`、`keyway`、`keyseat-side`、`slot`、`outline` |
+| 記号と線 | `surface`、`datum`、`datum-target`、`gtol`、`leader`、`section-line`、`break-line` |
+
+MCP の `list_parts` で、すべての type とフィールド、既定値が分かります。部品と記号には `sheet` が必要です。
+
+```json
+{"type": "hole", "center": [-45, 25], "bolt": "M8", "counterbore": {},
+ "callout": {"count": 4, "angle": {"deg": 135}}},
+{"type": "dim-linear", "layer": "THIN", "from": [40, 15], "to": [40, -15], "at": [105, 0],
+ "direction": "vertical", "text": "%%c<>", "tolerance": {"upper": 0, "lower": -0.021}}
+```
+
+寸法の `from` と `to` が仕様の描く点とちょうど一致すると、寸法はその図形に結び付きます。一致しないと警告 `dim.unattached` が出ます。
+
+## ビュー
+
+`views` は用紙の領域（`box`）に名前をつけます。正面図・平面図・側面図・断面図・詳細図です。投影図は投影法と照合され、断面図はハッチングが検査され、ビューの `scale` はその中の寸法の長さの倍率になります。
+
+## 制限
+
+- 寸法: 弧の長さ寸法と座標寸法はまだありません。ハッチのパターンは ANSI31 と SOLID だけです。
+- 回転断面・片側断面はビューに宣言できますが、形は自分で描きます。詳細図の拡大した形も自分で描きます。
+- `sheet` がないとき、安全な線種は `Continuous` だけです。
+
+## 例
+
+[`examples/`](https://github.com/ysktl/nim-to-autolisp/blob/main/tree/main/examples) の仕様から始めてください。[例](/ja/reference/examples)を参照。

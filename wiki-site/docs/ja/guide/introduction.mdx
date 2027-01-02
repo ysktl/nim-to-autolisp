@@ -1,51 +1,53 @@
 # イントロダクション
 
-`nim-to-autolisp`（バージョン `0.1.0`、ライセンス: MIT）は、**AutoLISP のプログラムを Nim の型付き AST として組み立て、`.lsp` ソースコードを出力するライブラリ**です。
+`nim-to-autolisp`（ライセンス: MIT）は、**JSON の図面仕様から 2D 機械部品図の AutoLISP（`.lsp`）を生成するツール**です。図面を DrawingSpec v1 の JSON ファイルとして書き、検証し、SVG でプレビューしてから、AutoCAD で描く `.lsp` を作ります。
 
-図面作成の自動化を、括弧を手で数えながら `.lsp` を直書きする代わりに、コンパイラと型システムを持つ Nim で記述するために設計されています。
+![カバープレートのプレビュー](https://raw.githubusercontent.com/ysktl/nim-to-autolisp/main/docs/gallery/cover_plate_a3.svg)
 
-## なぜこのライブラリがあるのか
+例: [`examples/cover_plate_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/cover_plate_a3.json)
 
-AutoLISP を手書きするときに起きやすい致命的なミスには、次のようなものがあります。
+## 描けるもの
 
-- **浮動小数の表記ミス**: AutoLISP では `(setq r 10)` は整数、`10.0` は実数であり、DXF コード `10`・`40`・`41` などは実数を要求します。また `10.` や `1e-07` のような表記を AutoLISP リーダが正しく読めない場合があります。
-- **整数の 32 ビット範囲超過**: AutoLISP の整数は 32 ビット（`-2147483648 .. 2147483647`）であり、これを超える整数リテラルは暗黙に実数として解釈されます。
-- **文字列のエスケープと文字化け**: バックスラッシュ・引用符・制御文字の扱いや、UTF-8 文字列の通過。
-- **シンボルの禁止文字**: 空白、`( ) ' " ; .`、制御文字、先頭数字（`1+` と `1-` を除く）が混入すると構文が壊れます。
-- **DXF グループコードの欠落や順序ミス**: `LWPOLYLINE` や `MTEXT`、`LAYER` は `AcDbEntity` や `AcDbPolyline` などのサブクラスマーカ（コード `100`）や頂点数（`90`）が必須です。
-- **角度単位（度とラジアン）の取り違え**: DXF ファイルでは角度が「度」で保存される一方、AutoLISP の `entget` / `entmake` はグループコード `50`・`51` を**ラジアン**で受け渡します。
+- **図形**: 線分、円、円弧、ポリライン、点、文字、マルチテキスト、ハッチ（ANSI31、SOLID）、ブロック。
+- **寸法**: 長さ・平行・角度・直径・半径。直列寸法、並列寸法、片側寸法、面取りの注記、寸法公差（上下の許容差、±、はめあい記号）。寸法は測る図形に結び付きます。
+- **JIS の部品と記号**: 穴（キリ・ボルト穴・めねじ・座ぐり・皿、配列）、穴の側面図、おねじ、キー溝、長穴、表面性状、データム、データムターゲット、幾何公差枠、引出線。
+- **用紙**: A0〜A4 の輪郭線・表題欄・投影法の記号・普通公差・注記・改訂欄、JIS の線種と太さを持つ標準画層、名前付きのビュー（投影図・断面図・詳細図）とその検査。
 
-`nim-to-autolisp` では、これらの誤りを **Nim コンパイラ（型チェック）** または **スマートコンストラクタ（`AutoLispError` の送出）** のどちらかで生成前に必ず止めます。
+## 流れ
 
-## 組み立てのステージ（ビルド段階）
+```text
+DrawingSpec JSON ──▶ validate ──▶ preview (SVG) ──▶ build (.lsp) ──▶ AutoCAD: APPLOAD してコマンドを実行
+                      │
+                      └─ エラーと警告を JSON で返す: path, code, message, hint
+```
 
-ライブラリは下位から上位へと循環のない階層（DAG）で構成されており、各モジュールが 1 つの責務を受け持ちます。
+- **同じ入力から同じ出力**: 同じ仕様からは常に同じバイト列の `.lsp` ができます。
+- **変わらない診断 code**: 同じ `specVersion` の間、診断の code は改名も削除もされません（[互換性の規則](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/design/0006-compatibility.md)）。
+- **二つの入口**: 人とスクリプト向けの [`autolispc` CLI](/ja/guide/cli) と、AI エージェント向けの [MCP サーバー](/ja/guide/mcp)。中身は同じ処理です。
+- **土台は型付きの Nim ライブラリ**: 仕様は型付きの Nim AST に変換され、小数点のない実数、32 ビットを超える整数、壊れた文字列エスケープ、角度の単位の取り違えといった AutoLISP の落とし穴を防ぎます。[Nim からライブラリを直接使う](/ja/guide/usage)こともできます。
 
-| 段（モジュール） | 役割 |
-|---|---|
-| [`errors`](/modules/errors) | コンストラクタやレンダラが送出する `AutoLispError` と `raiseAutoLisp` |
-| [`sexp`](/modules/sexp) | 中核 AST 型 `LispNode` と安全なスマートコンストラクタ群 |
-| [`render`](/modules/render) | `LispNode` をコンパクト（1行）または整形（78桁折り返し）のテキストへ変換 |
-| [`forms`](/modules/forms) | `defun`・`setq`・`ifx`・`progn`・ループ・`princ` などの特殊形式と基本フォーム |
-| [`geom`](/modules/geom) | `Point2d`・`Point3d` と、混同不可能な `Radians` / `Degrees` 型および `polar`・`distance` |
-| [`dxf`](/modules/dxf) | DXF グループコード定数（`gc*`）と `DxfValue` / `DxfPair` / `pair` / `toLisp` |
-| [`entities`](/modules/entities) | 型付き図形オブジェクト、`CommonProps`、必須コードを補う `toDxf` / `entmake` / `ensureLayer` |
-| [`program`](/modules/program) | 文を集める `Program`、`c:` コマンド化（`asCommand`）、`.lsp` ファイル出力（`writeLspFile`） |
-| [`sexpcheck`](/modules/sexpcheck) | 生成された `.lsp` テキストを再読込し、AutoCAD が読めない箇所を検出する S 式チェッカー |
+## 制限
 
-これらすべてはエントリーポイント [`src/autolisp.nim`](/modules/overview) から一括で再エクスポートされるため、利用者は `import autolisp` だけで全機能を利用できます。
+:::warning 図面を使う前に
+- 対象は 2D の部品図だけです。AutoCAD 2024 と 2027 で一部の例を確認済みです。AutoCAD 2018 は未確認で、AutoCAD LT と互換 CAD は対象外です。
+- JIS の表の値と穴の注記の書き方は、規格の原文で全部は確かめていません。JIS への適合と製造できることは保証しません。
+- `validate` が通っても、図面が要求を満たすとは限りません。要求を独立に照合し、同じ版のプレビューを人が確認してください。
+:::
 
 ## リポジトリ構成
 
 ```text
-Dockerfile                 Nim 2.4.0 ベースのツールチェインイメージ定義
-dev                        ホスト側の唯一の実行入口（Podman ラッパ）
-autolisp.nimble            Nimble パッケージ定義（nim >= 2.0.0）
-src/autolisp.nim           全サブモジュールをまとめて再エクスポート
-src/autolisp/*.nim         上の表の各モジュール（9 ファイル）
-tools/lspcheck.nim         ./dev check の実体となる CLI 検証ツール
-examples/*.nim             hello_line.nim と floor_plan.nim の実用サンプル
-tests/*.nim                各モジュールの振る舞いと不変条件を検証するテスト群（7 ファイル）
-docs/design/0001-*.md      AST 形状の設計判断・受け入れた変更・既知リスクの記録
-out/                       生成された .lsp ファイルの出力先（gitignore 対象）
+src/autolispc.nim          autolispc CLI（validate, build, preview, schema, mcp, grade, version）
+src/autolisp.nim           ライブラリの入口。すべてのモジュールを再エクスポート
+src/autolisp/*.nim         ライブラリのモジュール（AST、出力、エンティティ、仕様、プレビュー、JIS、MCP など）
+schema/                    DrawingSpec v1 の JSON Schema
+examples/*.json            図面仕様の例。examples/golden/ に期待される .lsp
+examples/*.nim             Nim ライブラリの例（hello_line, floor_plan）
+docs/agents/               図面仕様の書き方、エラーコード、エージェントの作業手順
+docs/design/               設計記録
+evals/                     AI エージェントの評価課題
+integrations/              エージェント用の任意の runner とローカルワークベンチ（ホストの Python）
+tools/lspcheck.nim         ./dev check の .lsp 構文チェッカー
+tests/                     単体テストと golden テスト
+dev                        ホスト側の唯一の入口（Podman のラッパー）
 ```

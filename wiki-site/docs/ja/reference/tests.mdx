@@ -1,6 +1,6 @@
 # テストスイート (`tests/*.nim`)
 
-`tests/` ディレクトリには、各モジュールに対応する 7 つのテストファイルがあり、`./dev test`（内部では `nimble --accept test`）で一括実行されます。すべての出力検証テストは [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim) の `golden` / `assertWellFormed` を通じて、期待値・実測値ともに AutoLISP として有効な構文であることを二重に検証しています。
+このページは中核ライブラリのモジュールに対応する 7 つのテストファイルを扱います。`./dev test` は、[一覧](/ja/reference/overview)に挙げた後発の仕様のテストと一緒にこれらを実行します。すべての出力検証テストは [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim) の `golden` / `assertWellFormed` を通じて、期待値・実測値ともに AutoLISP として有効な構文であることを二重に検証しています。
 
 ## `tsexp.nim`
 

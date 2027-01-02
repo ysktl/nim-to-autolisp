@@ -1,6 +1,6 @@
 # Test suite (`tests/*.nim`)
 
-The `tests/` directory has seven test files, one per area, all run by `./dev test` (`nimble --accept test` underneath). Every output test goes through `golden` / `assertWellFormed` in [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim), which checks that both the expected and the actual text are valid AutoLISP syntax.
+This page covers the seven test files for the core library modules. `./dev test` runs them together with the later spec suites listed in the [overview](/reference/overview). Every output test goes through `golden` / `assertWellFormed` in [`tests/tsexpcheck.nim`](/reference/tests#tsexpchecknim), which checks that both the expected and the actual text are valid AutoLISP syntax.
 
 ## `tsexp.nim`
 

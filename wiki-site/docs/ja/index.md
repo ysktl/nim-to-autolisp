@@ -3,41 +3,41 @@ pageType: home
 
 hero:
   name: nim-to-autolisp
-  text: 型付き Nim AST で AutoLISP を生成
-  tagline: 括弧を手で数える代わりに、Nim コンパイラとスマートコンストラクタで安全な .lsp ソースを出力するライブラリ
+  text: JSON の図面仕様から AutoLISP の部品図を
+  tagline: 2D の機械部品図を JSON で書き、検証して SVG でプレビューし、AutoCAD で描く .lsp を生成します
   actions:
     - theme: brand
-      text: はじめかた
-      link: /guide/getting-started
+      text: はじめに
+      link: /ja/guide/getting-started
     - theme: alt
-      text: モジュール一覧
-      link: /modules/overview
+      text: 図面仕様の書き方
+      link: /ja/guide/drawing-spec
   image:
     src: /rspress-icon.png
     alt: nim-to-autolisp Logo
 features:
-  - title: AutoLISP 固有の罠を型と検査で遮断
-    details: 32 ビット整数範囲、実数の小数点表記と指数表記、文字列エスケープ、シンボル文字種を Nim 側で保証します。
-    icon: 🛡️
-    link: /modules/sexp
-  - title: 角度単位をコンパイル時に強制
-    details: Degrees と Radians を distinct 型で分離。entmake が要求するラジアンへの変換漏れをコンパイルエラーで防ぎます。
-    icon: 📐
-    link: /modules/geom
-  - title: DXF 必須コードを備えた図形モデル
-    details: LINE、CIRCLE、ARC、LWPOLYLINE、TEXT、MTEXT、POINT、INSERT、LAYER の必須グループコードやサブクラスマーカを内部テーブルで自動付与します。
-    icon: 🏗️
-    link: /modules/entities
-  - title: 出力 .lsp の再読込チェッカー
-    details: sexpcheck と ./dev check (tools/lspcheck.nim) により、生成された .lsp を AutoCAD 互換の字句・構文ルールで事前検証できます。
+  - title: 図面 1 枚を JSON 1 つで
+    details: 図形・寸法・ハッチ・ブロック、穴・ねじ・キー溝・表面性状・幾何公差。AutoLISP も Nim も書きません。
+    icon: 📝
+    link: /ja/guide/drawing-spec
+  - title: 場所と直し方つきの診断
+    details: validate は問題を一度に全件返します。各件に path、変わらない code、message、hint がつきます。同じ仕様からは常に同じバイト列の .lsp ができます。
     icon: 🔍
-    link: /modules/sexpcheck
-  - title: Podman ベースの再現可能な環境
-    details: ホストに Nim を導入せず、./dev スクリプト経由で Nim 2.4.0 コンテナ上のテスト・サンプル実行・チェックを完結できます。
-    icon: 📦
-    link: /guide/getting-started
-  - title: 柔軟なエスケープハッチ
-    details: モデル化していない数百の AutoLISP 組み込み関数へも call() と raw() でシームレスにアクセスできます。
-    icon: 🔌
-    link: /guide/usage
+    link: /ja/guide/cli
+  - title: AutoCAD の前に SVG で確認
+    details: autolispc preview で仕様を SVG に描き、AutoCAD に読み込む前に要求と照らし合わせられます。
+    icon: 🖼️
+    link: /ja/guide/cli
+  - title: JIS の図面の約束ごと
+    details: A0〜A4 の用紙、表題欄、JIS の線種・太さを持つ標準画層、用紙上の文字高さ、推奨尺度。
+    icon: 📐
+    link: /ja/guide/drawing-spec#jis-の図面用紙
+  - title: 人と AI エージェントのための CLI と MCP
+    details: シェルからは autolispc validate / preview / build、Claude Code や Codex などの MCP クライアントからは autolispc mcp。
+    icon: 🤖
+    link: /ja/guide/mcp
+  - title: 土台は型付きの Nim ライブラリ
+    details: JSON 仕様は型付きの Nim AST に変換され、実数表記・32 ビット整数・エスケープ・角度の単位といった AutoLISP の落とし穴を防ぎます。Nim から直接使うこともできます。
+    icon: 🛡️
+    link: /ja/guide/usage
 ---

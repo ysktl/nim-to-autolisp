@@ -1,16 +1,36 @@
-# Example programs (`examples/*.nim`)
+# Examples
 
-The `examples/` directory holds two example programs that show practical `.lsp` generation. `./dev examples` writes both to `out/`.
+`examples/` holds JSON drawing specs and two Nim library programs. `./dev examples` runs the Nim programs and builds every JSON spec; the expected `.lsp` of each is pinned in `examples/golden/`.
+
+## JSON drawing specs
+
+| File | Command | Sheet | What it shows |
+|---|---|---|---|
+| [`cover_plate_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/cover_plate_a3.json) | `COVERPLATE` | A3, 1:1 | Counterbored bolt holes, a tapped hole, a datum, a position tolerance, a surface symbol and toleranced dimensions |
+| [`shaft_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/shaft_a3.json) | `SHAFT` | A3, 1:1 | A stepped shaft with an M16 thread, a keyseat section, fits and a surface symbol |
+| [`bushing_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/bushing_a3.json) | `BUSHING` | A3, 1:1 | A flanged bushing: front view and section, with dimensions, hatching and a hole block |
+| [`flange_a3.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/flange_a3.json) | `FLANGE` | A3, 1:1 | A JIS sheet with plain circles, lines and text (the simplest sheet example) |
+| [`drill_press_a2.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/drill_press_a2.json) | `DRILLPRESS` | A2, 1:5 | A three-view envelope study of a bench drill press ([notes](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/examples/drill-press-a2.md)); not a manufacturing drawing |
+| [`hello_line.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/hello_line.json) | `HELLO` | none | The JSON twin of `hello_line.nim` |
+| [`floor_plan.json`](https://github.com/ysktl/nim-to-autolisp/blob/main/examples/floor_plan.json) | `FLOORPLAN` | none | The JSON twin of `floor_plan.nim` |
+
+Build one with:
+
+```sh
+./dev cli build examples/shaft_a3.json -o out/shaft.lsp
+```
 
 :::info Verified on AutoCAD
-The `.lsp` files generated in `out/` (`out/hello_line.lsp`, `out/floor_plan.lsp`) have been verified to load and run normally in **AutoCAD 2024**.
+`cover_plate_a3.json` and `shaft_a3.json` were checked in **AutoCAD 2027**, and a user reported normal drawing of `drill_press_a2.json` in AutoCAD 2027. The Nim examples were checked in **AutoCAD 2024**.
 :::
 
-## `examples/hello_line.nim`
+## Nim library programs
+
+### `examples/hello_line.nim`
 
 `examples/hello_line.nim` (18 lines) is the smallest practical example. `./dev example hello_line` writes `out/hello_line.lsp`.
 
-### What it does
+#### What it does
 
 1. Adds a statement that safely creates the layer `HELLO` (ACI color `3`, green) with `ensureLayer(newLayer(...))`
 2. Draws a line from `(0, 0, 0)` to `(100, 50, 0)` with `newLine`
@@ -18,11 +38,11 @@ The `.lsp` files generated in `out/` (`out/hello_line.lsp`, `out/floor_plan.lsp`
 4. Places `"こんにちは AutoCAD"` (a UTF-8 Japanese string) at height `8.0` with `newText`
 5. Turns it into a command with `body.asCommand("HELLO")`, adds a leading comment, and writes `out/hello_line.lsp`
 
-## `examples/floor_plan.nim`
+### `examples/floor_plan.nim`
 
 `examples/floor_plan.nim` (100 lines) is a full example that generates `FLOORPLAN`, a command drawing a parametric rectangular room plan from real dimensions in millimeters. `./dev example floor_plan` writes `out/floor_plan.lsp`.
 
-### Design points
+#### Design points
 
 - **Parametric constants and compile-time `static:` checks**:
   dimensions such as `outerWidth = 6000.0`, `outerDepth = 4500.0`, `wallThickness = 200.0`, `doorFromWest = 1200.0` and `doorWidth = 900.0` are defined as constants at the top, and `doAssert` in a `static:` block guarantees **at compile time** that the door opening does not collide with the walls.

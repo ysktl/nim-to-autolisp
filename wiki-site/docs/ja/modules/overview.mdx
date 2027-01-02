@@ -1,20 +1,23 @@
 # `src/autolisp.nim` — パッケージエントリーポイント
 
-`src/autolisp.nim` は、`nim-to-autolisp` ライブラリの公開ファサード（エントリーポイント）です。利用者は `import autolisp` を書くだけで、内部の 9 つのサブモジュールが公開するすべての型・プロシージャ・テンプレート・定数を利用できます。
+`src/autolisp.nim` は、`nim-to-autolisp` ライブラリの公開ファサード（エントリーポイント）です。利用者は `import autolisp` を書くだけで、サブモジュールが公開するすべての型・プロシージャ・テンプレート・定数を利用できます。
 
-## ソースコード全文（8 行）
+## ソースコード
 
 ```nim
-import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck]
-export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck
+import autolisp/[errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck,
+                diagnostics, spec, preview, jis, jisparts, dimassoc]
+export errors, sexp, render, forms, geom, dxf, entities, program, sexpcheck,
+       diagnostics, spec, preview, jis, jisparts, dimassoc
 
-const autolispVersion* = "0.1.0"
+import autolisp/version
+export version
 ```
 
 ## 公開シンボル
 
-- `autolispVersion* = "0.1.0"`: ライブラリのバージョン文字列定数。
-- 以下の 9 モジュールをすべて再エクスポート（`export`）します。
+- `autolispVersion*`: 版の番号。`version.nim` がコンパイル時に `autolisp.nimble` から読むので、CLI・MCP サーバー・ライブラリが同じ版を返します。
+- 以下のモジュールを再エクスポート（`export`）します。
 
 ## モジュール一覧
 
@@ -29,3 +32,17 @@ const autolispVersion* = "0.1.0"
 | [`entities.nim`](/modules/entities) | 型付きエンティティ・`CommonProps`・`toDxf`・`entmake`・`ensureLayer` |
 | [`program.nim`](/modules/program) | `Program` 型の文収集、`asCommand`、`writeLspFile` |
 | [`sexpcheck.nim`](/modules/sexpcheck) | AutoLISP 準拠の S 式再読込チェッカー |
+
+この節のページは上の 9 つの中核モジュールを扱います。JSON 仕様のために加わったモジュールは、ソースのコメントと `docs/design/` に説明があります。
+
+| ファイル | 役割 |
+|---|---|
+| `diagnostics.nim` | `Diagnostic`（path, code, message, hint）と JSON のレポート |
+| `spec.nim`、`spec/` | DrawingSpec JSON の読込・検証・ビルド。`compileSpec`、`specSchema` |
+| `preview.nim` | `previewSvg`: `.lsp` が描くものの SVG |
+| `jis.nim` | JIS の約束ごとをデータとして: 線種、文字スタイル、標準画層、用紙と表題欄 |
+| `jisparts.nim` | ねじ・ボルト穴・座ぐり・キー・記号の JIS の寸法 |
+| `dimassoc.nim` | 寸法を測る図形に結び付ける（DIMREASSOCIATE） |
+| `version.nim` | `autolispVersion` |
+| `mcp.nim` | `autolispc mcp` の MCP サーバー（再エクスポートしない） |
+| `readback.nim`、`grade.nim` | `Program` をエンティティの記録として読み戻し、評価の checks で採点する（再エクスポートしない） |

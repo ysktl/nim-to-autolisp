@@ -45,7 +45,12 @@ errors.nim
   └─────────────────────────┴──▶ program.nim (imports errors, sexp, render, forms, entities)
 
 sexpcheck.nim (独立: std/options, std/strutils のみに依存)
-autolisp.nim  (上記 9 モジュールすべてを import ＆ export)
+autolisp.nim  (上記 9 モジュールと仕様のモジュールを import ＆ export)
+```
+
+JSON 仕様のために後から加わったモジュール（`diagnostics`、`spec`、`preview`、`jis`、`jisparts`、`dimassoc`、`readback`、`grade`、`mcp`）はこの上に載ります。[モジュール一覧](/ja/modules/overview)を参照。
+
+```text
 ```
 
 ## レンダラが保証する 6 つの不変条件

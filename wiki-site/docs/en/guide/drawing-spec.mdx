@@ -1,0 +1,88 @@
+# Drawing specs
+
+A drawing is one DrawingSpec v1 JSON file. This page is a summary; the full guide is [`docs/agents/drawing-spec.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/drawing-spec.md), every field is described in Japanese in [`docs/agents/drawing-spec-ja.md`](https://github.com/ysktl/nim-to-autolisp/blob/main/docs/agents/drawing-spec-ja.md), and the machine-readable definition is the [JSON Schema](https://github.com/ysktl/nim-to-autolisp/blob/main/schema/drawing-spec.schema.json) (`autolispc schema`).
+
+## A spec at a glance
+
+```json
+{"specVersion": 1, "command": "PLATE",
+ "sheet": {"size": "A4", "scale": "1:1", "title": {"name": "プレート", "number": "A-001"}},
+ "entities": [
+   {"type": "polyline", "layer": "OUTLINE", "closed": true,
+    "vertices": [[-50, -30], [50, -30], [50, 30], [-50, 30]]},
+   {"type": "dim-linear", "layer": "THIN", "from": [-50, -30], "to": [50, -30],
+    "at": [0, -45], "direction": "horizontal"}]}
+```
+
+`specVersion` (always `1`), `command` and `entities` are required. `command` is the name of the AutoCAD command the `.lsp` defines (letters, digits, `_`, `-`).
+
+:::tip Editor completion
+Start a spec with `"$schema": "../schema/drawing-spec.schema.json"` (as the files in `examples/` do), and editors such as VS Code complete and check the fields as you type.
+:::
+
+## Conventions
+
+- Units are millimetres. +X is right, +Y is up. Put the part's datum (a centre or a corner) at the origin.
+- Points are `[x, y]` (or `[x, y, z]`). Polyline vertices are `[x, y]` only.
+- Angles always carry their unit: `{"deg": 90}` or `{"rad": 1.5708}`. A bare number is an error. Angles run counter-clockwise from +X, and an arc runs counter-clockwise from `start` to `end`.
+- A closed outline is one `polyline` with `"closed": true`, not four lines.
+- Every layer an entity uses must be declared in `layers`, except `"0"` and, with a `sheet`, the standard layers.
+
+## A JIS drawing sheet
+
+Add a `sheet` for a part drawing:
+
+```json
+"sheet": {"size": "A3", "scale": "1:2",
+          "title": {"name": "段付き軸", "number": "A-001", "material": "S45C",
+                    "drawnBy": "...", "date": "2026-12-16"}}
+```
+
+- Draw the part **full size**, centred on the origin (or on `sheet.center`). The border, centre marks and title block are drawn around it, enlarged by the scale denominator.
+- The standard layers need no declaration and carry the JIS line type and thickness:
+
+| Layer | For | Line |
+|---|---|---|
+| `OUTLINE` | Visible outlines | Thick continuous |
+| `THIN` | Dimension, extension and leader lines, notes, hatching | Thin continuous |
+| `HIDDEN` | Hidden outlines | Thin dashed |
+| `CENTER` | Centre lines, pitch circles, axes | Thin long-dash dot |
+| `PHANTOM` | Imaginary lines, adjacent parts | Thin long-dash double-dot |
+| `SPECIAL` | Special-purpose lines (made only when used) | Thick long-dash dot |
+
+- Text heights are on paper (2.5, 3.5, 5, 7, 10, 14 or 20 mm); in the spec, multiply by the scale denominator.
+- `projection`, `generalTolerance`, `notes`, `surface` and `revisions` add the projection symbol, the general tolerance, numbered notes, the simplified surface indication and a revision table.
+
+## What goes in `entities`
+
+| Group | Types |
+|---|---|
+| Geometry | `line`, `circle`, `arc`, `polyline`, `point`, `text`, `mtext`, `hatch`, `insert` (of a block in `blocks`) |
+| Dimensions | `dim-linear`, `dim-angular`, `dim-diameter`, `dim-radius`, `dim-chain`, `dim-baseline`, `chamfer`; any dimension takes a `tolerance` |
+| JIS parts | `hole` (with `pattern`), `hole-side`, `thread`, `keyway`, `keyseat-side`, `slot`, `outline` |
+| Symbols and lines | `surface`, `datum`, `datum-target`, `gtol`, `leader`, `section-line`, `break-line` |
+
+`list_parts` over MCP lists every type with its fields and defaults. Parts and symbols need a `sheet`.
+
+```json
+{"type": "hole", "center": [-45, 25], "bolt": "M8", "counterbore": {},
+ "callout": {"count": 4, "angle": {"deg": 135}}},
+{"type": "dim-linear", "layer": "THIN", "from": [40, 15], "to": [40, -15], "at": [105, 0],
+ "direction": "vertical", "text": "%%c<>", "tolerance": {"upper": 0, "lower": -0.021}}
+```
+
+Dimensions are tied to the geometry they measure when `from` and `to` are exactly points the spec draws; otherwise you get the warning `dim.unattached`.
+
+## Views
+
+`views` names areas (`box`) of the sheet: front, top, side, section and detail views. Projected views are checked against the projection method, section views for hatching, and a view's `scale` sets the length factor of its dimensions.
+
+## Limits
+
+- Dimensions: no arc length or ordinate dimension yet. Hatch patterns: ANSI31 and SOLID only.
+- A revolved or half section is declared on its view, but you draw it. A detail view's enlarged geometry is drawn by you.
+- Without a `sheet`, only the `Continuous` linetype is safe.
+
+## Examples
+
+Start from a spec in [`examples/`](https://github.com/ysktl/nim-to-autolisp/blob/main/tree/main/examples); see [Examples](/reference/examples).
